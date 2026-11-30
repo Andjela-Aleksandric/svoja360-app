@@ -72,7 +72,7 @@ export default async function ClientHome() {
                   {st.deadline ? (st.overdue ? t.checkins.overdue : t.checkins.due(`${formatWeekdayDate(st.deadline.date)} ${st.deadline.hour}:00`)) : H.stepHelp[st.key]}
                 </div>
               </div>
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-white transition-all duration-300 group-hover:translate-x-1 group-hover:bg-accent group-hover:shadow-[var(--shadow-glow)]"><ArrowRight className="size-5" /></span>
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-on-ink transition-all duration-300 group-hover:translate-x-1 group-hover:bg-accent group-hover:shadow-[var(--shadow-glow)]"><ArrowRight className="size-5" /></span>
             </Link>
           ))}
         </section>

@@ -5,12 +5,12 @@ const tones = {
   neutral: "bg-subtle text-ink-2",
   accent: "bg-accent-soft text-accent",
   success: "bg-mint-soft text-mint-ink",
-  mint: "bg-mint text-ink",
+  mint: "bg-mint text-on-ink",
   warning: "bg-warning-soft text-warning",
   danger: "bg-danger-soft text-danger",
   info: "bg-info-soft text-info",
   outline: "border border-line text-muted",
-  dark: "bg-ink text-white",
+  dark: "bg-ink text-on-ink",
 } as const;
 
 export type BadgeTone = keyof typeof tones;

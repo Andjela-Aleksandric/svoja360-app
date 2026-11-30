@@ -9,8 +9,8 @@ import { Words } from "./page-header";
 export function HeroBand({ eyebrow, title, line, action, children, className }: { eyebrow?: React.ReactNode; title: string; line?: React.ReactNode; action?: React.ReactNode; children?: React.ReactNode; className?: string }) {
   return (
     <section className={cn("band group relative isolate mb-6 overflow-hidden rounded-[28px] px-5 py-7 sm:px-9 sm:py-9", className)}>
-      <span aria-hidden className="pointer-events-none absolute -right-32 -top-40 -z-10 size-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(194,37,92,0.38),transparent)] transition-transform duration-[1.4s] will-change-transform group-hover:-translate-x-8 group-hover:translate-y-5" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-48 left-1/4 -z-10 size-[460px] rounded-full bg-[radial-gradient(closest-side,rgba(142,214,184,0.22),transparent)] transition-transform duration-[1.4s] will-change-transform group-hover:translate-x-10" />
+      <span aria-hidden className="pointer-events-none absolute -right-32 -top-40 -z-10 size-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(201,150,126,0.22),transparent)] transition-transform duration-[1.4s] will-change-transform group-hover:-translate-x-8 group-hover:translate-y-5" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-48 left-1/4 -z-10 size-[460px] rounded-full bg-[radial-gradient(closest-side,rgba(233,201,168,0.10),transparent)] transition-transform duration-[1.4s] will-change-transform group-hover:translate-x-10" />
       <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[0.06] [background-image:radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:22px_22px]" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
@@ -33,7 +33,7 @@ export function HeroStat({ label, value, hint, href, accent, children }: { label
         <span className="eyebrow text-[10px] text-band-muted">{label}</span>
         {href && <ArrowUpRight className="size-4 text-band-muted transition-all duration-300 group-hover/hs:-translate-y-0.5 group-hover/hs:translate-x-0.5 group-hover/hs:text-mint" />}
       </div>
-      <div className={cn("mt-3 font-display text-[46px] leading-none tabular sm:text-[56px]", accent === "rasp" && "text-[#ff6b9a]", accent === "mint" && "text-mint")}>
+      <div className={cn("mt-3 font-display text-[46px] leading-none tabular sm:text-[56px]", accent === "rasp" && "text-gold", accent === "mint" && "text-mint")}>
         {typeof value === "number" ? <CountUp value={value} /> : value}
       </div>
       {hint && <div className="mt-2 text-[13px] text-band-muted">{hint}</div>}

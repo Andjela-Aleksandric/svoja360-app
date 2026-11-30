@@ -1,5 +1,5 @@
-/** Same three colours as the logo: raspberry = strength, mint = cardio, white (black on light) = food. */
+/** Rose-gold family from the NA FITNESS logo: copper rose = strength, champagne = cardio, cream = food. */
 export const RING_COLORS = {
-  dark: { strength: "#E0336F", cardio: "#8ED6B8", food: "#F6F3F5" },
-  light: { strength: "#C2255C", cardio: "#3BB98A", food: "#0E0C10" },
+  dark: { strength: "#E7A08C", cardio: "#D8B27A", food: "#F3E4D7" },
+  light: { strength: "#E7A08C", cardio: "#D8B27A", food: "#F3E4D7" },
 } as const;

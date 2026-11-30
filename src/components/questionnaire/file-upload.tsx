@@ -86,7 +86,7 @@ export function FileUpload({
                   </div>
                 </div>
               )}
-              {f.photo_angle && <span className="absolute left-2 top-2 rounded-full bg-ink/80 px-2 py-0.5 text-[11px] font-semibold text-white">{t.questionnaire.angles[f.photo_angle]}</span>}
+              {f.photo_angle && <span className="absolute left-2 top-2 rounded-full bg-ink/80 px-2 py-0.5 text-[11px] font-semibold text-on-ink">{t.questionnaire.angles[f.photo_angle]}</span>}
               {!disabled && (
                 <button type="button" onClick={() => remove(f)} aria-label={`${t.common.remove}: ${f.file_name}`} className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-surface/95 text-danger shadow-sm">
                   <Trash2 className="size-4" />
@@ -102,7 +102,7 @@ export function FileUpload({
             <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t.questionnaire.chooseFile}>
               {angles.map((a) => (
                 <button key={a} type="button" role="radio" aria-checked={angle === a} onClick={() => setAngle(a)}
-                  className={cn("h-8 rounded-full px-3 text-[13px] font-semibold", angle === a ? "bg-ink text-white" : "bg-subtle text-muted hover:text-ink")}>
+                  className={cn("h-8 rounded-full px-3 text-[13px] font-semibold", angle === a ? "bg-ink text-on-ink" : "bg-subtle text-muted hover:text-ink")}>
                   {t.questionnaire.angles[a]}
                 </button>
               ))}

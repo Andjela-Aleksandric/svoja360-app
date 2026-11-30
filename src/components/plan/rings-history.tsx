@@ -21,7 +21,7 @@ export function RingsHistory({ rows, tone = "light", size = 84 }: { rows: WeekHi
             <Rings size={size} delay={i * 0.05} track={tone === "dark" ? "rgba(255,255,255,0.08)" : "rgba(14,12,16,0.07)"}
               rings={[{ value: w.rings.strength, color: c.strength, label: t.rings.strength }, { value: w.rings.cardio, color: c.cardio, label: t.rings.cardio }, { value: w.rings.food, color: c.food, label: t.rings.food }]} />
             <span className="font-mono text-[11px] tabular text-muted">{formatDateShort(w.start)}</span>
-            <span className={cn("rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold", closed === 3 ? "bg-mint text-ink" : closed > 0 ? "bg-mint-soft text-mint-ink" : "text-faint")}>{closed}/3</span>
+            <span className={cn("rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold", closed === 3 ? "bg-mint text-on-ink" : closed > 0 ? "bg-mint-soft text-mint-ink" : "text-faint")}>{closed}/3</span>
           </div>
         );
       })}

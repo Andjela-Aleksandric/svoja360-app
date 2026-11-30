@@ -69,7 +69,7 @@ export function AnswersView({ template, answers, files, compareTo, highlight }: 
                                   </div>
                                 </div>
                               )}
-                              {f.photo_angle && <span className="absolute left-1.5 top-1.5 rounded-full bg-ink/80 px-1.5 py-0.5 text-[10px] font-semibold text-white">{t.questionnaire.angles[f.photo_angle]}</span>}
+                              {f.photo_angle && <span className="absolute left-1.5 top-1.5 rounded-full bg-ink/80 px-1.5 py-0.5 text-[10px] font-semibold text-on-ink">{t.questionnaire.angles[f.photo_angle]}</span>}
                             </a>
                           </li>
                         ))}

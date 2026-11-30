@@ -108,7 +108,7 @@ export function RunningBuilder({ initial, clients, clientName }: { initial: Runn
 
       <div className="no-scrollbar -mx-4 mb-4 flex items-center gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist">
         {tree.weeks.map((w, i) => (
-          <button key={w.id} role="tab" aria-selected={i === wi} onClick={() => setWi(i)} className={cn("h-10 shrink-0 rounded-full px-4 text-sm font-semibold", i === wi ? "bg-ink text-white" : "bg-surface text-muted ring-1 ring-line hover:text-ink")}>{t.strength.week(w.week_number)}</button>
+          <button key={w.id} role="tab" aria-selected={i === wi} onClick={() => setWi(i)} className={cn("h-10 shrink-0 rounded-full px-4 text-sm font-semibold", i === wi ? "bg-ink text-on-ink" : "bg-surface text-muted ring-1 ring-line hover:text-ink")}>{t.strength.week(w.week_number)}</button>
         ))}
         <button onClick={() => { update((x) => ({ ...x, weeks: [...x.weeks, { id: uid(), week_number: x.weeks.length + 1, target_km: null, target_minutes: null, notes: null, workouts: [] }] })); setWi(tree.weeks.length); }} disabled={tree.weeks.length >= 52}
           aria-label={t.strength.addWeek} className="grid size-10 shrink-0 place-items-center rounded-full text-muted ring-1 ring-line-strong hover:text-ink"><Plus className="size-4" /></button>
@@ -216,7 +216,7 @@ export function RunningBuilder({ initial, clients, clientName }: { initial: Runn
 
       <AnimatePresence>
         {dirty && (
-          <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} className="fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-white shadow-[var(--shadow-pop)] md:bottom-6 md:left-[calc(var(--sidebar-w,256px)+1rem)]">
+          <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} className="fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-on-ink shadow-[var(--shadow-pop)] md:bottom-6 md:left-[calc(var(--sidebar-w,256px)+1rem)]">
             <span className="flex-1 text-sm font-semibold">{t.strength.unsaved}</span>
             <Button variant="accent" onClick={save} loading={saving}><Save className="size-4" />{t.common.save}</Button>
           </motion.div>

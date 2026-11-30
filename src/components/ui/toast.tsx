@@ -36,10 +36,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               role={i.tone === "error" ? "alert" : "status"}
               className={cn(
                 "pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-full px-4 py-3 text-sm font-semibold shadow-[var(--shadow-pop)]",
-                i.tone === "error" ? "bg-danger text-white" : "bg-ink text-white",
+                i.tone === "error" ? "bg-danger text-on-ink" : "bg-ink text-on-ink",
               )}
             >
-              {i.tone === "success" && <CheckCircle2 className="size-4 text-[#8ed6b8]" />}
+              {i.tone === "success" && <CheckCircle2 className="size-4 text-mint" />}
               {i.tone === "error" && <AlertCircle className="size-4" />}
               {i.tone === "info" && <Info className="size-4" />}
               {i.message}

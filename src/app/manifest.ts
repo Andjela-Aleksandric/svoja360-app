@@ -2,16 +2,16 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SVOJA 360",
-    short_name: "SVOJA 360",
-    description: "Snaga, kondicija i ishrana u jednom planu",
+    name: "NA FITNESS",
+    short_name: "NA FITNESS",
+    description: "Natalija i Anđela - snaga, trčanje i ishrana u jednom planu",
     lang: "sr-Latn",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#f6f5f2",
-    theme_color: "#f6f5f2",
+    background_color: "#0f0b0c",
+    theme_color: "#0f0b0c",
     categories: ["health", "fitness", "lifestyle"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

@@ -18,7 +18,7 @@ export function TabsTrigger({ value, children, className }: { value: string; chi
       value={value}
       className={cn(
         "h-10 shrink-0 rounded-full border-[1.5px] border-transparent px-4 text-sm font-semibold text-muted transition-all duration-200 hover:border-line hover:text-ink",
-        "data-[state=active]:border-ink data-[state=active]:bg-ink data-[state=active]:text-white data-[state=active]:shadow-[0_10px_22px_-14px_rgba(14,12,16,0.9)]",
+        "data-[state=active]:border-ink data-[state=active]:bg-ink data-[state=active]:text-on-ink data-[state=active]:shadow-[0_10px_22px_-14px_rgba(14,12,16,0.9)]",
         className,
       )}
     >
@@ -65,7 +65,7 @@ export function Segmented<T extends string>({ options, value, onChange, classNam
             role="radio"
             aria-checked={on}
             onClick={() => onChange(o.value)}
-            className={cn("relative whitespace-nowrap rounded-full font-semibold transition-colors", size === "sm" ? "h-8 px-3 text-[13px]" : "h-9 px-4 text-sm", on ? "text-white" : "text-muted hover:text-ink")}
+            className={cn("relative whitespace-nowrap rounded-full font-semibold transition-colors", size === "sm" ? "h-8 px-3 text-[13px]" : "h-9 px-4 text-sm", on ? "text-on-ink" : "text-muted hover:text-ink")}
           >
             {on && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-full bg-ink shadow-[0_8px_18px_-12px_rgba(14,12,16,0.9)]" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
             <span className="relative">{o.label}</span>

@@ -57,7 +57,7 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
             const d = addDays(monday, i), on = d === date, future = d > today;
             return (
               <Link key={d} href={future ? "#" : href(d)} aria-current={on ? "date" : undefined} aria-disabled={future}
-                className={cn("grid place-items-center rounded-[14px] py-1.5 transition-all", on ? "bg-ink text-white" : "hover:bg-hover", future && "pointer-events-none opacity-35", d === today && !on && "ring-[1.5px] ring-inset ring-accent")}>
+                className={cn("grid place-items-center rounded-[14px] py-1.5 transition-all", on ? "bg-ink text-on-ink" : "hover:bg-hover", future && "pointer-events-none opacity-35", d === today && !on && "ring-[1.5px] ring-inset ring-accent")}>
                 <span className={cn("font-mono text-[9.5px] uppercase tracking-[0.08em]", on ? "text-mint" : "text-muted")}>{t.weekdaysShort[i]}</span>
                 <span className="text-[15px] font-bold tabular">{Number(d.slice(8))}</span>
               </Link>
@@ -70,7 +70,7 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
 
       {/* Summary */}
       <section className="band relative isolate overflow-hidden rounded-[26px] p-5 sm:p-7">
-        <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 -z-10 size-80 rounded-full bg-[radial-gradient(closest-side,rgba(142,214,184,0.25),transparent)]" />
+        <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 -z-10 size-80 rounded-full bg-[radial-gradient(closest-side,rgba(233,201,168,0.10),transparent)]" />
         <div className="eyebrow eyebrow-line mb-4 text-band-muted">{label}</div>
         <div className="grid items-center gap-6 sm:grid-cols-[auto_1fr]">
           <div className="flex items-center justify-center gap-5 sm:justify-start">
@@ -88,9 +88,9 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
               <div><div className="font-display text-[26px] leading-none tabular">{Math.round(total.kcal)}</div><div className="eyebrow mt-1 text-[9.5px] text-band-muted">{L.eaten}</div></div>
               <div><div className="font-display text-[26px] leading-none tabular">{targets.kcal ?? "–"}</div><div className="eyebrow mt-1 text-[9.5px] text-band-muted">{L.goal}</div></div>
             </div>
-            <MacroBar label={t.nutrition.protein} v={total.protein} target={targets.protein} color="bg-[#ff6b9a]" />
+            <MacroBar label={t.nutrition.protein} v={total.protein} target={targets.protein} color="bg-[#e7a08c]" />
             <MacroBar label={t.nutrition.carbs} v={total.carbs} target={targets.carbs} color="bg-mint" />
-            <MacroBar label={t.nutrition.fat} v={total.fat} target={targets.fat} color="bg-[#f5c36b]" />
+            <MacroBar label={t.nutrition.fat} v={total.fat} target={targets.fat} color="bg-[#d8b27a]" />
           </div>
         </div>
       </section>
@@ -108,7 +108,7 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
                   <div className="text-[13px] text-muted tabular">{list.length ? `${Math.round(kcal)} kcal` : L.emptySlot}</div>
                 </div>
                 <button type="button" onClick={() => setAdding(slot)} aria-label={L.addTo(L.slots[slot])}
-                  className="ripple-host grid size-11 place-items-center rounded-full bg-ink text-white transition-all hover:rotate-90 hover:bg-accent hover:shadow-[var(--shadow-glow)] active:scale-90"><Plus className="size-5" /></button>
+                  className="ripple-host grid size-11 place-items-center rounded-full bg-ink text-on-ink transition-all hover:rotate-90 hover:bg-accent hover:shadow-[var(--shadow-glow)] active:scale-90"><Plus className="size-5" /></button>
               </div>
               {list.length > 0 && (
                 <ul className="mt-3 grid border-t border-line pt-2">
@@ -144,7 +144,7 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
             return (
               <button key={i} type="button" aria-label={`${(i + 1) * GLASS} ml`} aria-pressed={full}
                 onClick={() => { const next = full && waterMl < (i + 2) * GLASS ? i * GLASS : (i + 1) * GLASS; setWaterMl(next); run(() => setWaterAction(date, next)); }}
-                className={cn("grid h-11 place-items-center rounded-[10px] border-[1.5px] transition-all hover:-translate-y-0.5", full ? "animate-pop border-[#4a90c8] bg-[#dcecf8] text-[#2a6da3]" : "border-line text-faint hover:border-[#4a90c8] hover:text-[#4a90c8]")}>
+                className={cn("grid h-11 place-items-center rounded-[10px] border-[1.5px] transition-all hover:-translate-y-0.5", full ? "animate-pop border-[#d8b27a] bg-[#1b2230] text-[#a9bfe6]" : "border-line text-faint hover:border-[#d8b27a] hover:text-[#d8b27a]")}>
                 <Droplet className={cn("size-4", full && "fill-current")} />
               </button>
             );
@@ -220,7 +220,7 @@ function AddFoodSheet({ slot, onClose, foods, foodMap, recent, planMeals, onAdd,
           </label>
           <div className="flex flex-wrap gap-1.5">
             {[...(picked.food.serving_size_g ? [picked.food.serving_size_g] : []), 30, 50, 100, 150, 200, 250].filter((v, i, a) => a.indexOf(v) === i).map((v) => (
-              <button key={v} type="button" onClick={() => setPicked({ ...picked, grams: String(v) })} className={cn("h-9 rounded-full border-[1.5px] px-3.5 text-[13px] font-semibold tabular transition-colors", g === v ? "border-ink bg-ink text-white" : "border-line hover:border-ink")}>
+              <button key={v} type="button" onClick={() => setPicked({ ...picked, grams: String(v) })} className={cn("h-9 rounded-full border-[1.5px] px-3.5 text-[13px] font-semibold tabular transition-colors", g === v ? "border-ink bg-ink text-on-ink" : "border-line hover:border-ink")}>
                 {v === picked.food.serving_size_g ? `1 ${L.serving} · ${v} g` : `${v} g`}
               </button>
             ))}

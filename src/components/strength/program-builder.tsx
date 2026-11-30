@@ -150,7 +150,7 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
       <div className="no-scrollbar -mx-4 mb-4 flex items-center gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist">
         {tree.weeks.map((w, i) => (
           <button key={w.id} role="tab" aria-selected={i === weekIdx} onClick={() => setWeekIdx(i)}
-            className={cn("relative h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors", i === weekIdx ? "bg-ink text-white" : "bg-surface text-muted ring-1 ring-line hover:text-ink")}>
+            className={cn("relative h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors", i === weekIdx ? "bg-ink text-on-ink" : "bg-surface text-muted ring-1 ring-line hover:text-ink")}>
             {t.strength.week(w.week_number)}{w.is_deload && <span className="ml-1.5 text-[11px] opacity-70">↓</span>}
           </button>
         ))}
@@ -173,7 +173,7 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
           {week?.days.map((d, di) => (
             <motion.section key={d.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} className="rounded-[22px] border border-line bg-surface">
               <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3 sm:px-5">
-                <span className="grid size-7 place-items-center rounded-full bg-ink text-xs font-bold text-white">{di + 1}</span>
+                <span className="grid size-7 place-items-center rounded-full bg-ink text-xs font-bold text-on-ink">{di + 1}</span>
                 <input aria-label={t.strength.dayName} value={d.name} maxLength={80} onChange={(e) => updDay(d.id, (x) => ({ ...x, name: e.target.value }))}
                   className="min-w-0 flex-1 rounded-[8px] bg-transparent px-1 py-1 text-[16px] font-bold outline-none focus:bg-subtle" />
                 <NativeSelect aria-label={t.strength.dayOfWeek} value={d.day_of_week ?? ""} onChange={(e) => updDay(d.id, (x) => ({ ...x, day_of_week: e.target.value ? Number(e.target.value) : null }))} className="h-9 w-auto text-sm">
@@ -193,7 +193,7 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
                   return (
                     <div key={e.id} className={cn("rounded-[16px] border border-line p-3", e.superset_group && "border-l-4 border-l-accent")}>
                       <div className="mb-2.5 flex items-start gap-2">
-                        {e.superset_group && <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-[11px] font-bold text-white">{e.superset_group}</span>}
+                        {e.superset_group && <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-[11px] font-bold text-on-ink">{e.superset_group}</span>}
                         <div className="min-w-0 flex-1">
                           <div className="font-bold leading-tight">{ex?.name ?? "–"}</div>
                           <div className="truncate text-xs text-muted">{ex?.muscles.filter((m) => m.is_primary).map((m) => m.name).join(", ")}</div>
@@ -272,7 +272,7 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
       <AnimatePresence>
         {dirty && (
           <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}
-            className="fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-white shadow-[var(--shadow-pop)] md:bottom-6 md:left-[calc(var(--sidebar-w,256px)+1rem)]">
+            className="fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-on-ink shadow-[var(--shadow-pop)] md:bottom-6 md:left-[calc(var(--sidebar-w,256px)+1rem)]">
             <span className="flex-1 text-sm font-semibold">{t.strength.unsaved}</span>
             <Button variant="accent" onClick={save} loading={saving}><Save className="size-4" />{t.common.save}</Button>
           </motion.div>

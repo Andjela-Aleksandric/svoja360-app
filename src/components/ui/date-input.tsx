@@ -66,7 +66,7 @@ export function DateInput(props: BaseProps & { min?: string; max?: string }) {
             <div className="mt-2 flex items-center justify-between border-t border-line pt-2">
               <button type="button" onClick={() => { set(""); setOpen(false); }} className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-muted hover:bg-hover hover:text-ink">{t.common.clear}</button>
               {(!props.max || todayISO() <= props.max) && (!props.min || todayISO() >= props.min) && (
-                <button type="button" onClick={() => { set(todayISO()); setOpen(false); }} className="rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-bold text-white transition-colors hover:bg-accent">{t.common.today}</button>
+                <button type="button" onClick={() => { set(todayISO()); setOpen(false); }} className="rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-bold text-on-ink transition-colors hover:bg-accent">{t.common.today}</button>
               )}
             </div>
           </P.Content>
@@ -106,7 +106,7 @@ function Calendar({ value, min, max, onPick }: { value: string; min?: string; ma
         <div className="grid grid-cols-3 gap-1.5 py-1">
           {Array.from({ length: 12 }, (_, i) => (
             <button key={i} type="button" onClick={() => { setView({ ...view, m: i }); setMode("days"); }}
-              className={cn("h-11 rounded-[12px] text-[13.5px] font-semibold capitalize transition-all hover:-translate-y-0.5 hover:bg-hover", i === view.m && "bg-ink text-white hover:bg-ink")}>{monthName(i, true)}</button>
+              className={cn("h-11 rounded-[12px] text-[13.5px] font-semibold capitalize transition-all hover:-translate-y-0.5 hover:bg-hover", i === view.m && "bg-ink text-on-ink hover:bg-ink")}>{monthName(i, true)}</button>
           ))}
         </div>
       )}
@@ -114,7 +114,7 @@ function Calendar({ value, min, max, onPick }: { value: string; min?: string; ma
         <div className="no-scrollbar grid max-h-[264px] grid-cols-4 gap-1.5 overflow-y-auto py-1">
           {years.map((yy) => (
             <button key={yy} type="button" ref={(el) => { if (el && yy === view.y) el.scrollIntoView({ block: "center" }); }} onClick={() => { setView({ ...view, y: yy }); setMode("days"); }}
-              className={cn("h-10 rounded-[12px] text-[13.5px] font-semibold tabular transition-all hover:bg-hover", yy === view.y && "bg-ink text-white hover:bg-ink")}>{yy}</button>
+              className={cn("h-10 rounded-[12px] text-[13.5px] font-semibold tabular transition-all hover:bg-hover", yy === view.y && "bg-ink text-on-ink hover:bg-ink")}>{yy}</button>
           ))}
         </div>
       )}
@@ -134,7 +134,7 @@ function Calendar({ value, min, max, onPick }: { value: string; min?: string; ma
                 return (
                   <button key={d} type="button" disabled={!!dis} onClick={() => onPick(d)} aria-pressed={sel} aria-label={pretty(d)}
                     className={cn("relative grid h-10 place-items-center rounded-full text-[14px] font-semibold tabular transition-all duration-200",
-                      sel ? "bg-ink text-white shadow-[0_8px_18px_-10px_rgba(14,12,16,0.8)]" : "text-ink hover:scale-110 hover:bg-accent-soft hover:text-accent",
+                      sel ? "bg-ink text-on-ink shadow-[0_8px_18px_-10px_rgba(14,12,16,0.8)]" : "text-ink hover:scale-110 hover:bg-accent-soft hover:text-accent",
                       dis && "pointer-events-none text-faint/50",
                       isToday && !sel && "ring-[1.5px] ring-accent ring-inset")}>
                     {i + 1}
@@ -161,7 +161,7 @@ export function TimeInput(props: BaseProps) {
     <div className="no-scrollbar grid max-h-[232px] gap-0.5 overflow-y-auto pr-0.5">
       {list.map((v) => (
         <button key={v} type="button" ref={(el) => { if (el && v === cur && open) el.scrollIntoView({ block: "center" }); }} onClick={() => pick(v)}
-          className={cn("h-9 rounded-[10px] px-3 text-[14px] font-semibold tabular transition-all", v === cur ? "bg-ink text-white" : "hover:bg-accent-soft hover:text-accent")}>{v}</button>
+          className={cn("h-9 rounded-[10px] px-3 text-[14px] font-semibold tabular transition-all", v === cur ? "bg-ink text-on-ink" : "hover:bg-accent-soft hover:text-accent")}>{v}</button>
       ))}
     </div>
   );

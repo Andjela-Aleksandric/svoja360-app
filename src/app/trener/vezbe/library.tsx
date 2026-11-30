@@ -53,7 +53,7 @@ export function ExerciseLibrary({ exercises, muscles }: { exercises: ExerciseIte
                 {e.is_custom && <Badge tone="outline">{t.exercises.custom}</Badge>}
               </div>
               <div className="mt-2 flex flex-wrap gap-1">
-                {e.muscles.map((m) => <span key={m.id} className={m.is_primary ? "rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white" : "rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold text-muted"}>{m.name}</span>)}
+                {e.muscles.map((m) => <span key={m.id} className={m.is_primary ? "rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-on-ink" : "rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold text-muted"}>{m.name}</span>)}
               </div>
               <div className="mt-2 text-xs text-muted">{t.exercises.equipmentTypes[e.equipment]} · {t.exercises.types[e.exercise_type]} · {t.exercises.patterns[e.movement_pattern]}</div>
               <div className="mt-auto flex items-center gap-1 pt-3">
@@ -106,7 +106,7 @@ function ExerciseForm({ exercise, muscles, exercises, onDone }: { exercise: Exer
         <div className="flex flex-wrap gap-1.5">
           {muscles.filter((m) => m.id !== f.primary).map((m) => {
             const on = f.secondary.includes(m.id);
-            return <button key={m.id} type="button" aria-pressed={on} onClick={() => setF({ ...f, secondary: on ? f.secondary.filter((x) => x !== m.id) : [...f.secondary, m.id] })} className={on ? "h-8 rounded-full bg-ink px-3 text-[13px] font-semibold text-white" : "h-8 rounded-full bg-subtle px-3 text-[13px] font-semibold text-muted hover:text-ink"}>{m.name}</button>;
+            return <button key={m.id} type="button" aria-pressed={on} onClick={() => setF({ ...f, secondary: on ? f.secondary.filter((x) => x !== m.id) : [...f.secondary, m.id] })} className={on ? "h-8 rounded-full bg-ink px-3 text-[13px] font-semibold text-on-ink" : "h-8 rounded-full bg-subtle px-3 text-[13px] font-semibold text-muted hover:text-ink"}>{m.name}</button>;
           })}
         </div>
       </fieldset>

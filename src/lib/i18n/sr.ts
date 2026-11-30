@@ -5,7 +5,7 @@
  */
 export const t = {
   app: {
-    name: "SVOJA 360",
+    name: "NA FITNESS",
     tagline: "Snaga, kondicija i ishrana u jednom planu",
   },
 

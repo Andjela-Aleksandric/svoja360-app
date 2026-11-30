@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/manrope";
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/jost/300.css";
+import "@fontsource/jost/400.css";
+import "@fontsource/jost/300-italic.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   description: t.app.tagline,
   applicationName: t.app.name,
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: t.app.name, statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: t.app.name, statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
   icons: {
     icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f3f2f0",
+  themeColor: "#0f0b0c",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="sr-Latn">
       <body className="min-h-dvh">
-        <a href="#sadrzaj" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
+        <a href="#sadrzaj" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-on-ink">
           {t.nav.skipToContent}
         </a>
         <ToastProvider>{children}</ToastProvider>

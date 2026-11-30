@@ -17,7 +17,7 @@ export function CheckboxField({ id, checked, onCheckedChange, label, description
         className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-[6px] border-[1.5px] border-line-strong bg-surface transition-colors data-[state=checked]:animate-pop data-[state=checked]:border-ink data-[state=checked]:bg-ink"
       >
         <Checkbox.Indicator>
-          <Check className="size-3.5 text-white" strokeWidth={3} />
+          <Check className="size-3.5 text-on-ink" strokeWidth={3} />
         </Checkbox.Indicator>
       </Checkbox.Root>
       <span className="grid gap-0.5">
@@ -35,7 +35,7 @@ export function RadioCards({ name, value, onValueChange, options, columns = 1, r
         <Radio.Item
           key={o.value}
           value={o.value}
-          className="group flex min-h-12 items-center gap-3 rounded-[16px] border-[1.5px] border-line bg-surface px-4 py-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_12px_28px_-20px_rgba(14,12,16,0.5)] data-[state=checked]:border-ink data-[state=checked]:bg-ink data-[state=checked]:text-white"
+          className="group flex min-h-12 items-center gap-3 rounded-[16px] border-[1.5px] border-line bg-surface px-4 py-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_12px_28px_-20px_rgba(14,12,16,0.5)] data-[state=checked]:border-ink data-[state=checked]:bg-ink data-[state=checked]:text-on-ink"
         >
           <span className="grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] border-line-strong group-data-[state=checked]:border-white">
             <Radio.Indicator className="size-2 animate-pop rounded-full bg-mint" />

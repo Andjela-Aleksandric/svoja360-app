@@ -102,7 +102,7 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
       </section>
 
       <div className="no-scrollbar -mx-4 mb-4 flex items-center gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist">
-        {plan.days.map((d, i) => <button key={d.id} role="tab" aria-selected={i === di} onClick={() => setDi(i)} className={cn("h-10 shrink-0 rounded-full px-4 text-sm font-semibold", i === di ? "bg-ink text-white" : "bg-surface text-muted ring-1 ring-line hover:text-ink")}>{d.name}</button>)}
+        {plan.days.map((d, i) => <button key={d.id} role="tab" aria-selected={i === di} onClick={() => setDi(i)} className={cn("h-10 shrink-0 rounded-full px-4 text-sm font-semibold", i === di ? "bg-ink text-on-ink" : "bg-surface text-muted ring-1 ring-line hover:text-ink")}>{d.name}</button>)}
         <button disabled={plan.days.length >= 7} onClick={() => { update((x) => ({ ...x, days: [...x.days, { id: uid(), position: x.days.length, name: `${t.common.day} ${x.days.length + 1}`, notes: null, meals: [] }] })); setDi(plan.days.length); }} aria-label={t.nutrition.addDay} className="grid size-10 shrink-0 place-items-center rounded-full text-muted ring-1 ring-line-strong hover:text-ink"><Plus className="size-4" /></button>
       </div>
 
@@ -170,7 +170,7 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
 
       <AnimatePresence>
         {dirty && (
-          <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} className="fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-white shadow-[var(--shadow-pop)] md:bottom-6 md:left-[calc(var(--sidebar-w,256px)+1rem)]">
+          <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} className="fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-on-ink shadow-[var(--shadow-pop)] md:bottom-6 md:left-[calc(var(--sidebar-w,256px)+1rem)]">
             <span className="flex-1 text-sm font-semibold">{t.strength.unsaved}</span>
             <Button variant="accent" onClick={save} loading={saving}><Save className="size-4" />{t.common.save}</Button>
           </motion.div>

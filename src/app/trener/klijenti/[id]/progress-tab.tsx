@@ -69,7 +69,7 @@ export async function ProgressTab({ clientId }: { clientId: string }) {
     <div className="grid gap-4 [&>*]:min-w-0">
       {/* Consistency hero */}
       <section className="band relative isolate overflow-hidden rounded-[26px] p-5 sm:p-7">
-        <span aria-hidden className="pointer-events-none absolute -right-24 -top-28 -z-10 size-96 rounded-full bg-[radial-gradient(closest-side,rgba(194,37,92,0.3),transparent)]" />
+        <span aria-hidden className="pointer-events-none absolute -right-24 -top-28 -z-10 size-96 rounded-full bg-[radial-gradient(closest-side,rgba(201,150,126,0.22),transparent)]" />
         <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <div className="eyebrow eyebrow-line mb-4 text-band-muted">{P.thisWeek}</div>
@@ -80,7 +80,7 @@ export async function ProgressTab({ clientId }: { clientId: string }) {
               <div key={k.label} className="rounded-[18px] border border-band-line bg-white/[0.03] p-3.5 transition-all hover:-translate-y-0.5 hover:border-mint/40">
                 <div className="eyebrow text-[9.5px] text-band-muted">{k.label}</div>
                 <div className="mt-1.5 font-display text-[30px] leading-none tabular">{k.value}</div>
-                {k.delta && <div className={cn("mt-1.5 font-mono text-[11px]", k.good == null ? "text-band-muted" : k.good ? "text-mint" : "text-[#ff6b9a]")}>{k.delta}</div>}
+                {k.delta && <div className={cn("mt-1.5 font-mono text-[11px]", k.good == null ? "text-band-muted" : k.good ? "text-mint" : "text-gold")}>{k.delta}</div>}
               </div>
             ))}
           </div>

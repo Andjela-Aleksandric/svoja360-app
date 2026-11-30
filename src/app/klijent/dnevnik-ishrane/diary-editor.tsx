@@ -43,9 +43,9 @@ export function DiaryEditor({ days, photoConsent }: { days: DiaryDay[]; photoCon
       <div role="tablist" className="mb-4 grid grid-cols-3 gap-2">
         {days.map((d) => (
           <button key={d.index} role="tab" aria-selected={d.index === active} onClick={() => setActive(d.index)}
-            className={cn("rounded-[16px] border px-3 py-2.5 text-left transition-colors", d.index === active ? "border-ink bg-ink text-white" : "border-line bg-surface hover:border-line-strong")}>
+            className={cn("rounded-[16px] border px-3 py-2.5 text-left transition-colors", d.index === active ? "border-ink bg-ink text-on-ink" : "border-line bg-surface hover:border-line-strong")}>
             <div className="flex items-center justify-between text-sm font-bold">{t.diary.day(d.index)}{d.done && <Check className="size-4" />}</div>
-            <div className={cn("mt-0.5 truncate text-xs", d.index === active ? "text-white/70" : "text-muted")}>{d.date ? formatWeekdayDate(d.date) : "–"}</div>
+            <div className={cn("mt-0.5 truncate text-xs", d.index === active ? "text-on-ink/70" : "text-muted")}>{d.date ? formatWeekdayDate(d.date) : "–"}</div>
           </button>
         ))}
       </div>
@@ -130,7 +130,7 @@ function DayEditor({ day, photoConsent }: { day: DiaryDay; photoConsent: boolean
               <div className="grid grid-cols-[1fr_auto] items-end gap-3">
                 <Field label={t.diary.quantity} htmlFor="quantity"><Input id="quantity" value={form.quantity} placeholder={t.diary.quantityPlaceholder} onChange={(e) => setForm({ ...form, quantity: e.target.value })} maxLength={100} /></Field>
                 <button type="button" aria-pressed={form.is_drink} onClick={() => setForm({ ...form, is_drink: !form.is_drink })}
-                  className={cn("inline-flex h-11 items-center gap-2 rounded-[12px] border px-3.5 text-sm font-semibold", form.is_drink ? "border-ink bg-ink text-white" : "border-line bg-surface text-muted")}>
+                  className={cn("inline-flex h-11 items-center gap-2 rounded-[12px] border px-3.5 text-sm font-semibold", form.is_drink ? "border-ink bg-ink text-on-ink" : "border-line bg-surface text-muted")}>
                   <CupSoda className="size-4" />{t.diary.drink}
                 </button>
               </div>

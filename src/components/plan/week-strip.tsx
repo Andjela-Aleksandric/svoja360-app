@@ -59,7 +59,7 @@ function PlanChip({ it, dark, href }: { it: WeekItem; dark?: boolean; href: stri
     <Link href={href} title={it.title}
       className={cn("group/chip flex items-start gap-2 rounded-[12px] px-2 py-1.5 text-left transition-all duration-200 hover:translate-x-0.5",
         dark ? "bg-white/[0.06] hover:bg-white/[0.12]" : it.kind === "strength" ? "bg-accent-soft/70 hover:bg-accent-soft" : "bg-subtle hover:bg-hover")}>
-      <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full", it.done ? "bg-mint text-ink" : it.kind === "strength" ? "bg-accent text-white" : dark ? "bg-band-fg text-band" : "bg-ink text-white")}>
+      <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full", it.done ? "bg-mint text-on-ink" : it.kind === "strength" ? "bg-accent text-on-ink" : dark ? "bg-band-fg text-band" : "bg-ink text-on-ink")}>
         {it.done ? <Check className="size-3" strokeWidth={3} /> : <Icon className="size-3" />}
       </span>
       <span className="min-w-0">
@@ -74,7 +74,7 @@ function PlanRow({ it, href }: { it: WeekItem; href: string }) {
   const Icon = it.kind === "strength" ? Dumbbell : Footprints;
   return (
     <Link href={href} className="group lift blob flex items-center gap-3 rounded-[16px] border border-line p-3.5 hover:border-ink">
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110", it.done ? "bg-mint text-ink" : it.kind === "strength" ? "bg-accent-soft text-accent" : "bg-subtle text-ink")}>
+      <span className={cn("grid size-10 shrink-0 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110", it.done ? "bg-mint text-on-ink" : it.kind === "strength" ? "bg-accent-soft text-accent" : "bg-subtle text-ink")}>
         {it.done ? <Check className="size-5" /> : <Icon className="size-5" />}
       </span>
       <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{it.title}</span><span className="text-xs text-muted">{it.done ? H.done : it.sub}</span></span>

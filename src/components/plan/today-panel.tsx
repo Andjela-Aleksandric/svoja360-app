@@ -50,7 +50,7 @@ function TodayCard({ it }: { it: WeekItem }) {
       className={cn("group lift ripple-host flex items-center gap-4 rounded-[22px] border-[1.5px] p-5",
         it.done ? "border-mint bg-mint-soft/50 hover:border-mint-ink" : strength ? "band border-ink" : "border-ink bg-surface hover:border-accent")}>
       <span className={cn("grid size-12 shrink-0 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110",
-        it.done ? "bg-mint text-ink" : strength ? "bg-accent text-white" : "bg-ink text-white")}>
+        it.done ? "bg-mint text-on-ink" : strength ? "bg-accent text-on-ink" : "bg-ink text-on-ink")}>
         {it.done ? <Check className="size-5" strokeWidth={3} /> : <Icon className="size-5" />}
       </span>
       <div className="min-w-0 flex-1">
@@ -59,7 +59,7 @@ function TodayCard({ it }: { it: WeekItem }) {
         <div className={cn("text-sm", strength && !it.done ? "text-band-muted" : "text-muted")}>{it.done ? H.done : it.sub}</div>
       </div>
       <span className={cn("hidden shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition-all sm:inline-flex",
-        it.done ? "text-mint-ink" : strength ? "bg-mint text-ink group-hover:bg-white" : "bg-ink text-white group-hover:bg-accent")}>
+        it.done ? "text-mint-ink" : strength ? "bg-mint text-on-ink group-hover:bg-ink" : "bg-ink text-on-ink group-hover:bg-accent")}>
         {it.done ? H.view : strength ? H.startWorkout : H.logRun}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </span>
     </Link>

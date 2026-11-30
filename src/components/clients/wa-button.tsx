@@ -22,7 +22,7 @@ export function WhatsAppButton({ phone, compact, className }: { phone: string | 
       title={t.common.whatsapp}
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors",
-        compact ? "size-9 text-[#1a8d4a] hover:bg-[#e6f6ec]" : "h-10 bg-[#e6f6ec] px-4 text-sm text-[#146c39] hover:bg-[#d5efdf]",
+        compact ? "size-9 text-[#8fd6a5] hover:bg-[#1d2a22]" : "h-10 bg-[#1d2a22] px-4 text-sm text-[#a8e0b8] hover:bg-[#24362a]",
         className,
       )}
     >

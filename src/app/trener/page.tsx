@@ -36,7 +36,7 @@ export default async function CoachDashboard() {
         title={`${greeting()}, ${firstName(viewer.fullName ?? "")}`.replace(/, $/, "")}
         line={D.heroLine(stats.pending, urgent)}
         action={stats.pending > 0 ? (
-          <Link href="/trener/izvestaji" className="group/b ripple-host inline-flex h-12 items-center gap-2 rounded-full bg-accent px-5 text-sm font-bold text-white transition-all hover:bg-mint hover:text-ink hover:shadow-[0_12px_30px_-10px_rgba(142,214,184,0.8)]">
+          <Link href="/trener/izvestaji" className="group/b ripple-host inline-flex h-12 items-center gap-2 rounded-full bg-accent px-5 text-sm font-bold text-on-ink transition-all hover:bg-mint hover:text-on-ink hover:shadow-[0_12px_30px_-10px_rgba(233,201,168,0.8)]">
             {D.openReports}<ArrowUpRight className="size-4 transition-transform group-hover/b:-translate-y-0.5 group-hover/b:translate-x-0.5" />
           </Link>
         ) : undefined}
@@ -128,7 +128,7 @@ export default async function CoachDashboard() {
             <CardHeader title={D.quickActions} />
             <CardBody className="stagger grid gap-1.5">
               {quick.map((q) => (
-                <Link key={q.href} href={q.href} className="group ripple-host flex h-12 items-center gap-3 rounded-[14px] border-[1.5px] border-line px-3.5 text-sm font-semibold transition-all duration-200 hover:border-ink hover:bg-ink hover:pl-4 hover:text-white">
+                <Link key={q.href} href={q.href} className="group ripple-host flex h-12 items-center gap-3 rounded-[14px] border-[1.5px] border-line px-3.5 text-sm font-semibold transition-all duration-200 hover:border-ink hover:bg-ink hover:pl-4 hover:text-on-ink">
                   <q.icon className="size-[18px] text-muted transition-colors group-hover:text-mint" />
                   <span className="flex-1">{q.label}</span>
                   <ArrowUpRight className="size-4 text-faint transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-mint" />

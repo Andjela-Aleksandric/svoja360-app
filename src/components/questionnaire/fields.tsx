@@ -40,7 +40,7 @@ export function ScaleField({ id, value, onChange, min = 1, max = 10, minLabel, m
           const on = value === n;
           return (
             <button key={n} type="button" role="radio" aria-checked={on} onClick={() => onChange(n)}
-              className={cn("h-11 rounded-[12px] border text-[15px] font-bold tabular transition-all", on ? "scale-[1.04] border-ink bg-ink text-white" : "border-line bg-surface text-ink-2 hover:border-line-strong")}>
+              className={cn("h-11 rounded-[12px] border text-[15px] font-bold tabular transition-all", on ? "scale-[1.04] border-ink bg-ink text-on-ink" : "border-line bg-surface text-ink-2 hover:border-line-strong")}>
               {n}
             </button>
           );

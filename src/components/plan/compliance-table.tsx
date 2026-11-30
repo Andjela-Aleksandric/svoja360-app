@@ -24,7 +24,7 @@ export function ComplianceTable({ rows }: { rows: WeekHistoryRow[] }) {
             const strengthOk = r.strengthPlanned > 0 && r.strengthDone >= r.strengthPlanned;
             return (
               <tr key={r.start} className="transition-colors hover:bg-hover">
-                <td className="px-3 py-3 font-semibold tabular">{formatDateShort(r.start)}{i === 0 && <span className="ml-2 rounded-full bg-ink px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-white">{O.current}</span>}</td>
+                <td className="px-3 py-3 font-semibold tabular">{formatDateShort(r.start)}{i === 0 && <span className="ml-2 rounded-full bg-ink px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-on-ink">{O.current}</span>}</td>
                 <td className="w-[22%] px-3 py-3">
                   {r.strengthPlanned > 0 || r.strengthDone > 0 ? (
                     <><span className="tabular"><b className={cn(strengthOk && "text-mint-ink")}>{r.strengthDone}</b><span className="text-muted">/{r.strengthPlanned || "–"}</span></span>{r.strengthPlanned > 0 && <Meter value={r.strengthDone} max={r.strengthPlanned} className="mt-1.5" />}</>

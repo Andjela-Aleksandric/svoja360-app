@@ -223,7 +223,7 @@ export function WorkoutLogger({ programId, day, weekNumber, exercises, library, 
           return (
             <section key={g.ei} className={cn("rounded-[22px] border bg-surface p-4 transition-colors", skipped ? "border-dashed border-line-strong opacity-60" : "border-line", e?.superset_group && "border-l-4 border-l-accent")}>
               <div className="mb-2 flex items-start gap-2">
-                {e?.superset_group && <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-[11px] font-bold text-white">{e.superset_group}</span>}
+                {e?.superset_group && <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-[11px] font-bold text-on-ink">{e.superset_group}</span>}
                 <button type="button" onClick={() => setSheet(g.exercise_id)} className="group/ex min-w-0 flex-1 text-left">
                   <h2 className="text-[17px] font-bold leading-tight text-accent transition-colors group-hover/ex:text-ink">{info?.name ?? "…"}</h2>
                   <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted">
@@ -234,7 +234,7 @@ export function WorkoutLogger({ programId, day, weekNumber, exercises, library, 
                     <span className="inline-flex items-center gap-1"><History className="size-3" />{W.exHistory}</span>
                   </div>
                 </button>
-                {prExercises.includes(g.exercise_id) && <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="inline-flex h-7 items-center gap-1 rounded-full bg-[#fff2cc] px-2.5 text-xs font-bold text-[#8a5a00]"><Trophy className="size-3.5" />{W.prShort}</motion.span>}
+                {prExercises.includes(g.exercise_id) && <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="inline-flex h-7 items-center gap-1 rounded-full bg-[#2e2518] px-2.5 text-xs font-bold text-[#e8c07a]"><Trophy className="size-3.5" />{W.prShort}</motion.span>}
                 <Dropdown>
                   <DropdownTrigger asChild><button type="button" aria-label={t.common.actions} className="grid size-8 place-items-center rounded-full text-muted hover:bg-hover hover:text-ink"><MoreHorizontal className="size-4" /></button></DropdownTrigger>
                   <DropdownContent>
@@ -261,11 +261,11 @@ export function WorkoutLogger({ programId, day, weekNumber, exercises, library, 
                     const p = s.set_type === "warmup" ? undefined : prev?.sets[wi - 1];
                     const pr = isPR(s);
                     return (
-                      <motion.div key={s.key} layout className={cn("grid grid-cols-[38px_1fr_76px_64px_44px] items-center gap-1.5 rounded-[12px] px-0.5 py-0.5 transition-colors", s.is_completed && (pr ? "bg-[#fff2cc]" : "bg-mint-soft"))}>
+                      <motion.div key={s.key} layout className={cn("grid grid-cols-[38px_1fr_76px_64px_44px] items-center gap-1.5 rounded-[12px] px-0.5 py-0.5 transition-colors", s.is_completed && (pr ? "bg-[#2e2518]" : "bg-mint-soft"))}>
                         <Dropdown>
                           <DropdownTrigger asChild>
-                            <button type="button" aria-label={W.setType} className={cn("grid h-9 place-items-center rounded-[10px] text-[13px] font-bold tabular transition-colors hover:bg-hover", s.set_type === "warmup" ? "text-[#b7791f]" : s.set_type === "dropset" ? "text-accent" : "text-ink")}>
-                              {pr ? <Trophy className="size-4 text-[#b7791f]" /> : label}
+                            <button type="button" aria-label={W.setType} className={cn("grid h-9 place-items-center rounded-[10px] text-[13px] font-bold tabular transition-colors hover:bg-hover", s.set_type === "warmup" ? "text-[#e8c07a]" : s.set_type === "dropset" ? "text-accent" : "text-ink")}>
+                              {pr ? <Trophy className="size-4 text-[#e8c07a]" /> : label}
                             </button>
                           </DropdownTrigger>
                           <DropdownContent align="start">
@@ -283,7 +283,7 @@ export function WorkoutLogger({ programId, day, weekNumber, exercises, library, 
                         <NumCell label={t.strength.weight} value={s.weight_kg} placeholder={s.phWeight != null ? formatNumber(s.phWeight, 2) : "kg"} min={0} max={500} step={0.25} onChange={(v) => patch(s.key, { weight_kg: v })} className={cn("h-10 placeholder:text-faint", s.is_completed && "border-transparent bg-transparent")} />
                         <NumCell label={t.strength.reps} value={s.reps} placeholder={s.phReps != null ? String(s.phReps) : "0"} min={0} max={200} integer onChange={(v) => patch(s.key, { reps: v })} className={cn("h-10 placeholder:text-faint", s.is_completed && "border-transparent bg-transparent")} />
                         <button type="button" onClick={() => toggle(s, e?.rest_seconds ?? null)} aria-pressed={s.is_completed} aria-label={W.setDone}
-                          className={cn("grid size-10 place-items-center rounded-[12px] border-2 transition-all active:scale-90", s.is_completed ? "animate-pop border-mint-ink bg-mint-ink text-white" : "border-line-strong text-transparent hover:border-ink hover:text-faint")}>
+                          className={cn("grid size-10 place-items-center rounded-[12px] border-2 transition-all active:scale-90", s.is_completed ? "animate-pop border-mint-ink bg-mint-ink text-on-ink" : "border-line-strong text-transparent hover:border-ink hover:text-faint")}>
                           <Check className="size-5" strokeWidth={3} />
                         </button>
                       </motion.div>
@@ -384,7 +384,7 @@ function Summary({ s, dayName, onDone }: { s: { duration: number; volume: number
   return (
     <div className="mx-auto grid max-w-lg gap-5 py-6 text-center">
       <motion.span initial={{ scale: 0.4, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16 }}
-        className="mx-auto grid size-20 place-items-center rounded-full bg-mint text-ink shadow-[0_20px_40px_-20px_rgba(29,107,80,0.8)]"><Check className="size-10" strokeWidth={3} /></motion.span>
+        className="mx-auto grid size-20 place-items-center rounded-full bg-mint text-on-ink shadow-[0_20px_40px_-20px_rgba(29,107,80,0.8)]"><Check className="size-10" strokeWidth={3} /></motion.span>
       <div>
         <div className="eyebrow mb-2">{dayName}</div>
         <h1 className="font-display text-[40px] leading-[1.05]">{t.workout.summaryTitle}</h1>
@@ -396,8 +396,8 @@ function Summary({ s, dayName, onDone }: { s: { duration: number; volume: number
       </div>
       {diff != null && <p className={cn("text-[15px] font-semibold", diff >= 0 ? "text-mint-ink" : "text-muted")}>{t.workout.vsLast(`${diff > 0 ? "+" : ""}${diff}%`)}</p>}
       {s.prs.length > 0 && (
-        <div className="rounded-[22px] border-[1.5px] border-[#f0c75e] bg-[#fff8e1] p-4 text-left">
-          <div className="mb-2 flex items-center gap-2 font-bold text-[#8a5a00]"><Trophy className="size-5" />{t.workout.summaryPrs(s.prs.length)}</div>
+        <div className="rounded-[22px] border-[1.5px] border-[#8a6a3a] bg-[#2a2016] p-4 text-left">
+          <div className="mb-2 flex items-center gap-2 font-bold text-[#e8c07a]"><Trophy className="size-5" />{t.workout.summaryPrs(s.prs.length)}</div>
           <ul className="grid gap-1 text-[14.5px]">{s.prs.map((n) => <li key={n}>{n}</li>)}</ul>
         </div>
       )}

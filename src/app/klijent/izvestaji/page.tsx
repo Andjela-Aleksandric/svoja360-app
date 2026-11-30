@@ -36,7 +36,7 @@ export default async function ClientCheckinsPage() {
             {!current ? (
               <StartButton kind="checkin" label={t.checkins.start} href="/klijent/izvestaji/trenutni" size="lg" variant="accent" />
             ) : (
-              <Link href={`/klijent/izvestaji/${current.id}`} className="inline-flex h-12 items-center justify-center rounded-full bg-ink px-6 text-[15px] font-semibold text-white">
+              <Link href={`/klijent/izvestaji/${current.id}`} className="inline-flex h-12 items-center justify-center rounded-full bg-ink px-6 text-[15px] font-semibold text-on-ink">
                 {current.status === "draft" ? t.checkins.continue : editable ? t.checkins.edit : t.checkins.view}
               </Link>
             )}
