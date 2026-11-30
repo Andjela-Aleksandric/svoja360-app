@@ -6,7 +6,7 @@
  * - Nothing from Supabase (API, storage, signed URLs) is ever cached here.
  * - On sign-out the page posts {type:"CLEAR_USER_CACHE"} and personal pages are dropped.
  */
-const VERSION = "v2-na";
+const VERSION = "v3-na";
 const STATIC_CACHE = `na-static-${VERSION}`;
 const PAGE_CACHE = `na-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
