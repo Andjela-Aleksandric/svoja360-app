@@ -34,6 +34,8 @@
    6. `20261117000006_running_nutrition.sql`
    7. `20261121000007_running_week_minutes.sql`
    8. `20261121000008_food_log.sql`
+
+   Migracije `20261207000009_coach_permissions.sql` i `20261208000010_checkin_v2.sql` se ovde ne pokreću. One idu tek u koraku 4.4, kada oba trenera imaju potvrđen TOTP.
 3. U istom SQL editoru upišite mejlove trenera (pre nego što se prvi put prijave):
 
    ```sql
@@ -93,6 +95,11 @@
 2. Trener otvara pozivnicu i potvrđuje prijavu. Pri prvom ulasku povezuje aplikaciju za autentifikaciju i potvrđuje prvi TOTP kod. Pri narednim prijavama unosi svež TOTP kod.
 3. U aplikaciji: **Podešavanja** → upišite ime i broj telefona (klijenti ga vide kao WhatsApp kontakt)
    i proverite rok za nedeljni izveštaj.
+4. Kada oba trenera imaju potvrđen TOTP, u **SQL Editor** redom pokrenite:
+   9. `20261207000009_coach_permissions.sql`
+   10. `20261208000010_checkin_v2.sql`
+
+   Migracija 09 traži MFA i na nivou baze. Trener koji nije podesio TOTP posle nje ne vidi nijedan podatak. Klijentkinje posle nje jednom prihvataju uslove korišćenja. Migracija 10 dodaje novi nedeljni izveštaj i pokreće se posle migracije 09.
 
 ## 5. Prvi klijent
 
