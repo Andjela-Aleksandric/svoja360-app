@@ -5,7 +5,7 @@ import { getClientTasks } from "@/lib/data/client-home";
 import { getMeasurements } from "@/lib/data/clients";
 import { listSubmissions } from "@/lib/data/questionnaire";
 import { t } from "@/lib/i18n/sr";
-import { formatDate, formatNumber, formatWeekdayDate } from "@/lib/utils/format";
+import { formatDate, formatNumber, formatDayAndHour } from "@/lib/utils/format";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardBody } from "@/components/ui/card";
@@ -35,7 +35,9 @@ export default async function ClientCheckinsPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-lg font-bold">{t.checkins.period(formatDate(p.start), formatDate(p.end))}</div>
-                <div className="mt-1 text-sm text-muted">{checkin.overdue && checkin.status !== "submitted" && checkin.status !== "reviewed" ? t.checkins.overdue : t.checkins.due(`${formatWeekdayDate(checkin.deadline.date)} ${checkin.deadline.hour}:00`)}</div>
+                <div className="mt-1 text-sm text-muted">{checkin.status === "submitted" || checkin.status === "reviewed"
+                  ? t.checkins.nextOpens(formatDayAndHour(checkin.nextOpensAt, true))
+                  : checkin.overdue ? t.checkins.late : t.checkins.due(formatDayAndHour(checkin.deadline))}</div>
               </div>
               <CheckinBadge status={checkin.status} />
             </div>
@@ -49,7 +51,7 @@ export default async function ClientCheckinsPage() {
           </CardBody>
         </Card>
       ) : (
-        <Card className="mb-6"><CardBody className="pt-5 text-sm text-muted sm:pt-6">{t.clientHome.checkinNotDue}</CardBody></Card>
+        <Card className="mb-6"><CardBody className="pt-5 text-sm text-muted sm:pt-6">{t.clientHome.checkinNotDue} {t.checkins.nextOpens(formatDayAndHour(checkin.nextOpensAt, true))}</CardBody></Card>
       )}
 
       <h2 className="mb-3 text-sm font-bold">{t.checkins.history}</h2>

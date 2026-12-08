@@ -1,8 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { listClientsWithSummary, type ClientListItem } from "./clients";
-import { getCheckinDeadline } from "./settings";
-import { isPastDeadline, previousWeek, weekStart } from "@/lib/utils/periods";
+import { getCheckinWindow } from "./settings";
+import { weekStart } from "@/lib/utils/periods";
 import { addDays, isoWeekday, todayISO } from "@/lib/utils/format";
 import { currentWeekNumber } from "@/lib/strength/types";
 import { t } from "@/lib/i18n/sr";
@@ -41,9 +41,7 @@ const numOr = (v: unknown) => (v == null ? null : Number(v));
 export async function getCoachDashboard() {
   const supabase = await createClient();
   const today = todayISO();
-  const period = previousWeek(today);
-  const deadline = await getCheckinDeadline();
-  const pastDeadline = isPastDeadline(period, deadline);
+  const { period, overdue: pastDeadline } = await getCheckinWindow();
   const monthStart = today.slice(0, 8) + "01";
   const thisMonday = weekStart(today);
 

@@ -11,6 +11,8 @@ export interface QuestionOptions {
   format?: "email";
   kind?: string; multiple?: boolean; accept?: string; angles?: ("front" | "side" | "back")[];
   fields?: string[];
+  /** The client may answer with SKIPPED instead of a value. */
+  skippable?: boolean;
 }
 
 export interface Condition { code: string; equals?: unknown; not_equals?: unknown }
@@ -59,12 +61,22 @@ export function isEmpty(v: unknown): boolean {
   return false;
 }
 
+/** Stored answer for a question the client chose to skip. */
+export const SKIPPED = { skipped: true } as const;
+
+export function isSkipped(v: unknown): boolean {
+  return typeof v === "object" && v !== null && !Array.isArray(v) && (v as { skipped?: unknown }).skipped === true;
+}
+
 export type ValidationCode = "required" | "number" | "range" | "email" | "date" | "choice" | "invalid";
 export interface ValidationError { code: ValidationCode; min?: number; max?: number }
 
 /** Validates one value. Returns null when it is fine (empty optional values are fine). */
 export function validateValue(q: Question, v: unknown): ValidationError | null {
-  if (isEmpty(v)) return q.required && q.type !== "file" ? { code: "required" } : null;
+  const skippable = q.options?.skippable === true;
+  if (isSkipped(v)) return skippable ? null : { code: "invalid" };
+  // A skippable question is "required" in the sense of answered or skipped, files included.
+  if (isEmpty(v)) return q.required && (q.type !== "file" || skippable) ? { code: "required" } : null;
   const o = q.options ?? {};
   switch (q.type) {
     case "text":
@@ -124,7 +136,7 @@ export function validateSections(sections: Section[], answers: Answers, codes: M
 /** Share of visible required questions that are answered, 0–100. */
 export function completion(template: Template, answers: Answers): number {
   const codes = byCode(template);
-  const req = template.sections.flatMap((s) => s.questions).filter((q) => q.required && q.type !== "file" && isVisible(q, answers, codes));
+  const req = template.sections.flatMap((s) => s.questions).filter((q) => q.required && (q.type !== "file" || q.options?.skippable) && isVisible(q, answers, codes));
   if (!req.length) return 100;
   return Math.round((req.filter((q) => !isEmpty(answers[q.id]) && !validateValue(q, answers[q.id])).length / req.length) * 100);
 }

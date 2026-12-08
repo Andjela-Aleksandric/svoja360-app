@@ -1,21 +1,29 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import type { CheckinDeadline } from "@/lib/utils/periods";
+import { checkinWindow, DEFAULT_SCHEDULE, type CheckinSchedule, type CheckinTime, type CheckinWindow } from "@/lib/utils/periods";
 
-export const DEFAULT_DEADLINE: CheckinDeadline = { weekday: 1, hour: 20 };
-
-export const getCheckinDeadline = cache(async (): Promise<CheckinDeadline> => {
-  const supabase = await createClient();
-  const { data } = await supabase.from("app_settings").select("value").eq("key", "checkin_deadline").maybeSingle();
-  const v = data?.value as Partial<CheckinDeadline> | undefined;
+const pick = (v: Partial<CheckinTime> | undefined, fallback: CheckinTime): CheckinTime => {
   const weekday = Number(v?.weekday);
   const hour = Number(v?.hour);
   return {
-    weekday: weekday >= 1 && weekday <= 7 ? weekday : DEFAULT_DEADLINE.weekday,
-    hour: hour >= 0 && hour <= 23 ? hour : DEFAULT_DEADLINE.hour,
+    weekday: weekday >= 1 && weekday <= 7 ? weekday : fallback.weekday,
+    hour: hour >= 0 && hour <= 23 ? hour : fallback.hour,
   };
+};
+
+/** When the weekly check-in opens and when it is due (Belgrade time). */
+export const getCheckinSchedule = cache(async (): Promise<CheckinSchedule> => {
+  const supabase = await createClient();
+  const { data } = await supabase.from("app_settings").select("key, value").in("key", ["checkin_opens", "checkin_deadline"]);
+  const by = new Map((data ?? []).map((r) => [r.key as string, r.value as Partial<CheckinTime>]));
+  return { opens: pick(by.get("checkin_opens"), DEFAULT_SCHEDULE.opens), deadline: pick(by.get("checkin_deadline"), DEFAULT_SCHEDULE.deadline) };
 });
+
+/** The check-in open right now. */
+export async function getCheckinWindow(now: Date = new Date()): Promise<CheckinWindow> {
+  return checkinWindow(await getCheckinSchedule(), now);
+}
 
 export const getHighStressThreshold = cache(async (): Promise<number> => {
   const supabase = await createClient();

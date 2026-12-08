@@ -7,9 +7,10 @@ import type { RSegment, RunningTree, RWeek, RWorkout, SegmentType, WorkoutType, 
 import { t } from "@/lib/i18n/sr";
 import { cn } from "@/lib/utils/cn";
 import { estimateWorkoutDistanceM, estimateWorkoutDurationS, formatDuration, formatPace } from "@/lib/utils/running";
-import { formatNumber } from "@/lib/utils/format";
+import { formatDate, formatNumber, todayISO } from "@/lib/utils/format";
 import { Button } from "@/components/ui/button";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
+import { PublishDialog } from "@/components/programs/publish-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Field } from "@/components/ui/field";
 import { ConfirmDialog, Modal } from "@/components/ui/modal";
@@ -71,6 +72,17 @@ export function RunningBuilder({ initial, clients, clientName }: { initial: Runn
     if (r.ok) { setTree((x) => ({ ...x, status })); toast(msg); router.refresh(); } else toast(r.error, "error");
   });
 
+  const [publishOpen, setPublishOpen] = useState(false);
+  const publish = (date: string) => startBusy(async () => {
+    if (dirty) { const r = await saveRunningProgramAction(tree); if (!r.ok) { toast(r.error, "error"); return; } setDirty(false); }
+    const r = await setProgramStatusAction(tree.id, "active", "running_programs", date);
+    if (!r.ok) { toast(r.error, "error"); return; }
+    setTree((x) => ({ ...x, status: "active", start_date: date }));
+    setPublishOpen(false);
+    toast(date > todayISO() ? t.strength.scheduledToast(formatDate(date)) : t.strength.activated);
+    router.refresh();
+  });
+
   const weekKm = week ? week.workouts.reduce((s, w) => s + estimateWorkoutDistanceM(w.segments), 0) / 1000 : 0;
   const weekMin = week ? Math.round(week.workouts.reduce((s, w) => s + estimateWorkoutDurationS(w.segments), 0) / 60) : 0;
   const [structured, setStructured] = useState<Record<string, boolean>>({});
@@ -82,12 +94,12 @@ export function RunningBuilder({ initial, clients, clientName }: { initial: Runn
     <div className="pb-24">
       <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 flex-1">
-          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted"><Badge tone={statusTone[tree.status]}>{t.strength.status[tree.status]}</Badge>{clientName ?? t.strength.noClient}</div>
+          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted"><Badge tone={statusTone[tree.status]}>{tree.status === "active" && tree.start_date && tree.start_date > todayISO() ? t.strength.startsOn(formatDate(tree.start_date)) : t.strength.status[tree.status]}</Badge>{clientName ?? t.strength.noClient}</div>
           <input aria-label={t.strength.programName} value={tree.name} maxLength={120} onChange={(e) => update((x) => ({ ...x, name: e.target.value }))} className="w-full rounded-[10px] bg-transparent text-2xl font-bold tracking-[-0.02em] outline-none focus:bg-surface sm:text-3xl" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" onClick={() => setZonesOpen(true)}>{t.running.zones}{tree.zones.length ? ` · ${tree.zones.length}` : ""}</Button>
-          {tree.client_id && tree.status !== "active" && <Button variant="accent" onClick={() => setStatus("active", t.strength.activated)} loading={busy}><Play className="size-4" />{t.strength.activate}</Button>}
+          {tree.client_id && tree.status !== "active" && <Button variant="accent" onClick={() => setPublishOpen(true)} loading={busy}><Play className="size-4" />{t.strength.activate}</Button>}
           <Dropdown>
             <DropdownTrigger asChild><Button variant="secondary" size="icon" aria-label={t.common.actions}><MoreHorizontal className="size-4" /></Button></DropdownTrigger>
             <DropdownContent>
@@ -232,6 +244,7 @@ export function RunningBuilder({ initial, clients, clientName }: { initial: Runn
       </Modal>
       <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title={t.common.delete} description={t.strength.deleteConfirm} confirmLabel={t.common.delete} loading={busy}
         onConfirm={() => startBusy(async () => { const r = await deleteProgramAction(tree.id, "running_programs"); if (r.ok) { setDirty(false); router.replace("/trener/trcanje"); } else toast(r.error, "error"); })} />
+      <PublishDialog open={publishOpen} onOpenChange={setPublishOpen} defaultDate={tree.start_date} loading={busy} onPublish={publish} />
     </div>
   );
 }

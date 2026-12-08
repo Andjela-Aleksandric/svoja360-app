@@ -2,7 +2,6 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { listClientsWithSummary } from "./clients";
 import { isPrivateAnswer } from "@/lib/questionnaire/health-privacy";
-import { previousWeek } from "@/lib/utils/periods";
 
 export const TREND_CODES = ["avg_weight", "nutrition_adherence", "sleep_quality", "sleep_hours", "recovery_energy", "stress", "mood_motivation", "hunger"] as const;
 export type TrendCode = (typeof TREND_CODES)[number];
@@ -60,4 +59,3 @@ function previousWeekEnd(start: string) {
   return d.toISOString().slice(0, 10);
 }
 
-export { previousWeek };

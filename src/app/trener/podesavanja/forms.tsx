@@ -19,22 +19,29 @@ function useResult(state: ActionResult | null) {
   }, [state]);
 }
 
-export function DeadlineForm({ weekday, hour }: { weekday: number; hour: number }) {
+export function ScheduleForm({ opens, deadline }: { opens: { weekday: number; hour: number }; deadline: { weekday: number; hour: number } }) {
   const [state, action, pending] = useActionState<ActionResult | null, FormData>(saveDeadlineAction, null);
   useResult(state);
-  return (
-    <form action={action} className="grid gap-4 sm:grid-cols-[1fr_140px_auto] sm:items-end">
-      <Field label={t.settings.weekday} htmlFor="weekday">
-        <NativeSelect id="weekday" name="weekday" defaultValue={weekday}>
+  const row = (prefix: "opens_" | "", label: string, value: { weekday: number; hour: number }) => (
+    <fieldset className="grid grid-cols-[minmax(0,1fr)_112px] gap-3">
+      <legend className="mb-2 text-sm font-semibold">{label}</legend>
+      <Field label={t.settings.weekday} htmlFor={`${prefix}weekday`}>
+        <NativeSelect id={`${prefix}weekday`} name={`${prefix}weekday`} defaultValue={value.weekday}>
           {t.weekdays.map((d, i) => <option key={d} value={i + 1}>{d}</option>)}
         </NativeSelect>
       </Field>
-      <Field label={t.settings.hour} htmlFor="hour">
-        <NativeSelect id="hour" name="hour" defaultValue={hour}>
-          {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}
+      <Field label={t.settings.hour} htmlFor={`${prefix}hour`}>
+        <NativeSelect id={`${prefix}hour`} name={`${prefix}hour`} defaultValue={value.hour}>
+          {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, "0")}.00</option>)}
         </NativeSelect>
       </Field>
-      <Button type="submit" loading={pending}>{t.common.save}</Button>
+    </fieldset>
+  );
+  return (
+    <form action={action} className="grid gap-5">
+      {row("opens_", t.settings.checkinOpens, opens)}
+      {row("", t.settings.checkinDue, deadline)}
+      <div className="flex justify-end"><Button type="submit" loading={pending}>{t.common.save}</Button></div>
     </form>
   );
 }

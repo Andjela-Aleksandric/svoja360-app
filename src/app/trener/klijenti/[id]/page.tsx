@@ -14,6 +14,9 @@ import { ClientStatusBadge } from "@/components/clients/status";
 import { WhatsAppButton } from "@/components/clients/wa-button";
 import { MeasurementsPanel } from "@/components/measurements/measurements-panel";
 import { ClientActions } from "./client-actions";
+import { AssignTemplates, type AssignOptions } from "./assign-templates";
+import { pickCurrent, type PlanRow } from "@/lib/plans/current";
+import { todayISO } from "@/lib/utils/format";
 import { NotesPanel } from "./notes-panel";
 import { OverviewTab } from "./overview-tab";
 import { profileTabs, type ProfileTab } from "./tabs";
@@ -23,10 +26,10 @@ import { RunningTab } from "./running-tab";
 import { NutritionTab } from "./nutrition-tab";
 import { ProgressTab } from "./progress-tab";
 
-export default async function ClientProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; v?: string }> }) {
+export default async function ClientProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; v?: string; dodela?: string }> }) {
   await requireCoach();
   const { id } = await params;
-  const { tab: rawTab, v } = await searchParams;
+  const { tab: rawTab, v, dodela } = await searchParams;
   const client = await getClient(id);
   if (!client) notFound();
   const tab: ProfileTab = profileTabs.some((x) => x.key === rawTab) ? (rawTab as ProfileTab) : "overview";
@@ -47,6 +50,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
     supabase.from("profiles").select("id, full_name, email").eq("role", "coach"),
   ]);
   const notes = (notesRes.data ?? []) as NoteRow[];
+  const assignOptions = await loadAssignOptions(id);
   const authors = Object.fromEntries((coachesRes.data ?? []).map((p) => [p.id, (p.full_name as string) || (p.email as string)]));
 
   return (
@@ -65,6 +69,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <WhatsAppButton phone={client.phone_e164} />
+          {client.status !== "archived" && <AssignTemplates clientId={id} options={assignOptions} defaultOpen={dodela === "1"} />}
           <ClientActions client={client} canInvite={!!admin} />
         </div>
       </header>
@@ -83,4 +88,23 @@ export default async function ClientProfilePage({ params, searchParams }: { para
       {tab === "notes" && <NotesPanel clientId={id} notes={notes} authors={authors} />}
     </>
   );
+}
+
+/** Templates to pick from, and what is in force for this client today. */
+async function loadAssignOptions(clientId: string): Promise<AssignOptions> {
+  const supabase = await createClient();
+  const tables = { training: "training_programs", running: "running_programs", nutrition: "nutrition_plans" } as const;
+  const today = todayISO();
+  const entries = await Promise.all((Object.keys(tables) as (keyof typeof tables)[]).map(async (key) => {
+    const [tpl, active] = await Promise.all([
+      supabase.from(tables[key]).select("id, name").is("client_id", null).eq("status", "draft").order("name"),
+      supabase.from(tables[key]).select("id, client_id, name, status, start_date, updated_at").eq("client_id", clientId).eq("status", "active"),
+    ]);
+    const current = pickCurrent((active.data ?? []) as (PlanRow & { name: string })[], today);
+    return [key, (tpl.data ?? []) as { id: string; name: string }[], current?.name ?? null] as const;
+  }));
+  return {
+    templates: Object.fromEntries(entries.map(([k, list]) => [k, list])) as AssignOptions["templates"],
+    current: Object.fromEntries(entries.map(([k, , cur]) => [k, cur])) as AssignOptions["current"],
+  };
 }

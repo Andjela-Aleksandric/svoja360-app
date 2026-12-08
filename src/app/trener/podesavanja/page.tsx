@@ -1,19 +1,19 @@
 import { requireCoach } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getCheckinDeadline, getHighStressThreshold } from "@/lib/data/settings";
+import { getCheckinSchedule, getHighStressThreshold } from "@/lib/data/settings";
 import { t } from "@/lib/i18n/sr";
 import { formatPhone } from "@/lib/utils/phone";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
 import { ThemeSelect } from "@/components/ui/theme-select";
-import { DeadlineForm, ProfileForm, StressThresholdForm } from "./forms";
+import { ScheduleForm, ProfileForm, StressThresholdForm } from "./forms";
 
 export const metadata = { title: t.settings.title };
 
 export default async function SettingsPage() {
   const viewer = await requireCoach();
-  const [deadline, threshold] = await Promise.all([getCheckinDeadline(), getHighStressThreshold()]);
+  const [schedule, threshold] = await Promise.all([getCheckinSchedule(), getHighStressThreshold()]);
   const supabase = await createClient();
   const { data: coaches } = await supabase.from("profiles").select("id, full_name, email, phone").eq("role", "coach").order("full_name");
   return (
@@ -21,7 +21,7 @@ export default async function SettingsPage() {
       <PageHeader title={t.settings.title} />
       <Card>
         <CardHeader title={t.settings.checkinDeadline} description={t.settings.checkinDeadlineHelp} />
-        <CardBody><DeadlineForm weekday={deadline.weekday} hour={deadline.hour} /></CardBody>
+        <CardBody><ScheduleForm opens={schedule.opens} deadline={schedule.deadline} /></CardBody>
       </Card>
       <Card>
         <CardHeader title="Signali iz izveštaja" description="Signal visokog stresa pojavljuje se kad je ocena jednaka pragu ili viša." />

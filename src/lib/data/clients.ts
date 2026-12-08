@@ -1,4 +1,6 @@
 import "server-only";
+import { pickCurrent, type PlanRow } from "@/lib/plans/current";
+import { todayISO } from "@/lib/utils/format";
 import { createClient } from "@/lib/supabase/server";
 import type { ClientRow, MeasurementRow, ProgramSummary, SubmissionRow } from "./types";
 
@@ -20,9 +22,9 @@ export async function listClientsWithSummary(): Promise<ClientListItem[]> {
     supabase.from("body_measurements").select("client_id, measured_on, weight_kg").not("weight_kg", "is", null).order("measured_on", { ascending: false }),
     supabase.from("questionnaire_submissions").select("id, client_id, status, period_start, period_end, submitted_at").eq("kind", "checkin").neq("status", "draft").order("period_start", { ascending: false }),
     supabase.from("questionnaire_submissions").select("client_id, status").eq("kind", "initial"),
-    supabase.from("training_programs").select("id, client_id, name, status, start_date").eq("status", "active"),
-    supabase.from("running_programs").select("id, client_id, name, status, start_date").eq("status", "active"),
-    supabase.from("nutrition_plans").select("id, client_id, name, status, start_date").eq("status", "active"),
+    supabase.from("training_programs").select("id, client_id, name, status, start_date, updated_at").eq("status", "active"),
+    supabase.from("running_programs").select("id, client_id, name, status, start_date, updated_at").eq("status", "active"),
+    supabase.from("nutrition_plans").select("id, client_id, name, status, start_date, updated_at").eq("status", "active"),
   ]);
   if (clients.error) throw clients.error;
 
@@ -33,9 +35,18 @@ export async function listClientsWithSummary(): Promise<ClientListItem[]> {
   };
   const w = firstBy(weights.data as { client_id: string; measured_on: string; weight_kg: number }[] | null);
   const c = firstBy(checkins.data as (SubmissionRow & { client_id: string })[] | null);
-  const s = firstBy(strength.data as ProgramSummary[] | null);
-  const r = firstBy(running.data as ProgramSummary[] | null);
-  const n = firstBy(nutrition.data as ProgramSummary[] | null);
+  // Per client, the plan in force today (a plan published for a later date waits).
+  const today = todayISO();
+  const currentBy = (rows: unknown[] | null) => {
+    const groups = new Map<string, (ProgramSummary & PlanRow)[]>();
+    for (const row of (rows ?? []) as (ProgramSummary & PlanRow)[]) if (row.client_id) (groups.get(row.client_id) ?? groups.set(row.client_id, []).get(row.client_id)!).push(row);
+    const m = new Map<string, ProgramSummary>();
+    for (const [id, list] of groups) { const cur = pickCurrent(list, today); if (cur) m.set(id, cur); }
+    return m;
+  };
+  const s = currentBy(strength.data);
+  const r = currentBy(running.data);
+  const n = currentBy(nutrition.data);
   const init = new Map<string, SubmissionRow["status"]>();
   for (const row of (initials.data ?? []) as { client_id: string; status: SubmissionRow["status"] }[]) {
     const prev = init.get(row.client_id);

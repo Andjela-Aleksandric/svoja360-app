@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays, ageFromBirthDate, formatDate, formatNumber, isoWeekday, parseDecimal, todayISO } from "./format";
 import { normalizePhone, whatsappLink, formatPhone } from "./phone";
-import { previousWeek, weekStart, isPastDeadline, lastPeriods } from "./periods";
+import { previousWeek, weekStart, isPastDeadline, lastPeriods, checkinWindow, belgradeStamp, DEFAULT_SCHEDULE } from "./periods";
 import { estimateOneRepMax, totalVolume, bestE1RM, progressValue } from "./training";
 import { formatPace, parsePace, paceSecondsPerKm, formatDuration, parseDuration, estimateWorkoutDistanceM, haversineM } from "./running";
 import { macrosFor, sumMacros, kcalFromMacros } from "./nutrition";
@@ -63,13 +63,64 @@ describe("periods", () => {
   });
   it("deadline", () => {
     const p = { start: "2026-11-09", end: "2026-11-15" };
-    expect(isPastDeadline(p, { weekday: 1, hour: 20 }, "2026-11-16", 19)).toBe(false);
-    expect(isPastDeadline(p, { weekday: 1, hour: 20 }, "2026-11-16", 20)).toBe(true);
-    expect(isPastDeadline(p, { weekday: 2, hour: 12 }, "2026-11-16", 23)).toBe(false);
+    // 2026-11-16 is a Monday in winter time (UTC+1).
+    expect(isPastDeadline(p, { weekday: 1, hour: 12 }, new Date("2026-11-16T10:59:00Z"))).toBe(false);
+    expect(isPastDeadline(p, { weekday: 1, hour: 12 }, new Date("2026-11-16T11:00:00Z"))).toBe(true);
+    expect(isPastDeadline(p, { weekday: 2, hour: 12 }, new Date("2026-11-16T22:00:00Z"))).toBe(false);
   });
   it("lists periods newest first", () => {
-    const l = lastPeriods(3, "2026-11-17");
+    const l = lastPeriods(3, { start: "2026-11-09", end: "2026-11-15" });
     expect(l.map((p) => p.start)).toEqual(["2026-11-09", "2026-11-02", "2026-10-26"]);
+  });
+});
+
+describe("check-in window (Belgrade time)", () => {
+  const at = (iso: string) => checkinWindow(DEFAULT_SCHEDULE, new Date(iso));
+  // Week of 30.11. to 6.12.2026, winter time, UTC+1.
+  it("opens on Sunday at 18.00", () => {
+    const before = at("2026-12-06T16:59:00Z"); // Sunday 17.59
+    expect(before.period).toEqual({ start: "2026-11-23", end: "2026-11-29" });
+    expect(before.overdue).toBe(true);
+    expect(before.nextOpensAt).toEqual({ date: "2026-12-06", hour: 18 });
+    const open = at("2026-12-06T17:00:00Z"); // Sunday 18.00
+    expect(open.period).toEqual({ start: "2026-11-30", end: "2026-12-06" });
+    expect(open.opensAt).toEqual({ date: "2026-12-06", hour: 18 });
+    expect(open.deadline).toEqual({ date: "2026-12-07", hour: 12 });
+    expect(open.overdue).toBe(false);
+  });
+  it("is due on Monday at 12.00", () => {
+    const justBefore = at("2026-12-07T10:59:00Z"); // Monday 11.59
+    expect(justBefore.period.start).toBe("2026-11-30");
+    expect(justBefore.overdue).toBe(false);
+    const due = at("2026-12-07T11:00:00Z"); // Monday 12.00
+    expect(due.period.start).toBe("2026-11-30");
+    expect(due.overdue).toBe(true);
+  });
+  it("stays on the same week, late, until the next Sunday 18.00", () => {
+    const thursday = at("2026-12-10T09:00:00Z");
+    expect(thursday.period.start).toBe("2026-11-30");
+    expect(thursday.overdue).toBe(true);
+  });
+  it("handles the switch to summer time (28.3.2027, UTC+1 to UTC+2)", () => {
+    expect(belgradeStamp(new Date("2027-03-28T00:59:00Z"))).toBe("2027-03-28T01:59");
+    expect(belgradeStamp(new Date("2027-03-28T01:00:00Z"))).toBe("2027-03-28T03:00");
+    expect(at("2027-03-28T15:59:00Z").period.start).toBe("2027-03-15"); // Sunday 17.59 CEST
+    expect(at("2027-03-28T16:00:00Z").period.start).toBe("2027-03-22"); // Sunday 18.00 CEST
+    expect(at("2027-03-29T09:59:00Z").overdue).toBe(false); // Monday 11.59 CEST
+    expect(at("2027-03-29T10:00:00Z").overdue).toBe(true); // Monday 12.00 CEST
+  });
+  it("handles the switch to winter time (25.10.2026, UTC+2 to UTC+1)", () => {
+    expect(belgradeStamp(new Date("2026-10-25T00:30:00Z"))).toBe("2026-10-25T02:30");
+    expect(belgradeStamp(new Date("2026-10-25T01:30:00Z"))).toBe("2026-10-25T02:30");
+    expect(at("2026-10-25T16:59:00Z").period.start).toBe("2026-10-12"); // Sunday 17.59 CET
+    expect(at("2026-10-25T17:00:00Z").period.start).toBe("2026-10-19"); // Sunday 18.00 CET
+    expect(at("2026-10-26T10:59:00Z").overdue).toBe(false); // Monday 11.59 CET
+    expect(at("2026-10-26T11:00:00Z").overdue).toBe(true); // Monday 12.00 CET
+  });
+  it("crosses the new year", () => {
+    const w = at("2027-01-03T17:00:00Z"); // Sunday 3.1.2027 at 18.00
+    expect(w.period).toEqual({ start: "2026-12-28", end: "2027-01-03" });
+    expect(w.deadline).toEqual({ date: "2027-01-04", hour: 12 });
   });
 });
 

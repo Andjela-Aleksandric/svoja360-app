@@ -10,6 +10,8 @@ import { t } from "@/lib/i18n/sr";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/button";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
+import { PublishDialog } from "@/components/programs/publish-dialog";
+import { formatDate, todayISO } from "@/lib/utils/format";
 import { Badge } from "@/components/ui/badge";
 import { Field } from "@/components/ui/field";
 import { ConfirmDialog, Modal } from "@/components/ui/modal";
@@ -63,6 +65,17 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
     if (r.ok) { setPlan((x) => ({ ...x, status })); toast(msg); router.refresh(); } else toast(r.error, "error");
   });
 
+  const [publishOpen, setPublishOpen] = useState(false);
+  const publish = (date: string) => startBusy(async () => {
+    if (dirty) { const r = await saveNutritionPlanAction(plan); if (!r.ok) { toast(r.error, "error"); return; } setDirty(false); }
+    const r = await setProgramStatusAction(plan.id, "active", "nutrition_plans", date);
+    if (!r.ok) { toast(r.error, "error"); return; }
+    setPlan((x) => ({ ...x, status: "active", start_date: date }));
+    setPublishOpen(false);
+    toast(date > todayISO() ? t.strength.scheduledToast(formatDate(date)) : t.strength.activated);
+    router.refresh();
+  });
+
   const targets = { kcal: plan.kcal_target, protein: plan.protein_g, carbs: plan.carbs_g, fat: plan.fat_g };
   const macroKcal = plan.protein_g != null && plan.carbs_g != null && plan.fat_g != null ? kcalFromMacros(plan.protein_g, plan.carbs_g, plan.fat_g) : null;
 
@@ -70,11 +83,11 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
     <div className="pb-24">
       <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 flex-1">
-          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted"><Badge tone={statusTone[plan.status]}>{t.strength.status[plan.status]}</Badge>{clientName ?? t.strength.noClient}</div>
+          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted"><Badge tone={statusTone[plan.status]}>{plan.status === "active" && plan.start_date && plan.start_date > todayISO() ? t.strength.startsOn(formatDate(plan.start_date)) : t.strength.status[plan.status]}</Badge>{clientName ?? t.strength.noClient}</div>
           <input aria-label={t.nutrition.planName} value={plan.name} maxLength={120} onChange={(e) => update((x) => ({ ...x, name: e.target.value }))} className="w-full rounded-[10px] bg-transparent text-2xl font-bold tracking-[-0.02em] outline-none focus:bg-surface sm:text-3xl" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {plan.client_id && plan.status !== "active" && <Button variant="accent" onClick={() => setStatus("active", t.strength.activated)} loading={busy}><Play className="size-4" />{t.strength.activate}</Button>}
+          {plan.client_id && plan.status !== "active" && <Button variant="accent" onClick={() => setPublishOpen(true)} loading={busy}><Play className="size-4" />{t.strength.activate}</Button>}
           <Dropdown>
             <DropdownTrigger asChild><Button variant="secondary" size="icon" aria-label={t.common.actions}><MoreHorizontal className="size-4" /></Button></DropdownTrigger>
             <DropdownContent>
@@ -196,6 +209,7 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
       </Modal>
       <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title={t.common.delete} description={t.strength.deleteConfirm} confirmLabel={t.common.delete} loading={busy}
         onConfirm={() => startBusy(async () => { const r = await deleteProgramAction(plan.id, "nutrition_plans"); if (r.ok) { setDirty(false); router.replace("/trener/ishrana"); } else toast(r.error, "error"); })} />
+      <PublishDialog open={publishOpen} onOpenChange={setPublishOpen} defaultDate={plan.start_date} loading={busy} onPublish={publish} />
     </div>
   );
 }

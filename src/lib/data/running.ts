@@ -1,4 +1,6 @@
 import "server-only";
+import { pickCurrent, type PlanRow } from "@/lib/plans/current";
+import { todayISO } from "@/lib/utils/format";
 import { createClient } from "@/lib/supabase/server";
 import { num } from "./clients";
 import type { Activity, RunningTree } from "@/lib/running/types";
@@ -25,10 +27,11 @@ export async function getRunningTree(id: string): Promise<RunningTree | null> {
   } as RunningTree;
 }
 
+/** The active plan in force today. One published with a later start date waits for its day. */
 export async function getActiveRunningProgramId(clientId: string): Promise<string | null> {
   const supabase = await createClient();
-  const { data } = await supabase.from("running_programs").select("id").eq("client_id", clientId).eq("status", "active").order("updated_at", { ascending: false }).limit(1).maybeSingle();
-  return (data?.id as string) ?? null;
+  const { data } = await supabase.from("running_programs").select("id, client_id, status, start_date, updated_at").eq("client_id", clientId).eq("status", "active");
+  return pickCurrent((data ?? []) as PlanRow[], todayISO())?.id ?? null;
 }
 
 export async function listActivities(clientId: string, limit = 200): Promise<Activity[]> {

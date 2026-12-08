@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 import { requireCoach } from "@/lib/auth";
 import { listClientsWithSummary } from "@/lib/data/clients";
 import { t } from "@/lib/i18n/sr";
-import { previousWeek } from "@/lib/utils/periods";
+import { getCheckinWindow } from "@/lib/data/settings";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { ClientsTable } from "./clients-table";
@@ -13,7 +13,7 @@ export const metadata = { title: t.clients.title };
 export default async function ClientsPage() {
   await requireCoach();
   const clients = await listClientsWithSummary();
-  const period = previousWeek();
+  const { period } = await getCheckinWindow();
   return (
     <>
       <PageHeader

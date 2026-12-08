@@ -35,7 +35,9 @@ export function ScaleField({ id, value, onChange, min = 1, max = 10, minLabel, m
   const nums = Array.from({ length: max - min + 1 }, (_, i) => min + i);
   return (
     <div>
-      <div role="radiogroup" aria-labelledby={`${id}-label`} className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${nums.length}, minmax(0, 1fr))` }}>
+      {/* Ten values in one row leave 25px taps on a phone, so long scales use two rows of five there. */}
+      <div role="radiogroup" aria-labelledby={`${id}-label`} className={cn("grid gap-1.5", nums.length > 7 && "grid-cols-5 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]")}
+        style={nums.length > 7 ? ({ "--n": nums.length } as React.CSSProperties) : { gridTemplateColumns: `repeat(${nums.length}, minmax(0, 1fr))` }}>
         {nums.map((n) => {
           const on = value === n;
           return (

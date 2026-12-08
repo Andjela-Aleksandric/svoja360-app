@@ -9,11 +9,16 @@ import { normalizePhone } from "@/lib/utils/phone";
 export async function saveDeadlineAction(_: unknown, fd: FormData): Promise<ActionResult> {
   const v = await assertCoach().catch(() => null);
   if (!v) return fail(t.errors.forbidden);
-  const weekday = Number(fd.get("weekday"));
-  const hour = Number(fd.get("hour"));
-  if (!(weekday >= 1 && weekday <= 7) || !(hour >= 0 && hour <= 23)) return fail(t.errors.saveFailed);
+  const read = (prefix: string) => ({ weekday: Number(fd.get(`${prefix}weekday`)), hour: Number(fd.get(`${prefix}hour`)) });
+  const ok = (x: { weekday: number; hour: number }) => Number.isInteger(x.weekday) && x.weekday >= 1 && x.weekday <= 7 && Number.isInteger(x.hour) && x.hour >= 0 && x.hour <= 23;
+  const deadline = read("");
+  const opens = read("opens_");
+  if (!ok(deadline) || !ok(opens)) return fail(t.errors.saveFailed);
   const supabase = await createClient();
-  const { error } = await supabase.from("app_settings").upsert({ key: "checkin_deadline", value: { weekday, hour }, updated_by: v.userId }, { onConflict: "key" });
+  const { error } = await supabase.from("app_settings").upsert([
+    { key: "checkin_deadline", value: deadline, updated_by: v.userId },
+    { key: "checkin_opens", value: opens, updated_by: v.userId },
+  ], { onConflict: "key" });
   if (error) return dbError(error, "deadline");
   revalidatePath("/", "layout");
   return { ok: true };

@@ -1,4 +1,6 @@
 import "server-only";
+import { pickCurrent, planPhase, type PlanPhase, type PlanRow } from "@/lib/plans/current";
+import { todayISO } from "@/lib/utils/format";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { num } from "./clients";
@@ -51,7 +53,7 @@ export async function getProgramTree(id: string): Promise<ProgramTree | null> {
   } as ProgramTree;
 }
 
-export interface ProgramListItem { id: string; client_id: string | null; client_name: string | null; name: string; status: ProgramTree["status"]; start_date: string | null; weeks: number; updated_at: string }
+export interface ProgramListItem { id: string; client_id: string | null; client_name: string | null; name: string; status: ProgramTree["status"]; phase: PlanPhase; start_date: string | null; weeks: number; updated_at: string }
 
 export async function listPrograms(table: "training_programs" | "running_programs" | "nutrition_plans" = "training_programs"): Promise<ProgramListItem[]> {
   const supabase = await createClient();
@@ -64,16 +66,23 @@ export async function listPrograms(table: "training_programs" | "running_program
   const names = new Map((clients ?? []).map((c) => [c.id as string, c.full_name as string]));
   const count = new Map<string, number>();
   for (const w of (weeks.data ?? []) as { program_id: string }[]) count.set(w.program_id, (count.get(w.program_id) ?? 0) + 1);
-  return (programs ?? []).map((p) => ({ ...(p as Omit<ProgramListItem, "client_name" | "weeks">), client_name: p.client_id ? names.get(p.client_id as string) ?? null : null, weeks: count.get(p.id as string) ?? 0 }));
+  const rows = (programs ?? []) as (PlanRow & { name: string; updated_at: string })[];
+  const today = todayISO();
+  return rows.map((p) => ({
+    ...(p as Omit<ProgramListItem, "client_name" | "weeks" | "phase">),
+    phase: planPhase(p, p.client_id ? rows.filter((x) => x.client_id === p.client_id) : [], today),
+    client_name: p.client_id ? names.get(p.client_id) ?? null : null, weeks: count.get(p.id) ?? 0,
+  }));
 }
 
 export interface SessionRow { id: string; program_id: string | null; training_day_id: string | null; name: string; performed_on: string; started_at: string | null; finished_at: string | null; status: string; notes: string | null }
 export interface LoggedSet { session_id: string; exercise_id: string; exercise_position: number; position: number; set_type: "warmup" | "working" | "dropset"; reps: number | null; weight_kg: number | null; rir: number | null; is_completed: boolean; is_skipped: boolean }
 
+/** The active plan in force today. One published with a later start date waits for its day. */
 export async function getActiveProgramId(clientId: string): Promise<string | null> {
   const supabase = await createClient();
-  const { data } = await supabase.from("training_programs").select("id").eq("client_id", clientId).eq("status", "active").order("updated_at", { ascending: false }).limit(1).maybeSingle();
-  return (data?.id as string) ?? null;
+  const { data } = await supabase.from("training_programs").select("id, client_id, status, start_date, updated_at").eq("client_id", clientId).eq("status", "active");
+  return pickCurrent((data ?? []) as PlanRow[], todayISO())?.id ?? null;
 }
 
 export async function listSessions(clientId: string, opts: { since?: string; limit?: number } = {}): Promise<SessionRow[]> {

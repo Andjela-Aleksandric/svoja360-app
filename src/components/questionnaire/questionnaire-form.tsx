@@ -3,7 +3,7 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Lock } from "lucide-react";
-import { byCode, completion, isEmpty, isVisible, validateSections, type Answers, type Question, type Template, type ValidationError } from "@/lib/questionnaire/logic";
+import { byCode, completion, isEmpty, isSkipped, isVisible, SKIPPED, validateSections, type Answers, type Question, type Template, type ValidationError } from "@/lib/questionnaire/logic";
 import { t } from "@/lib/i18n/sr";
 import { cn } from "@/lib/utils/cn";
 import { saveAnswersAction, submitSubmissionAction } from "@/app/actions/questionnaire";
@@ -13,8 +13,8 @@ import { useToast } from "@/components/ui/toast";
 import { BasicField } from "./fields";
 import { FileUpload, type UploadedFile } from "./file-upload";
 
-function errorText(e: ValidationError) {
-  if (e.code === "required") return t.validation.required;
+function errorText(e: ValidationError, q?: Question) {
+  if (e.code === "required") return q?.options?.skippable ? t.questionnaire.answerOrSkip : t.validation.required;
   if (e.code === "range") return t.validation.range(e.min ?? 0, e.max ?? 0);
   if (e.code === "email") return t.validation.email;
   if (e.code === "date") return t.validation.date;
@@ -23,7 +23,7 @@ function errorText(e: ValidationError) {
 }
 
 export function QuestionnaireForm({
-  template, submission, files: initialFiles, title, intro, doneHref, prefilled,
+  template, submission, files: initialFiles, title, intro, doneHref, prefilled, hints, reviewStep = true,
 }: {
   template: Template;
   submission: { id: string; status: "draft" | "submitted" | "reviewed"; current_step: number; answers: Answers };
@@ -33,12 +33,17 @@ export function QuestionnaireForm({
   doneHref: string;
   /** Answers suggested by the app (e.g. name, email); saved with the first step. */
   prefilled?: Answers;
+  /** Short notes under a question, keyed by question id (e.g. what the diary says). */
+  hints?: Record<string, string>;
+  /** A final overview step before sending. The weekly check-in sends from its last step instead. */
+  reviewStep?: boolean;
 }) {
   const router = useRouter();
   const { toast } = useToast();
   const reduce = useReducedMotion();
   const top = useRef<HTMLDivElement>(null);
   const codes = useMemo(() => byCode(template), [template]);
+  const byId = useMemo(() => new Map(template.sections.flatMap((x) => x.questions).map((q) => [q.id, q])), [template]);
   const [answers, setAnswers] = useState<Answers>({ ...(prefilled ?? {}), ...submission.answers });
   const [dirty, setDirty] = useState<Set<string>>(() => new Set(Object.keys(prefilled ?? {}).filter((k) => submission.answers[k] === undefined)));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -50,7 +55,7 @@ export function QuestionnaireForm({
   const locked = submission.status === "reviewed";
 
   const sectionSteps = template.sections.length;
-  const totalSteps = sectionSteps + 1; // + review
+  const totalSteps = sectionSteps + (reviewStep ? 1 : 0);
   const [step, setStep] = useState(() => Math.min(Math.max(submission.current_step, 0), totalSteps - 1));
   const [dir, setDir] = useState(1);
   const [saving, startSave] = useTransition();
@@ -84,7 +89,7 @@ export function QuestionnaireForm({
     if (validate && section) {
       const errs = validateSections([section], answers, codes);
       if (Object.keys(errs).length) {
-        setErrors(Object.fromEntries(Object.entries(errs).map(([k, e]) => [k, errorText(e)])));
+        setErrors(Object.fromEntries(Object.entries(errs).map(([k, e]) => [k, errorText(e, byId.get(k))])));
         const first = document.getElementById(`field-${Object.keys(errs)[0]}`);
         first?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
         return;
@@ -106,6 +111,16 @@ export function QuestionnaireForm({
   }
 
   function submit() {
+    if (!reviewStep && section) {
+      const errs = validateSections([section], answers, codes);
+      if (Object.keys(errs).length) {
+        setErrors(Object.fromEntries(Object.entries(errs).map(([k, e]) => [k, errorText(e, byId.get(k))])));
+        document.getElementById(`field-${Object.keys(errs)[0]}`)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+        return;
+      }
+      const other = missingBySection.findIndex((n, i) => n > 0 && i !== step);
+      if (other >= 0) { go(other, false); toast(t.questionnaire.missingCount(missingBySection[other]), "error"); return; }
+    }
     startSubmit(async () => {
       if (!(await persist(step))) return;
       const res = await submitSubmissionAction(submission.id);
@@ -155,15 +170,34 @@ export function QuestionnaireForm({
                 {section.description && <p className="mt-1 text-sm text-muted">{section.description}</p>}
               </div>
               {section.questions.filter((q) => isVisible(q, answers, codes)).map((q) => {
+                const skipped = isSkipped(answers[q.id]);
+                const canSkip = !locked && q.options?.skippable === true && !(q.type === "file" && (files[q.id]?.length ?? 0) > 0);
                 return (
                   <motion.div key={q.id} id={`field-${q.id}`} layout={!reduce} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="grid scroll-mt-24 gap-2.5">
-                    <label htmlFor={`q-${q.id}`} id={`q-${q.id}-label`} className="text-sm font-semibold leading-snug text-ink">
-                      {q.label}
-                      {!q.required && <span className="ml-1.5 text-xs font-normal text-faint">({t.common.optional})</span>}
-                      {q.sensitive && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 align-middle text-3xs font-semibold text-muted"><Lock className="size-3" />{t.questionnaire.sensitive}</span>}
-                    </label>
-                    {q.help_text && <p className="-mt-1 text-xs leading-snug text-muted">{q.help_text}</p>}
-                    {q.type === "file" ? (
+                    <div className="flex items-start justify-between gap-3">
+                      <label htmlFor={`q-${q.id}`} id={`q-${q.id}-label`} className="text-sm font-semibold leading-snug text-ink">
+                        {q.label}
+                        {!q.required && <span className="ml-1.5 text-xs font-normal text-faint">({t.common.optional})</span>}
+                        {q.sensitive && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 align-middle text-3xs font-semibold text-muted"><Lock className="size-3" />{t.questionnaire.sensitive}</span>}
+                      </label>
+                      {canSkip && !skipped && (
+                        <button type="button" onClick={() => setValue(q, SKIPPED)} className="-my-1 shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-hover hover:text-ink active:scale-[0.97]">
+                          {t.questionnaire.skip}
+                        </button>
+                      )}
+                    </div>
+                    {hints?.[q.id] && (
+                      <p className="-mt-1 flex items-center gap-1.5 text-xs leading-snug text-muted">
+                        <span className="rounded-full bg-subtle px-2 py-0.5 text-3xs font-semibold text-ink-2">{t.questionnaire.fromDiary}</span>{hints[q.id]}
+                      </p>
+                    )}
+                    {q.help_text && !skipped && !hints?.[q.id] && <p className="-mt-1 text-xs leading-snug text-muted">{q.help_text}</p>}
+                    {skipped ? (
+                      <div className="flex min-h-12 items-center justify-between gap-3 rounded-[14px] border border-dashed border-line-strong px-4 text-sm text-muted">
+                        <span>{t.questionnaire.skipped}</span>
+                        {!locked && <button type="button" onClick={() => setValue(q, null)} className="-mr-2 rounded-full px-2 py-1.5 font-semibold text-ink transition-colors hover:bg-hover active:scale-[0.97]">{t.questionnaire.unskip}</button>}
+                      </div>
+                    ) : q.type === "file" ? (
                       <FileUpload
                         kind={(q.options?.kind ?? "document") as never}
                         accept={q.options?.accept}
@@ -186,7 +220,7 @@ export function QuestionnaireForm({
             </div>
           )}
 
-          {step === totalSteps - 1 && (
+          {reviewStep && step === totalSteps - 1 && (
             <div className="grid gap-4">
               <h2 className="text-lg font-bold tracking-tight">{t.questionnaire.reviewTitle}</h2>
               <ul className="grid gap-2">
@@ -217,7 +251,7 @@ export function QuestionnaireForm({
         ) : locked ? (
           <Button type="button" onClick={() => router.push(doneHref)}>{t.common.close}</Button>
         ) : (
-          <Button type="button" variant="accent" onClick={submit} loading={submitting} disabled={missingBySection.some(Boolean)}>
+          <Button type="button" variant="accent" onClick={submit} loading={submitting} disabled={reviewStep && missingBySection.some(Boolean)}>
             {submission.status === "draft" ? t.questionnaire.submit : t.questionnaire.saveChanges}
           </Button>
         )}

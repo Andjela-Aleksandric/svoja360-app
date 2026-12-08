@@ -1,4 +1,6 @@
 import "server-only";
+import { pickCurrent, type PlanRow } from "@/lib/plans/current";
+import { todayISO } from "@/lib/utils/format";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { num } from "./clients";
@@ -43,8 +45,9 @@ export async function listMealTemplates(): Promise<MealTemplate[]> {
     items: (items ?? []).filter((i) => i.meal_id === m.id).map((i) => ({ id: i.id, food_id: i.food_id, quantity_g: num(i.quantity_g)!, alternative_to: i.alternative_to, position: i.position, notes: i.notes })) }));
 }
 
+/** The active plan in force today. One published with a later start date waits for its day. */
 export async function getActivePlanId(clientId: string): Promise<string | null> {
   const supabase = await createClient();
-  const { data } = await supabase.from("nutrition_plans").select("id").eq("client_id", clientId).eq("status", "active").order("updated_at", { ascending: false }).limit(1).maybeSingle();
-  return (data?.id as string) ?? null;
+  const { data } = await supabase.from("nutrition_plans").select("id, client_id, status, start_date, updated_at").eq("client_id", clientId).eq("status", "active");
+  return pickCurrent((data ?? []) as PlanRow[], todayISO())?.id ?? null;
 }

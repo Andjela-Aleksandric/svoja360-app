@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { getCheckinDeadline } from "./settings";
-import { deadlineFor, isPastDeadline, previousWeek, weekStart } from "@/lib/utils/periods";
+import { getCheckinWindow } from "./settings";
+import { weekStart } from "@/lib/utils/periods";
 import { addDays, formatNumber, isoWeekday, todayISO } from "@/lib/utils/format";
 import { currentWeekNumber } from "@/lib/strength/types";
 import { computeRunningAnalytics } from "@/lib/running/analytics";
@@ -15,10 +15,10 @@ import type { RSegment } from "@/lib/running/types";
 export interface NextStep { key: "initial" | "initialContinue" | "diary" | "checkin" | "checkinContinue"; href: string; overdue?: boolean; deadline?: { date: string; hour: number } }
 
 /** What the client should do next, in priority order. */
-export async function getClientTasks(clientId: string, startDate: string): Promise<{ steps: NextStep[]; checkin: { status: "missing" | "draft" | "submitted" | "reviewed" | "notDue"; period: { start: string; end: string }; deadline: { date: string; hour: number }; overdue: boolean; id?: string } }> {
+export async function getClientTasks(clientId: string, startDate: string): Promise<{ steps: NextStep[]; checkin: { status: "missing" | "draft" | "submitted" | "reviewed" | "notDue"; period: { start: string; end: string }; deadline: { date: string; hour: number }; overdue: boolean; nextOpensAt: { date: string; hour: number }; id?: string } }> {
   const supabase = await createClient();
-  const period = previousWeek();
-  const deadlineSetting = await getCheckinDeadline();
+  const window = await getCheckinWindow();
+  const { period, deadline, overdue } = window;
   const [{ data: initials }, { data: days }, { data: checkin }] = await Promise.all([
     supabase.from("questionnaire_submissions").select("status").eq("client_id", clientId).eq("kind", "initial"),
     supabase.from("nutrition_diary_days").select("submitted_at").eq("client_id", clientId),
@@ -31,17 +31,16 @@ export async function getClientTasks(clientId: string, startDate: string): Promi
   const diaryDone = (days ?? []).filter((d) => d.submitted_at).length >= 3;
   if (initialDone && !diaryDone) steps.push({ key: "diary", href: "/klijent/dnevnik-ishrane" });
 
-  const deadline = deadlineFor(period, deadlineSetting);
-  const overdue = isPastDeadline(period, deadlineSetting);
   const due = startDate <= period.end;
   const status = !due ? "notDue" : checkin ? (checkin.status as "draft" | "submitted" | "reviewed") : "missing";
   if (status === "missing" || status === "draft") steps.push({ key: status === "draft" ? "checkinContinue" : "checkin", href: "/klijent/izvestaji", overdue, deadline });
-  return { steps, checkin: { status, period, deadline, overdue, id: (checkin?.id as string) ?? undefined } };
+  return { steps, checkin: { status, period, deadline, overdue, nextOpensAt: window.nextOpensAt, id: (checkin?.id as string) ?? undefined } };
 }
 
 export interface WeekItem { kind: "strength" | "run"; id: string; programId: string; title: string; sub: string; href: string; done: boolean; dow: number | null; planM?: number; planS?: number; type?: string }
 export interface WeekHistoryRow {
   start: string; strengthDone: number; strengthPlanned: number; km: number; minutes: number; targetKm: number | null; targetMin: number | null;
+  runsDone: number; runsPlanned: number; weightCount: number;
   checkin: "sent" | "missing" | "pending" | "notDue"; weight: number | null;
   /** Food diary: days logged and days within ±10% of the kcal target (or simply logged when there is no target). */
   foodLogged: number; foodOnTarget: number; daysInWeek: number;
@@ -144,6 +143,7 @@ export async function getClientWeek(clientId: string, opts: { snapshot?: boolean
 
   // Last N weeks, newest first: plan vs. done, check-in and average weight.
   const history: WeekHistoryRow[] = [];
+  const openPeriod = historyWeeks ? (await getCheckinWindow()).period.start : monday;
   for (let i = 0; i < historyWeeks; i++) {
     const start = addDays(monday, -7 * i), end = addDays(start, 6);
     const inWeek = (d: string) => d >= start && d <= end;
@@ -165,9 +165,12 @@ export async function getClientWeek(clientId: string, opts: { snapshot?: boolean
       strengthPlanned: pw && (!prog?.start_date || prog.start_date <= end) ? pw.days.length : 0,
       km: Math.round(runsW.reduce((a, r) => a + r.distance_m, 0) / 100) / 10,
       minutes: Math.round(runsW.reduce((a, r) => a + r.duration_s, 0) / 60),
+      runsDone: runsW.length,
+      runsPlanned: rw && (!run?.start_date || run.start_date <= end) ? rw.workouts.length : 0,
+      weightCount: ws.length,
       targetKm: rw && (!run?.start_date || run.start_date <= end) ? rw.target_km : null,
       targetMin: rw && (!run?.start_date || run.start_date <= end) ? rw.target_minutes : null,
-      checkin: i === 0 || (opts.startDate && opts.startDate > end) ? "notDue" : sentFor.has(start) ? "sent" : i === 1 ? "pending" : "missing",
+      checkin: sentFor.has(start) ? "sent" : start > openPeriod || (opts.startDate && opts.startDate > end) ? "notDue" : start === openPeriod ? "pending" : "missing",
       weight: ws.length ? Math.round((ws.reduce((a, b) => a + b, 0) / ws.length) * 10) / 10 : null,
       foodLogged, foodOnTarget, daysInWeek: i === 0 ? isoWeekday(today) : 7,
     } as const;

@@ -107,7 +107,7 @@ begin
   get diagnostics n = row_count; assert n = 0, 'cannot update other client';
 
   -- Check-in submissions
-  select id into v_tpl from public.questionnaire_templates where kind = 'checkin';
+  select id into v_tpl from public.questionnaire_templates where kind = 'checkin' and is_active;
   insert into public.questionnaire_submissions (template_id, client_id, kind, period_start, period_end)
   values (v_tpl, public.current_client_id(), 'checkin', '2026-11-09', '2026-11-15') returning id into v_sub;
 

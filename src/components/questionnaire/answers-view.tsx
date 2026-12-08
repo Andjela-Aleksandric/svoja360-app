@@ -1,6 +1,6 @@
 import { FileText, Film, Lock, MapPin } from "lucide-react";
 import type { Answers, Question, Template } from "@/lib/questionnaire/logic";
-import { byCode, isEmpty, isVisible } from "@/lib/questionnaire/logic";
+import { byCode, isEmpty, isSkipped, isVisible } from "@/lib/questionnaire/logic";
 import { t } from "@/lib/i18n/sr";
 import { formatDate, formatNumber } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
@@ -9,6 +9,7 @@ export interface ViewFile { id: string; question_id: string | null; file_name: s
 
 export function formatAnswer(q: Question, v: unknown): string {
   if (isEmpty(v)) return "";
+  if (isSkipped(v)) return t.questionnaire.skipped;
   switch (q.type) {
     case "number": return `${formatNumber(v as number, 2)}${q.unit ? ` ${q.unit}` : ""}`;
     case "scale": return `${v} / ${q.options?.max ?? 10}`;
@@ -45,7 +46,7 @@ export function AnswersView({ template, answers, files, compareTo, highlight }: 
                       <span className="flex-1">{q.label}</span>
                       {q.sensitive && <Lock className="mt-0.5 size-3.5 shrink-0" aria-label={t.questionnaire.sensitive} />}
                     </dt>
-                    <dd className={cn("whitespace-pre-wrap text-sm leading-relaxed text-ink", flag && "font-semibold text-danger")}>
+                    <dd className={cn("whitespace-pre-wrap text-sm leading-relaxed text-ink", flag && "font-semibold text-danger", isSkipped(v) && "text-muted")}>
                       {q.type === "file" ? null : isEmpty(v) ? <span className="text-faint">{t.questionnaire.noAnswer}</span> : formatAnswer(q, v)}
                       {delta !== null && delta !== 0 && (
                         <span className={cn("ml-2 rounded-full px-2 py-0.5 text-xs font-semibold tabular", "bg-subtle text-muted")}>
@@ -53,7 +54,7 @@ export function AnswersView({ template, answers, files, compareTo, highlight }: 
                         </span>
                       )}
                     </dd>
-                    {q.type === "file" && (qFiles.length ? (
+                    {q.type === "file" && (isSkipped(v) ? <span className="text-sm text-muted">{t.questionnaire.skipped}</span> : qFiles.length ? (
                       <ul className="mt-1 grid grid-cols-3 gap-2 sm:grid-cols-4">
                         {qFiles.map((f) => (
                           <li key={f.id}>

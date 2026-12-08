@@ -21,7 +21,7 @@ select v.id::uuid, t.id, v.client_id::uuid, 'checkin', 'submitted', '2026-11-30'
 from public.questionnaire_templates t,
   (values ('c5000000-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-00000000000a'),
           ('c5000000-0000-0000-0000-00000000000b', 'bbbbbbbb-0000-0000-0000-00000000000b')) v(id, client_id)
-where t.kind = 'checkin';
+where t.kind = 'checkin' and t.version = 1;
 
 insert into public.questionnaire_answers (id, submission_id, question_id, value)
 select v.id::uuid, v.submission_id::uuid, q.id, v.value::jsonb
@@ -31,7 +31,7 @@ from (values
   ('ca000000-0000-0000-0000-0000000000b2', 'c5000000-0000-0000-0000-00000000000b', 'strength_pain', 'true')
 ) v(id, submission_id, code, value)
 join public.questionnaire_questions q on q.code = v.code
-join public.questionnaire_templates t on t.id = q.template_id and t.kind = 'checkin';
+join public.questionnaire_templates t on t.id = q.template_id and t.kind = 'checkin' and t.version = 1;
 
 insert into public.client_files (id, client_id, kind, storage_path, file_name, mime_type, size_bytes, photo_angle, uploaded_by) values
   ('cf000000-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-00000000000a', 'progress_photo',
@@ -169,10 +169,10 @@ declare sub uuid; q uuid;
 begin
   insert into public.questionnaire_submissions (template_id, client_id, kind, status, period_start, period_end)
   select id, 'aaaaaaaa-0000-0000-0000-00000000000a', 'checkin', 'draft', '2026-12-07', '2026-12-13'
-  from public.questionnaire_templates where kind = 'checkin'
+  from public.questionnaire_templates where kind = 'checkin' and is_active
   returning id into sub;
   select qq.id into q from public.questionnaire_questions qq
-    join public.questionnaire_templates t on t.id = qq.template_id and t.kind = 'checkin'
+    join public.questionnaire_templates t on t.id = qq.template_id and t.kind = 'checkin' and t.is_active
     where qq.code = 'stress';
   insert into public.questionnaire_answers (submission_id, question_id, value) values (sub, q, '6'::jsonb);
   insert into public.client_files (client_id, kind, storage_path, file_name, mime_type, size_bytes, photo_angle)

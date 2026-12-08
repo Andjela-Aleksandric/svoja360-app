@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Avatar } from "@/components/ui/avatar";
 
-const tone = { draft: "neutral", active: "success", completed: "info", archived: "outline" } as const;
+const tone = { draft: "neutral", scheduled: "info", active: "success", completed: "outline", archived: "outline" } as const;
 
 export function ProgramsList({ items, basePath, showWeeks = true }: { items: ProgramListItem[]; basePath: string; showWeeks?: boolean }) {
   const clientItems = items.filter((i) => i.client_id && i.status !== "archived");
@@ -28,7 +28,7 @@ export function ProgramsList({ items, basePath, showWeeks = true }: { items: Pro
                   {[p.client_name, showWeeks && p.weeks ? t.strength.weeksLabel(p.weeks) : null, p.start_date ? `${t.strength.startDate} ${formatDate(p.start_date)}` : null].filter(Boolean).join(" · ")}
                 </div>
               </div>
-              <Badge tone={tone[p.status]}>{t.strength.status[p.status]}</Badge>
+              <Badge tone={tone[p.phase]}>{p.phase === "scheduled" && p.start_date ? t.strength.startsOn(formatDate(p.start_date)) : t.strength.status[p.phase]}</Badge>
               <ChevronRight className="size-4 text-faint" />
             </Link>
           </li>

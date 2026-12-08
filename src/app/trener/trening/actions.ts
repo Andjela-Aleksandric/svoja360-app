@@ -1,4 +1,6 @@
 "use server";
+import { todayISO } from "@/lib/utils/format";
+import { supersededIds, type PlanRow } from "@/lib/plans/current";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { assertCoach } from "@/lib/auth";
@@ -61,23 +63,95 @@ export async function createProgramAction(_: unknown, fd: FormData): Promise<Act
   return { ok: true, data: { id: prog.id as string } };
 }
 
-export async function setProgramStatusAction(id: string, status: "draft" | "active" | "completed" | "archived", table: "training_programs" | "running_programs" | "nutrition_plans" = "training_programs"): Promise<ActionResult> {
+type PlanTable = "training_programs" | "running_programs" | "nutrition_plans";
+const PLAN_TABLES: PlanTable[] = ["training_programs", "running_programs", "nutrition_plans"];
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/**
+ * Changes a plan's status. Publishing ("active") takes the date the plan is valid from.
+ * A plan valid from a later date waits, and the one in force stays until that day.
+ */
+export async function setProgramStatusAction(id: string, status: "draft" | "active" | "completed" | "archived", table: PlanTable = "training_programs", validFrom?: string): Promise<ActionResult> {
   await assertCoach();
-  if (!uuid.safeParse(id).success || !["draft", "active", "completed", "archived"].includes(status) || !["training_programs", "running_programs", "nutrition_plans"].includes(table)) return fail();
+  if (!uuid.safeParse(id).success || !["draft", "active", "completed", "archived"].includes(status) || !PLAN_TABLES.includes(table)) return fail();
+  if (validFrom !== undefined && !isoDate.safeParse(validFrom).success) return fail(t.validation.date);
   const supabase = await createClient();
   const { data: prog } = await supabase.from(table).select("client_id, start_date").eq("id", id).maybeSingle();
   if (!prog) return fail(t.errors.notFound);
+  const patch: Record<string, unknown> = { status };
   if (status === "active") {
     if (!prog.client_id) return fail(t.strength.needClient);
-    // One active plan of a kind per client: the previous one is marked completed.
-    await supabase.from(table).update({ status: "completed" }).eq("client_id", prog.client_id).eq("status", "active").neq("id", id);
+    patch.start_date = validFrom ?? prog.start_date ?? todayISO();
   }
-  const patch: Record<string, unknown> = { status };
-  if (status === "active" && !prog.start_date) patch.start_date = new Date().toISOString().slice(0, 10);
   const { error } = await supabase.from(table).update(patch).eq("id", id);
   if (error) return dbError(error, "program status");
+  if (status === "active") {
+    const start = patch.start_date as string;
+    const today = todayISO();
+    const others = () => supabase.from(table).update({ status: "completed" }).eq("client_id", prog.client_id).eq("status", "active").neq("id", id);
+    // Valid from today or earlier: it replaces whatever is in force now.
+    // Valid from a later date: the plan in force stays, but only one plan of a kind may wait.
+    if (start <= today) await others().or(`start_date.is.null,start_date.lte.${today}`);
+    else await others().gt("start_date", today);
+    await settlePlans(table, prog.client_id as string);
+  }
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+/** Marks plans that a newer plan has replaced as completed. */
+async function settlePlans(table: PlanTable, clientId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from(table).select("id, client_id, status, start_date, updated_at").eq("client_id", clientId).eq("status", "active");
+  const ids = supersededIds((data ?? []) as PlanRow[], todayISO());
+  if (ids.length) await supabase.from(table).update({ status: "completed" }).in("id", ids);
+}
+
+const assignSchema = z.object({
+  clientId: uuid,
+  validFrom: isoDate,
+  publish: z.boolean(),
+  training: uuid.nullable(),
+  running: uuid.nullable(),
+  nutrition: uuid.nullable(),
+});
+
+/**
+ * Copies up to three templates (training, running, nutrition) into drafts for one client, all valid
+ * from the same date. With `publish` they are published right away, otherwise the coach adjusts them first.
+ */
+export async function assignTemplatesAction(input: z.infer<typeof assignSchema>): Promise<ActionResult<{ created: { table: PlanTable; id: string; name: string }[] }>> {
+  await assertCoach();
+  const parsed = assignSchema.safeParse(input);
+  if (!parsed.success) return fail();
+  const v = parsed.data;
+  const picks: [PlanTable, string | null, string][] = [
+    ["training_programs", v.training, "copy_training_program"],
+    ["running_programs", v.running, "copy_running_program"],
+    ["nutrition_plans", v.nutrition, "copy_nutrition_plan"],
+  ];
+  if (!picks.some(([, src]) => src)) return fail(t.assign.pickOne);
+  const supabase = await createClient();
+  const { data: client } = await supabase.from("clients").select("id, full_name").eq("id", v.clientId).maybeSingle();
+  if (!client) return fail(t.errors.notFound);
+  const created: { table: PlanTable; id: string; name: string }[] = [];
+  for (const [table, source, fn] of picks) {
+    if (!source) continue;
+    const { data: tpl } = await supabase.from(table).select("name").eq("id", source).is("client_id", null).maybeSingle();
+    if (!tpl) return fail(t.errors.notFound);
+    const name = `${tpl.name} · ${(client.full_name as string).split(" ")[0]}`.slice(0, 120);
+    const { data, error } = await supabase.rpc(fn, { p_source: source, p_client: v.clientId, p_name: name, p_start: v.validFrom });
+    if (error) return dbError(error, "assign template");
+    created.push({ table, id: data as string, name });
+  }
+  if (v.publish) {
+    for (const c of created) {
+      const r = await setProgramStatusAction(c.id, "active", c.table, v.validFrom);
+      if (!r.ok) return r;
+    }
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, data: { created } };
 }
 
 export async function copyProgramAction(sourceId: string, clientId: string | null, name: string): Promise<ActionResult<{ id: string }>> {

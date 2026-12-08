@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byCode, completion, isVisible, validateSections, validateValue, type Question, type Template } from "./logic";
+import { byCode, completion, isSkipped, isVisible, SKIPPED, validateSections, validateValue, type Question, type Template } from "./logic";
 
 const q = (over: Partial<Question>): Question => ({
   id: over.code ?? "x", section_id: "s", position: 1, code: "x", label: "", help_text: null, type: "text",
@@ -49,5 +49,29 @@ describe("questionnaire logic", () => {
     expect(completion(tpl, {})).toBe(0);
     expect(completion(tpl, { pain: false, weight: 70 })).toBe(100);
     expect(completion(tpl, { pain: true, weight: 70 })).toBe(67);
+  });
+});
+
+describe("skipping", () => {
+  const weight = q({ id: "w", code: "avg_weight", type: "number", required: true, options: { min: 35, max: 250, skippable: true } });
+  const photos = q({ id: "p", code: "progress_photos", type: "file", required: true, options: { kind: "progress_photo", skippable: true } });
+  const sleep = q({ id: "s", code: "sleep_quality", type: "scale", required: true });
+  it("accepts a skip only where the question allows it", () => {
+    expect(isSkipped(SKIPPED)).toBe(true);
+    expect(isSkipped({ skipped: false })).toBe(false);
+    expect(validateValue(weight, SKIPPED)).toBeNull();
+    expect(validateValue(sleep, SKIPPED)).toEqual({ code: "invalid" });
+  });
+  it("requires an answer or a skip, photos included", () => {
+    expect(validateValue(weight, null)).toEqual({ code: "required" });
+    expect(validateValue(photos, [])).toEqual({ code: "required" });
+    expect(validateValue(photos, SKIPPED)).toBeNull();
+    expect(validateValue(photos, ["f1"])).toBeNull();
+    expect(validateValue(weight, 64.2)).toBeNull();
+  });
+  it("counts a skip as done for completion", () => {
+    const tpl: Template = { id: "t", kind: "checkin", name: "x", sections: [{ id: "s1", position: 1, title: "", description: null, questions: [weight, photos, sleep] }] };
+    expect(completion(tpl, {})).toBe(0);
+    expect(completion(tpl, { w: SKIPPED, p: SKIPPED, s: 7 })).toBe(100);
   });
 });

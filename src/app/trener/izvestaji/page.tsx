@@ -5,6 +5,7 @@ import { listCheckinsForCoach } from "@/lib/data/checkins";
 import { t } from "@/lib/i18n/sr";
 import { formatDate, formatDateTime } from "@/lib/utils/format";
 import { lastPeriods } from "@/lib/utils/periods";
+import { getCheckinWindow } from "@/lib/data/settings";
 import { PageHeader } from "@/components/ui/page-header";
 import { LinkTabs } from "@/components/ui/tabs";
 import { Avatar } from "@/components/ui/avatar";
@@ -18,7 +19,7 @@ export const metadata = { title: t.checkins.title };
 export default async function CoachCheckinsPage({ searchParams }: { searchParams: Promise<{ period?: string; tab?: string }> }) {
   await requireCoach();
   const sp = await searchParams;
-  const periods = lastPeriods(12);
+  const periods = lastPeriods(12, (await getCheckinWindow()).period);
   const period = periods.find((p) => p.start === sp.period) ?? periods[0];
   const tab = sp.tab === "reviewed" || sp.tab === "missing" ? sp.tab : "toReview";
   const data = await listCheckinsForCoach(period.start);

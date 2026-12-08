@@ -4,7 +4,7 @@ import { requireClient } from "@/lib/auth";
 import { getClientTasks, getClientWeek, type WeekItem } from "@/lib/data/client-home";
 import { t } from "@/lib/i18n/sr";
 import { cn } from "@/lib/utils/cn";
-import { firstName, formatDate, formatNumber, formatWeekdayDate, greeting, addDays } from "@/lib/utils/format";
+import { firstName, formatDate, formatNumber, formatDayAndHour, formatWeekdayDate, greeting, addDays } from "@/lib/utils/format";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { HeroBand, HeroStat } from "@/components/ui/hero";
 import { ProgressRing } from "@/components/ui/progress";
@@ -28,7 +28,7 @@ export default async function ClientHome() {
   const s = week.strength, r = week.running;
   const left = s ? Math.max(0, s.planned - s.done) : 0;
   const hasPlan = !!(s || r || week.nutrition);
-  const checkinText = checkin.status === "notDue" ? H.checkinNotDue : checkin.status === "submitted" || checkin.status === "reviewed" ? t.checkins.submitted : checkin.overdue ? t.checkins.overdue : t.checkins.due(`${formatWeekdayDate(checkin.deadline.date)} ${checkin.deadline.hour}:00`);
+  const checkinText = checkin.status === "notDue" ? H.checkinNotDue : checkin.status === "submitted" || checkin.status === "reviewed" ? t.checkins.submitted : checkin.overdue ? t.checkins.overdue : t.checkins.due(formatDayAndHour(checkin.deadline));
 
   return (
     <>
@@ -65,7 +65,7 @@ export default async function ClientHome() {
                 <div className="eyebrow eyebrow-line text-3xs text-accent">{H.nextAction}</div>
                 <div className="mt-1.5 font-display text-2xl leading-tight">{stepLabel[st.key]}</div>
                 <div className="mt-0.5 text-sm text-muted">
-                  {st.deadline ? (st.overdue ? t.checkins.overdue : t.checkins.due(`${formatWeekdayDate(st.deadline.date)} ${st.deadline.hour}:00`)) : H.stepHelp[st.key]}
+                  {st.deadline ? (st.overdue ? t.checkins.overdue : t.checkins.due(formatDayAndHour(st.deadline))) : H.stepHelp[st.key]}
                 </div>
               </div>
               <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-on-ink transition-all duration-200 group-hover:translate-x-1 group-hover:bg-accent group-hover:shadow-[var(--shadow-glow)]"><ArrowRight className="size-5" /></span>

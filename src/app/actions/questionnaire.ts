@@ -6,8 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { type ActionResult, dbError, fail } from "@/lib/actions";
 import { t } from "@/lib/i18n/sr";
 import { getSubmission, getTemplate, getTemplateById } from "@/lib/data/questionnaire";
-import { byCode, isEmpty, isVisible, validateSections, validateValue, type Answers, type Template } from "@/lib/questionnaire/logic";
-import { previousWeek } from "@/lib/utils/periods";
+import { byCode, isEmpty, isSkipped, isVisible, validateSections, validateValue, type Answers, type Template } from "@/lib/questionnaire/logic";
+import { getCheckinWindow } from "@/lib/data/settings";
 import { todayISO } from "@/lib/utils/format";
 
 const uuid = z.string().uuid();
@@ -32,14 +32,15 @@ export async function startInitialAction(): Promise<ActionResult<{ id: string }>
   return { ok: true, data: { id: created.id as string } };
 }
 
-/** Opens (or creates) the check-in for the previous Monday–Sunday week. */
+/** Opens (or creates) the check-in that is open now (see checkinWindow). */
 export async function startCheckinAction(): Promise<ActionResult<{ id: string }>> {
   const v = await assertClient().catch(() => null);
   if (!v) return fail(t.errors.forbidden);
   const supabase = await createClient();
   const template = await getTemplate("checkin");
   if (!template) return fail();
-  const p = previousWeek();
+  const { period: p } = await getCheckinWindow();
+  if (v.client.start_date > p.end) return fail(t.errors.forbidden);
   const { data: existing } = await supabase.from("questionnaire_submissions").select("id").eq("client_id", v.client.id).eq("kind", "checkin").eq("period_start", p.start).maybeSingle();
   if (existing) return { ok: true, data: { id: existing.id as string } };
   const { data, error } = await supabase.from("questionnaire_submissions")
@@ -135,7 +136,9 @@ async function syncMeasurement(template: Template, answers: Answers, submissionI
   const codes = byCode(template);
   const val = (code: string) => { const q = codes.get(code); return q ? answers[q.id] : undefined; };
   const weight = val(kind === "initial" ? "weight_kg" : "avg_weight");
-  const m = (kind === "checkin" && val("has_measurements") === true ? val("measurements") : null) as Record<string, number | null> | null;
+  // Version 1 asked "new measurements?" first. Version 2 asks for them directly, with a skip.
+  const rawM = kind !== "checkin" ? null : codes.has("has_measurements") ? (val("has_measurements") === true ? val("measurements") : null) : val("measurements");
+  const m = (rawM && !isSkipped(rawM) ? rawM : null) as Record<string, number | null> | null;
   const row: Record<string, unknown> = { client_id: clientId, measured_on: date, source: kind, submission_id: submissionId, weight_kg: typeof weight === "number" ? weight : null };
   for (const f of ["waist_cm", "hips_cm", "chest_cm", "thigh_cm", "arm_cm"]) row[f] = m && typeof m[f] === "number" ? m[f] : null;
   const supabase = await createClient();

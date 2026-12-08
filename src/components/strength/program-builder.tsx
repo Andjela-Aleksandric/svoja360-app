@@ -8,6 +8,8 @@ import { t } from "@/lib/i18n/sr";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/button";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
+import { PublishDialog } from "@/components/programs/publish-dialog";
+import { formatDate, todayISO } from "@/lib/utils/format";
 import { Badge } from "@/components/ui/badge";
 import { Field } from "@/components/ui/field";
 import { ConfirmDialog, Modal } from "@/components/ui/modal";
@@ -74,6 +76,17 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
     if (res.ok) { setTree((x) => ({ ...x, status })); toast(msg); router.refresh(); } else toast(res.error, "error");
   });
 
+  const [publishOpen, setPublishOpen] = useState(false);
+  const publish = (date: string) => startBusy(async () => {
+    if (dirty) { const r = await saveProgramAction(tree); if (!r.ok) { toast(r.error, "error"); return; } setDirty(false); }
+    const r = await setProgramStatusAction(tree.id, "active", "training_programs", date);
+    if (!r.ok) { toast(r.error, "error"); return; }
+    setTree((x) => ({ ...x, status: "active", start_date: date }));
+    setPublishOpen(false);
+    toast(date > todayISO() ? t.strength.scheduledToast(formatDate(date)) : t.strength.activated);
+    router.refresh();
+  });
+
   const addWeek = () => {
     update((tr) => ({ ...tr, weeks: [...tr.weeks, { id: uid(), week_number: tr.weeks.length + 1, is_deload: false, notes: null, days: [] }] }));
     setWeekIdx(tree.weeks.length);
@@ -119,14 +132,14 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
       <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted">
-            <Badge tone={statusTone[tree.status]}>{t.strength.status[tree.status]}</Badge>
+            <Badge tone={statusTone[tree.status]}>{tree.status === "active" && tree.start_date && tree.start_date > todayISO() ? t.strength.startsOn(formatDate(tree.start_date)) : t.strength.status[tree.status]}</Badge>
             {clientName ?? t.strength.noClient}
           </div>
           <input aria-label={t.strength.programName} value={tree.name} maxLength={120} onChange={(e) => update((x) => ({ ...x, name: e.target.value }))}
             className="w-full rounded-[10px] bg-transparent text-2xl font-bold tracking-[-0.02em] outline-none focus:bg-surface sm:text-3xl" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {tree.client_id && tree.status !== "active" && <Button variant="accent" onClick={() => setStatus("active", t.strength.activated)} loading={busy}><Play className="size-4" />{t.strength.activate}</Button>}
+          {tree.client_id && tree.status !== "active" && <Button variant="accent" onClick={() => setPublishOpen(true)} loading={busy}><Play className="size-4" />{t.strength.activate}</Button>}
           <Dropdown>
             <DropdownTrigger asChild><Button variant="secondary" size="icon" aria-label={t.common.actions}><MoreHorizontal className="size-4" /></Button></DropdownTrigger>
             <DropdownContent>
@@ -288,6 +301,7 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
         })} loading={busy} />
       <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title={t.common.delete} description={t.strength.deleteConfirm} confirmLabel={t.common.delete} loading={busy}
         onConfirm={() => startBusy(async () => { const r = await deleteProgramAction(tree.id); if (r.ok) { toast(t.strength.deleted); setDirty(false); router.replace("/trener/trening"); } else toast(r.error, "error"); })} />
+      <PublishDialog open={publishOpen} onOpenChange={setPublishOpen} defaultDate={tree.start_date} loading={busy} onPublish={publish} />
     </div>
   );
 }

@@ -57,6 +57,15 @@ export function formatWeekdayDate(value: string | Date): string {
   return `${t.weekdays[dow - 1]}, ${p.d}. ${MONTHS_GEN[p.m - 1]}`;
 }
 
+const WEEKDAYS_ACC = ["ponedeljak", "utorak", "sredu", "četvrtak", "petak", "subotu", "nedelju"];
+
+/** "nedelja, 13. decembra u 18.00", or with `on` "u nedelju, 13. decembra, u 18.00". */
+export function formatDayAndHour(d: { date: string; hour: number }, on = false): string {
+  if (!on) return `${formatWeekdayDate(d.date)} u ${d.hour}.00`;
+  const { d: day, m } = parseISODate(d.date);
+  return `u ${WEEKDAYS_ACC[isoWeekday(d.date) - 1]}, ${day}. ${MONTHS_GEN[m - 1]}, u ${d.hour}.00`;
+}
+
 /** 1 = Monday ... 7 = Sunday */
 export function isoWeekday(isoDate: string): number {
   const { y, m, d } = parseISODate(isoDate);
