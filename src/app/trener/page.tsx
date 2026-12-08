@@ -14,7 +14,7 @@ import { WhatsAppButton } from "@/components/clients/wa-button";
 
 export const metadata = { title: t.nav.coach.dashboard };
 
-const reasonTone = { pain: "danger", highStress: "warning", missingCheckin: "danger", lowAdherence: "warning", initialPending: "info", noProgram: "neutral" } as const;
+const reasonTone = { pain: "danger", missingCheckin: "danger", lowAdherence: "warning", initialPending: "info", noProgram: "neutral" } as const;
 const D = t.dashboard;
 
 export default async function CoachDashboard() {

@@ -39,7 +39,7 @@ export function AnswersView({ template, answers, files, compareTo, highlight }: 
                 const qFiles = files.filter((f) => f.question_id === q.id);
                 const prev = compareTo ? compareTo[q.id] : undefined;
                 const delta = compareTo && (q.type === "number" || q.type === "scale") && typeof v === "number" && typeof prev === "number" ? v - prev : null;
-                const flag = highlight && ((q.code === "strength_pain" && v === true) || (q.code === "stress" && Number(v) >= 8) || (q.code === "nutrition_adherence" && Number(v) <= 4));
+                const flag = highlight && ((q.code === "strength_pain" && v === true) || (q.code === "nutrition_adherence" && Number(v) <= 4));
                 return (
                   <div key={q.id} className="grid gap-1 border-b border-line/70 pb-4 last:border-0 last:pb-0">
                     <dt className="flex items-start gap-2 text-xs font-medium text-muted">

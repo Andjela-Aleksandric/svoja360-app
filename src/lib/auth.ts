@@ -35,14 +35,6 @@ export const getAuthenticatedViewer = cache(async (): Promise<Viewer | null> => 
   };
 });
 
-export const hasCoachAssurance = cache(async (): Promise<boolean> => {
-  const viewer = await getAuthenticatedViewer();
-  if (viewer?.role !== "coach") return false;
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  return !error && data.currentLevel === "aal2";
-});
-
 export const hasAcceptedTerms = cache(async (): Promise<boolean> => {
   const viewer = await getAuthenticatedViewer();
   if (viewer?.role !== "client" || !viewer.client) return false;
@@ -54,7 +46,6 @@ export const hasAcceptedTerms = cache(async (): Promise<boolean> => {
 
 export const getViewer = cache(async (): Promise<Viewer | null> => {
   const viewer = await getAuthenticatedViewer();
-  if (viewer?.role === "coach" && !await hasCoachAssurance()) return null;
   if (viewer?.client && !await hasAcceptedTerms()) return null;
   return viewer;
 });
@@ -63,7 +54,6 @@ export async function requireCoach(): Promise<Viewer> {
   const v = await getAuthenticatedViewer();
   if (!v) redirect("/prijava");
   if (v.role !== "coach") redirect("/klijent");
-  if (!await hasCoachAssurance()) redirect("/mfa");
   return v;
 }
 

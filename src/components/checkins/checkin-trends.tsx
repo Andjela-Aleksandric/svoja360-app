@@ -9,7 +9,6 @@ const METRICS: { code: keyof CheckinPoint["values"]; unit?: string; kind?: "bar"
   { code: "nutrition_adherence" },
   { code: "sleep_quality" },
   { code: "recovery_energy" },
-  { code: "stress" },
   { code: "mood_motivation" },
   { code: "sleep_hours", unit: "h" },
   { code: "strength_done", kind: "bar" },

@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { listClientsWithSummary } from "./clients";
 import { isPrivateAnswer } from "@/lib/questionnaire/health-privacy";
 
-export const TREND_CODES = ["avg_weight", "nutrition_adherence", "sleep_quality", "sleep_hours", "recovery_energy", "stress", "mood_motivation", "hunger"] as const;
+export const TREND_CODES = ["avg_weight", "nutrition_adherence", "sleep_quality", "sleep_hours", "recovery_energy", "mood_motivation", "hunger"] as const;
 export type TrendCode = (typeof TREND_CODES)[number];
 
 export interface CheckinPoint { submissionId: string; periodStart: string; periodEnd: string; status: string; values: Partial<Record<TrendCode | "strength_done" | "strength_planned" | "cardio_done" | "cardio_planned", number>> }

@@ -173,7 +173,7 @@ begin
   returning id into sub;
   select qq.id into q from public.questionnaire_questions qq
     join public.questionnaire_templates t on t.id = qq.template_id and t.kind = 'checkin' and t.is_active
-    where qq.code = 'stress';
+    where qq.code = 'recovery_energy';
   insert into public.questionnaire_answers (submission_id, question_id, value) values (sub, q, '6'::jsonb);
   insert into public.client_files (client_id, kind, storage_path, file_name, mime_type, size_bytes, photo_angle)
   values ('aaaaaaaa-0000-0000-0000-00000000000a', 'progress_photo',
@@ -182,62 +182,13 @@ end $$;
 reset role;
 
 -- ---------------------------------------------------------------------------
--- 3. Coach without an MFA session sees nothing and changes nothing
+-- 3. Both coaches see and edit training, nutrition and health data (no MFA required)
 -- ---------------------------------------------------------------------------
-set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","aal":"aal1"}', false);
-\echo 'coach 1 without MFA, visible rows per table (-1 means no table privilege)'
-select table_name, n from pg_temp.visible_rows() order by table_name;
-do $$
-declare r record; n int;
-begin
-  assert not public.is_coach(), 'aal1 coach is not a coach';
-  for r in select * from pg_temp.visible_rows() loop
-    if r.table_name = 'profiles' then
-      assert r.n = 1, 'aal1 coach sees only own profile';
-    else
-      assert r.n <= 0, format('aal1 coach must see no rows in %s, saw %s', r.table_name, r.n);
-    end if;
-  end loop;
-
-  update public.training_programs set name = 'x';            get diagnostics n = row_count; assert n = 0, 'aal1 coach cannot edit training';
-  update public.nutrition_plans set kcal_target = 1500;      get diagnostics n = row_count; assert n = 0, 'aal1 coach cannot edit nutrition';
-  update public.questionnaire_answers set value = '1'::jsonb; get diagnostics n = row_count; assert n = 0, 'aal1 coach cannot edit health answers';
-  update public.app_settings set value = value;              get diagnostics n = row_count; assert n = 0, 'aal1 coach cannot edit settings';
-  select count(*) into n from public.read_health_answers('c5000000-0000-0000-0000-00000000000a'); assert n = 0, 'aal1 coach gets no health answers';
-  select count(*) into n from public.training_health_signals('2026-11-30'); assert n = 0, 'aal1 coach gets no signals';
-  select count(*) into n from public.coach_contacts(); assert n = 0, 'aal1 coach gets no contacts';
-  begin
-    insert into public.coach_notes (client_id, body) values ('aaaaaaaa-0000-0000-0000-00000000000a', 'x');
-    raise exception 'aal1 coach must not insert notes';
-  exception when insufficient_privilege then null;
-  end;
-end $$;
-reset role;
-
--- A JWT without an aal claim is treated the same as aal1.
-set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', false);
-do $$
-declare r record;
-begin
-  assert not public.is_coach(), 'coach without aal claim is not a coach';
-  for r in select * from pg_temp.visible_rows() loop
-    if r.table_name <> 'profiles' then
-      assert r.n <= 0, format('coach without aal claim must see no rows in %s, saw %s', r.table_name, r.n);
-    end if;
-  end loop;
-end $$;
-reset role;
-
--- ---------------------------------------------------------------------------
--- 4. Both coaches with MFA see and edit training, nutrition and health data
--- ---------------------------------------------------------------------------
-create function pg_temp.check_mfa_coach(suffix text)
+create function pg_temp.check_coach(suffix text)
 returns void language plpgsql as $$
 declare n int; audit_before int;
 begin
-  assert public.is_coach(), 'coach with aal2';
+  assert public.is_coach(), 'coach without aal2 is still a coach';
   select count(*) into n from public.clients
     where id in ('aaaaaaaa-0000-0000-0000-00000000000a', 'bbbbbbbb-0000-0000-0000-00000000000b');
   assert n = 2, 'coach sees both clients';
@@ -272,13 +223,13 @@ begin
 end $$;
 
 set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","aal":"aal2"}', false);
-select pg_temp.check_mfa_coach('1');
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","aal":"aal1"}', false);
+select pg_temp.check_coach('1');
 reset role;
 
 set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated","aal":"aal2"}', false);
-select pg_temp.check_mfa_coach('2');
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', false);
+select pg_temp.check_coach('2');
 reset role;
 
 do $$ begin
@@ -289,59 +240,21 @@ do $$ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- 5. High-stress threshold comes from settings and coaches can change it
+-- 4. Pain signal still works; high-stress signal and setting are removed
 -- ---------------------------------------------------------------------------
 set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated","aal":"aal2"}', false);
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', false);
 do $$
 declare n int;
 begin
-  assert (select (value ->> 'high_stress')::int from public.app_settings where key = 'health_signals') = 8, 'default threshold is 8';
-  select count(*) into n from public.training_health_signals('2026-11-30')
-    where client_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and reason = 'highStress';
-  assert n = 1, 'stress 9 is a signal at threshold 8';
+  select count(*) into n from public.app_settings where key = 'health_signals';
+  assert n = 0, 'health_signals setting is removed';
   select count(*) into n from public.training_health_signals('2026-11-30')
     where client_id = 'bbbbbbbb-0000-0000-0000-00000000000b' and reason = 'pain';
   assert n = 1, 'reported pain is a signal';
   select count(*) into n from public.training_health_signals('2026-11-30')
-    where client_id = 'bbbbbbbb-0000-0000-0000-00000000000b' and reason = 'highStress';
-  assert n = 0, 'stress 5 is not a signal';
-
-  update public.app_settings set value = '{"high_stress": 10}' where key = 'health_signals';
-  select count(*) into n from public.training_health_signals('2026-11-30') where reason = 'highStress';
-  assert n = 0, 'threshold 10 removes the stress signal';
-
-  update public.app_settings set value = '{"high_stress": 5}' where key = 'health_signals';
-  select count(*) into n from public.training_health_signals('2026-11-30') where reason = 'highStress';
-  assert n = 2, 'threshold 5 flags both clients';
-
-  begin
-    update public.app_settings set value = '{"high_stress": 11}' where key = 'health_signals';
-    raise exception 'threshold above 10 must be rejected';
-  exception when check_violation then null;
-  end;
-  begin
-    update public.app_settings set value = '{"high_stress": 7.5}' where key = 'health_signals';
-    raise exception 'fractional threshold must be rejected';
-  exception when check_violation then null;
-  end;
-  begin
-    update public.app_settings set value = '{}' where key = 'health_signals';
-    raise exception 'missing threshold must be rejected';
-  exception when check_violation then null;
-  end;
-  update public.app_settings set value = '{"high_stress": 8}' where key = 'health_signals';
-end $$;
-reset role;
-
--- A client can read settings but never change the threshold.
-set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"a1a1a1a1-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal1"}', false);
-do $$
-declare n int;
-begin
-  update public.app_settings set value = '{"high_stress": 3}' where key = 'health_signals';
-  get diagnostics n = row_count; assert n = 0, 'client cannot change threshold';
+    where reason <> 'pain';
+  assert n = 0, 'no stress signals remain';
 end $$;
 reset role;
 

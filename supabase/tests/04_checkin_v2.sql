@@ -14,14 +14,14 @@ begin
 
   assert (select count(*) from public.questionnaire_sections where template_id = v_new) = 3, 'three steps';
   select count(*) into n from public.questionnaire_questions where template_id = v_new;
-  assert n = 13, format('13 questions, got %s', n);
+  assert n = 12, format('12 questions, got %s', n);
   select count(*) into n from public.questionnaire_questions where template_id = v_new and (options->>'skippable')::boolean;
   assert n = 4, 'weight, measurements, cycle and photos can be skipped';
   assert (select sensitive from public.questionnaire_questions where template_id = v_new and code = 'cycle_period'), 'cycle answer is sensitive';
   -- Trend codes carry over so the charts continue.
   select count(*) into n from public.questionnaire_questions where template_id = v_new
-    and code in ('avg_weight','strength_sessions','cardio_sessions','running_km','sleep_quality','recovery_energy','stress','hunger','nutrition_adherence');
-  assert n = 9, 'trend codes kept';
+    and code in ('avg_weight','strength_sessions','cardio_sessions','running_km','sleep_quality','recovery_energy','hunger','nutrition_adherence');
+  assert n = 8, 'trend codes kept';
 
   assert (select value from public.app_settings where key = 'checkin_deadline') = '{"weekday": 1, "hour": 12}'::jsonb, 'due Monday 12.00';
   assert (select value from public.app_settings where key = 'checkin_opens') = '{"weekday": 7, "hour": 18}'::jsonb, 'opens Sunday 18.00';

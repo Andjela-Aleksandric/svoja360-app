@@ -88,7 +88,7 @@ export async function getCoachDashboard() {
     checkinIdBy.set(a.submission.client_id, a.submission.id);
   }
 
-  for (const signal of (healthSignals.data ?? []) as { submission_id: string; client_id: string; reason: "pain" | "highStress" }[]) {
+  for (const signal of (healthSignals.data ?? []) as { submission_id: string; client_id: string; reason: "pain" }[]) {
     const set = flags.get(signal.client_id) ?? new Set<AttentionReason>();
     set.add(signal.reason);
     flags.set(signal.client_id, set);
@@ -104,7 +104,7 @@ export async function getCoachDashboard() {
     if (c.initialStatus !== "submitted" && c.initialStatus !== "reviewed") reasons.add("initialPending");
     if (reasons.size) attention.push({ client: { id: c.id, full_name: c.full_name, phone_e164: c.phone_e164 }, reasons: [...reasons], checkinId: checkinIdBy.get(c.id) });
   }
-  const weight: Record<AttentionReason, number> = { pain: 6, highStress: 5, missingCheckin: 4, lowAdherence: 3, initialPending: 2, noProgram: 1 };
+  const weight: Record<AttentionReason, number> = { pain: 5, missingCheckin: 4, lowAdherence: 3, initialPending: 2, noProgram: 1 };
   attention.sort((a, b) => Math.max(...b.reasons.map((r) => weight[r])) - Math.max(...a.reasons.map((r) => weight[r])) || b.reasons.length - a.reasons.length);
 
   const activity: ActivityItem[] = [];
@@ -137,7 +137,7 @@ export async function getCoachDashboard() {
     }
     const hist = (history.data ?? []).filter((h) => h.client_id === c.id);
     const weight = c.latestWeight != null ? { now: c.latestWeight, delta: hist.length > 1 ? Math.round((Number(hist[hist.length - 1].weight_kg) - Number(hist[0].weight_kg)) * 10) / 10 : null } : null;
-    return { client: { id: c.id, full_name: c.full_name, phone_e164: c.phone_e164 }, strength, running, lastCheckin: c.lastCheckin?.submitted_at ?? null, weight, flagged: attention.some((a) => a.client.id === c.id && a.reasons.some((r) => r === "pain" || r === "missingCheckin" || r === "highStress")) };
+    return { client: { id: c.id, full_name: c.full_name, phone_e164: c.phone_e164 }, strength, running, lastCheckin: c.lastCheckin?.submitted_at ?? null, weight, flagged: attention.some((a) => a.client.id === c.id && a.reasons.some((r) => r === "pain" || r === "missingCheckin")) };
   });
   // Who has something scheduled today, and is it done.
   const todayDow = isoWeekday(today);

@@ -13,7 +13,7 @@
 
 - [ ] Prelazimo na Supabase Pro u Irskoj. Proveravamo da su dnevne rezervne kopije aktivne, da projekat ne podleže pauziranju Free plana i da imamo zaseban plan oporavka fotografija u Storage-u. Probno vraćanje radimo u odvojenom okruženju.
 - [ ] Biramo Vercel Pro u Dablinu, `dub1` ili Workers prema testu i zahtevima obrade podataka. Beležimo potvrđene lokacije baze, Storage-a, kopija, aplikacije, logova i slanja mejlova.
-- [ ] Za prijavu prolaze pozivnica, jednokratni magic link, rezervni kod i MFA za Anđelu i Nataliju. Proveravamo šta se dogodi kad klijent za mejl prethodno otvori link.
+- [ ] Za prijavu prolaze pozivnica, jednokratni magic link i rezervni kod. Proveravamo šta se dogodi kad klijent za mejl prethodno otvori link.
 - [ ] Registrujemo domen pošiljaoca i potvrđujemo pristup njegovom DNS-u. Domen još nemamo.
 - [ ] Posle registracije povezujemo Scaleway Transactional Email Essential. Objavljujemo SPF i DKIM prema zapisima iz Scaleway konzole, uz DMARC. Proveravamo `Authentication-Results` zaglavlje primljene poruke i testiramo link i kod sa dve spoljne adrese.
 - [ ] [Nacrt uslova korišćenja i politike privatnosti](PRIVACY_DRAFT.md) prolazi pravnu proveru. Odobrene uslove i politiku privatnosti objavljujemo kao jednu verziju koju klijentkinja prihvata pri prvom ulasku. Pravni osnov za obradu podataka o zdravlju potvrđuje pravnik pre rada sa stvarnim podacima.
@@ -34,8 +34,9 @@
    6. `20261117000006_running_nutrition.sql`
    7. `20261121000007_running_week_minutes.sql`
    8. `20261121000008_food_log.sql`
-
-   Migracije `20261207000009_coach_permissions.sql` i `20261208000010_checkin_v2.sql` se ovde ne pokreću. One idu tek u koraku 4.4, kada oba trenera imaju potvrđen TOTP.
+   9. `20261207000009_coach_permissions.sql`
+   10. `20261208000010_checkin_v2.sql`
+   11. `20261208000011_remove_mfa_and_stress.sql`
 3. U istom SQL editoru upišite mejlove trenera (pre nego što se prvi put prijave):
 
    ```sql
@@ -92,14 +93,9 @@
 ## 4. Prvi treneri
 
 1. Supabase → **Authentication → Users → Add user → Send invitation**, za svaki trenerski mejl iz koraka 1.3.
-2. Trener otvara pozivnicu i potvrđuje prijavu. Pri prvom ulasku povezuje aplikaciju za autentifikaciju i potvrđuje prvi TOTP kod. Pri narednim prijavama unosi svež TOTP kod.
+2. Trener otvara pozivnicu i potvrđuje prijavu.
 3. U aplikaciji: **Podešavanja** → upišite ime i broj telefona (klijenti ga vide kao WhatsApp kontakt)
    i proverite rok za nedeljni izveštaj.
-4. Kada oba trenera imaju potvrđen TOTP, u **SQL Editor** redom pokrenite:
-   9. `20261207000009_coach_permissions.sql`
-   10. `20261208000010_checkin_v2.sql`
-
-   Migracija 09 traži MFA i na nivou baze. Trener koji nije podesio TOTP posle nje ne vidi nijedan podatak. Klijentkinje posle nje jednom prihvataju uslove korišćenja. Migracija 10 dodaje novi nedeljni izveštaj i pokreće se posle migracije 09.
 
 ## 5. Prvi klijent
 
@@ -117,7 +113,7 @@ Pri prvom ulasku u browser aplikacija prikazuje korake i preporučuje instalacij
 ## Kasnije izmene baze
 
 Nove migracije se dodaju kao novi fajlovi u `supabase/migrations/` i pokreću u SQL editoru istim redom.
-Postojeće migracije se ne menjaju posle puštanja u rad. Migracija `20261207000009_coach_permissions.sql` uvodi MFA za trenere, prihvatanje uslova i prag zdravstvenih signala. Pre nje oba trenera moraju da imaju potvrđen TOTP, inače posle primene ne vide nijedan podatak. Kada se pravno odobri tekst, objaviti odobrenu verziju u aplikaciji i uskladiti oznaku verzije u aplikaciji i bazi.
+Postojeće migracije se ne menjaju posle puštanja u rad. Kada se pravno odobri tekst uslova korišćenja, objaviti odobrenu verziju u aplikaciji i uskladiti oznaku verzije u aplikaciji i bazi.
 
 ## Rezervne kopije
 

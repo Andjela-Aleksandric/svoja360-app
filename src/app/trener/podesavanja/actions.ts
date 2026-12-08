@@ -39,22 +39,3 @@ export async function saveProfileAction(_: unknown, fd: FormData): Promise<Actio
   revalidatePath("/", "layout");
   return { ok: true };
 }
-
-export async function saveHighStressThresholdAction(_: unknown, form: FormData): Promise<ActionResult> {
-  const viewer = await assertCoach().catch(() => null);
-  if (!viewer) return fail(t.errors.forbidden);
-
-  const threshold = Number(form.get("high_stress"));
-  if (!Number.isInteger(threshold) || threshold < 1 || threshold > 10) {
-    return fail(t.errors.saveFailed, { high_stress: t.validation.range(1, 10) });
-  }
-
-  const supabase = await createClient();
-  const { error } = await supabase.from("app_settings").upsert({
-    key: "health_signals", value: { high_stress: threshold }, updated_by: viewer.userId,
-  }, { onConflict: "key" });
-  if (error) return dbError(error, "health signals");
-
-  revalidatePath("/trener", "layout");
-  return { ok: true };
-}

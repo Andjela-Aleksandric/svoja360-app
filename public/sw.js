@@ -156,7 +156,7 @@ self.addEventListener("fetch", (event) => {
       return;
     }
     event.respondWith(fetch(request).then(async (response) => {
-      if (["/prijava", "/potvrdi-prijavu", "/mfa", "/uslovi", "/bez-pristupa", "/trener"].includes(new URL(response.url || url).pathname)) {
+      if (["/prijava", "/potvrdi-prijavu", "/uslovi", "/bez-pristupa", "/trener"].includes(new URL(response.url || url).pathname)) {
         await clearWorkouts();
       }
       return response;

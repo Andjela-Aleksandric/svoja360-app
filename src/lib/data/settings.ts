@@ -24,10 +24,3 @@ export const getCheckinSchedule = cache(async (): Promise<CheckinSchedule> => {
 export async function getCheckinWindow(now: Date = new Date()): Promise<CheckinWindow> {
   return checkinWindow(await getCheckinSchedule(), now);
 }
-
-export const getHighStressThreshold = cache(async (): Promise<number> => {
-  const supabase = await createClient();
-  const { data } = await supabase.from("app_settings").select("value").eq("key", "health_signals").maybeSingle();
-  const threshold = data?.value?.high_stress;
-  return typeof threshold === "number" && Number.isInteger(threshold) && threshold >= 1 && threshold <= 10 ? threshold : 8;
-});
