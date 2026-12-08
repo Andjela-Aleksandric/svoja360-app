@@ -212,7 +212,7 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
   }
 
   return (
-    <div className="mx-auto max-w-2xl pb-32">
+    <div className="mx-auto max-w-2xl">
       <a href="/klijent/treninzi" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" />{t.nav.client.workouts}</a>
       <div className="mb-4">
         <div className="eyebrow eyebrow-line mb-2">{t.strength.week(weekNumber)}</div>
@@ -329,7 +329,8 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
         <Textarea id="w-notes" rows={2} value={draft.notes} maxLength={2000} onChange={(e) => setDraft((d) => ({ ...d, notes: e.target.value }))} />
       </div>
 
-      <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur md:bottom-0 md:left-[var(--sidebar-w,256px)]">
+      {/* Sticky rather than fixed, so at the end of the list it settles under the notes instead of covering them. */}
+      <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 -mx-4 mt-4 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur md:bottom-0 md:mx-0 md:rounded-t-[20px] md:border-x">
         <div className="mx-auto max-w-2xl">
           <Button size="lg" variant="accent" className="w-full" loading={saving} disabled={!restored} onClick={() => (completed.length < activeSets.length && !finished ? setConfirm(true) : finish())}>
             <Check className="size-5" />{finished ? t.common.saveChanges : W.finish}
