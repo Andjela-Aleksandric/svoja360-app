@@ -64,7 +64,7 @@ async function sendInvite(email: string, fullName: string): Promise<string | nul
   if (!admin) return t.errors.missingServiceKey;
   const { error } = await admin.auth.admin.inviteUserByEmail(email, {
     data: { full_name: fullName },
-    redirectTo: `${siteUrl()}/prijava`,
+    redirectTo: `${siteUrl()}/nova-lozinka`,
   });
   if (!error) return null;
   console.error("[invite]", error.status, error.code, error.message);
@@ -127,9 +127,8 @@ export async function resendInviteAction(clientId: string): Promise<ActionResult
     const authClient = makeStatelessClient(supabaseUrl(), supabaseAnonKey(), {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const { error } = await authClient.auth.signInWithOtp({
-      email: data.email,
-      options: { shouldCreateUser: false, emailRedirectTo: `${siteUrl()}/prijava` },
+    const { error } = await authClient.auth.resetPasswordForEmail(data.email, {
+      redirectTo: `${siteUrl()}/auth/callback?next=/nova-lozinka`,
     });
     if (error) { console.error("[reset]", error.status, error.message); return fail(inviteErrorText(error)); }
   } else {

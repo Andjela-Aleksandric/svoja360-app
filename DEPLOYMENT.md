@@ -13,7 +13,7 @@
 
 - [ ] Prelazimo na Supabase Pro u Irskoj. Proveravamo da su dnevne rezervne kopije aktivne, da projekat ne podleže pauziranju Free plana i da imamo zaseban plan oporavka fotografija u Storage-u. Probno vraćanje radimo u odvojenom okruženju.
 - [ ] Biramo Vercel Pro u Dablinu, `dub1` ili Workers prema testu i zahtevima obrade podataka. Beležimo potvrđene lokacije baze, Storage-a, kopija, aplikacije, logova i slanja mejlova.
-- [ ] Za prijavu prolaze pozivnica, jednokratni magic link i rezervni kod. Proveravamo šta se dogodi kad klijent za mejl prethodno otvori link.
+- [ ] Za prijavu prolaze pozivnica, postavljanje lozinke, prijava mejlom i lozinkom i reset lozinke.
 - [ ] Registrujemo domen pošiljaoca i potvrđujemo pristup njegovom DNS-u. Domen još nemamo.
 - [ ] Posle registracije povezujemo Scaleway Transactional Email Essential. Objavljujemo SPF i DKIM prema zapisima iz Scaleway konzole, uz DMARC. Proveravamo `Authentication-Results` zaglavlje primljene poruke i testiramo link i kod sa dve spoljne adrese.
 - [ ] [Nacrt uslova korišćenja i politike privatnosti](PRIVACY_DRAFT.md) prolazi pravnu proveru. Odobrene uslove i politiku privatnosti objavljujemo kao jednu verziju koju klijentkinja prihvata pri prvom ulasku. Pravni osnov za obradu podataka o zdravlju potvrđuje pravnik pre rada sa stvarnim podacima.
@@ -52,23 +52,7 @@
 2. **Authentication → URL Configuration**:
    - Site URL: adresa aplikacije, npr. `https://svoja360.vercel.app`
    - Redirect URLs: dodajte `https://svoja360.vercel.app/**` (i `http://localhost:3000/**` za razvoj)
-3. U **Authentication → Email Templates** testiramo pozivnicu i magic link. Za rezervni kod šablon mora da sadrži `{{ .Token }}`. Za otpornost na automatski pregled linka koristimo `{{ .TokenHash }}` koji se proverava tek posle potvrde na stranici aplikacije. Ako razvojni projekat ograničava podešavanje šablona, rezervni kod proveravamo lokalno i potvrđujemo isporuku pre lansiranja.
-
-   **Invite user**
-
-   ```html
-   <p>Pozvani ste u SVOJA 360.</p>
-   <p><a href="{{ .SiteURL }}/potvrdi-prijavu?token_hash={{ .TokenHash }}&amp;type=invite">Otvorite pozivnicu</a></p>
-   <p>Jednokratni kod za prijavu je <strong>{{ .Token }}</strong>.</p>
-   ```
-
-   **Magic link**
-
-   ```html
-   <p><a href="{{ .SiteURL }}/potvrdi-prijavu?token_hash={{ .TokenHash }}&amp;type=email">Potvrdite prijavu</a></p>
-   <p>Jednokratni kod za prijavu je <strong>{{ .Token }}</strong>.</p>
-   <p>Ako niste zatražili prijavu, zanemarite ovu poruku.</p>
-   ```
+3. Podrazumevani Supabase šabloni u **Authentication → Email Templates** (Invite user i Reset Password) rade odmah — korisnik klikne link, postavi lozinku na `/nova-lozinka` i nadalje se prijavljuje mejlom i lozinkom.
 
 4. Podrazumevani Supabase SMTP koristimo za sintetičke razvojne naloge. Scaleway podešavamo nakon registracije domena. Produkcioni izbor je **Scaleway Transactional Email Essential**. Obrada i čuvanje sadržaja, metapodataka, logova i kopija su u Francuskoj. Cenovnik uključuje 300 besplatnih poruka mesečno po organizaciji, bez pretplate. Slanje preko te kvote se naplaćuje.
    - U Scaleway dodajemo potvrđeni domen pošiljaoca. Iz konzole preuzimamo tačne vrednosti za SPF, DKIM i ostale zapise koje traži verifikacija. Ako domen već ima SPF, dopunjujemo postojeći zapis uz očuvanje ostalih pošiljalaca. Jedno DNS ime ima jedan SPF zapis.
@@ -93,13 +77,13 @@
 ## 4. Prvi treneri
 
 1. Supabase → **Authentication → Users → Add user → Send invitation**, za svaki trenerski mejl iz koraka 1.3.
-2. Trener otvara pozivnicu i potvrđuje prijavu.
+2. Trener otvara pozivnicu (ili koristi **Zaboravljena lozinka?** na `/prijava`) da postavi svoju lozinku, i nadalje se prijavljuje mejlom i lozinkom.
 3. U aplikaciji: **Podešavanja** → upišite ime i broj telefona (klijenti ga vide kao WhatsApp kontakt)
    i proverite rok za nedeljni izveštaj.
 
 ## 5. Prvi klijent
 
-**Klijenti → Dodaj klijenta** → ostavite uključeno „Pošalji pozivnicu na mejl”. Klijentkinja otvara jednokratni link ili unosi kod iz mejla i ulazi u aplikaciju.
+**Klijenti → Dodaj klijenta** → ostavite uključeno „Pošalji pozivnicu na mejl”. Klijentkinja otvara link iz mejla, jednom postavlja lozinku i nadalje se prijavljuje mejlom i lozinkom.
 
 ## Instalacija na telefon
 
