@@ -29,10 +29,10 @@ export function WeekRings({ week, tone = "dark", size = 176, className }: { week
           <li key={r.key} className="flex items-center gap-3">
             <span className="size-3 shrink-0 rounded-full" style={{ background: r.color }} />
             <span className="min-w-0 flex-1">
-              <span className={cn("eyebrow block text-[10px]", tone === "dark" && "text-band-muted")}>{r.label}</span>
-              <span className="block truncate text-[15px] font-semibold tabular">{r.text}</span>
+              <span className={cn("eyebrow block text-3xs", tone === "dark" && "text-band-muted")}>{r.label}</span>
+              <span className="block truncate text-sm font-semibold tabular">{r.text}</span>
             </span>
-            <span className="font-display text-[26px] leading-none tabular" style={{ color: r.value != null && r.value >= 1 ? r.color : undefined }}>
+            <span className="font-display text-2xl leading-none tabular" style={{ color: r.value != null && r.value >= 1 ? r.color : undefined }}>
               {r.value == null ? "–" : `${Math.round(Math.min(r.value, 1.25) * 100)}%`}
             </span>
           </li>

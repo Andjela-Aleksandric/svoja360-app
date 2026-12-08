@@ -106,7 +106,7 @@ export function ActivityForm({ activity, workouts, onDone, clientId, allowImport
           <NativeSelect id="a-wo" value={f.workout_id} onChange={(e) => setF({ ...f, workout_id: e.target.value })}><option value="">–</option>{workouts.map((w) => <option key={w.id} value={w.id}>{w.label}</option>)}</NativeSelect>
         </Field>
       )}
-      <div className="grid gap-1.5"><span className="text-[13px] font-semibold">{t.running.rpe}</span><ScaleField id="a-rpe" value={f.rpe} onChange={(v) => setF({ ...f, rpe: v })} /></div>
+      <div className="grid gap-1.5"><span className="text-xs font-semibold">{t.running.rpe}</span><ScaleField id="a-rpe" value={f.rpe} onChange={(v) => setF({ ...f, rpe: v })} /></div>
       <Field label={t.common.notes} htmlFor="a-notes" optional><Textarea id="a-notes" rows={2} maxLength={2000} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
       <div className="flex justify-end gap-2"><Button variant="ghost" onClick={onDone}>{t.common.cancel}</Button><Button onClick={submit} loading={pending}>{t.common.save}</Button></div>
     </div>

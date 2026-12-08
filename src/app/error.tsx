@@ -6,7 +6,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
   return (
     <main className="grid min-h-[60dvh] place-items-center px-6">
       <div className="max-w-sm text-center">
-        <h1 className="text-xl font-extrabold tracking-tight">{t.errors.generic}</h1>
+        <h1 className="text-xl font-bold tracking-tight">{t.errors.generic}</h1>
         <Button className="mt-6" onClick={() => reset()}>{t.common.retry}</Button>
       </div>
     </main>

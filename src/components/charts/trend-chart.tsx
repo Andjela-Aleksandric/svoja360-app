@@ -26,7 +26,7 @@ export function TrendChart({ data, unit, height = 220, digits = 1, kind = "line"
         if (!active || !payload?.length) return null;
         const p = payload[0].payload as TrendPoint;
         return (
-          <div className="rounded-[12px] border border-line bg-surface px-3 py-2 text-[13px] shadow-[var(--shadow-pop)]">
+          <div className="rounded-[12px] border border-line bg-surface px-3 py-2 text-xs shadow-[var(--shadow-pop)]">
             <div className="text-muted">{formatDateShort(p.date)}</div>
             <div className="font-bold tabular text-ink">{p.value == null ? "–" : `${fmt(p.value)}${unit ? ` ${unit}` : ""}`}</div>
           </div>

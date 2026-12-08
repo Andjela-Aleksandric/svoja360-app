@@ -41,8 +41,8 @@ export default async function ClientHome() {
         {hasPlan && (
           <div className="stagger grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
             {week.history[0] && (
-              <div className="col-span-2 rounded-[20px] border border-band-line bg-band-2 p-4 transition-colors duration-300 hover:border-accent sm:p-5">
-                <div className="mb-3 flex items-baseline justify-between gap-3"><span className="eyebrow text-[10px] text-band-muted">{t.rings.title}</span>{s && <span className="font-mono text-[10.5px] text-band-muted">{H.weekOf(s.weekNo, s.weeks)}</span>}</div>
+              <div className="col-span-2 rounded-[20px] border border-band-line bg-band-2 p-4 transition-colors duration-200 hover:border-accent sm:p-5">
+                <div className="mb-3 flex items-baseline justify-between gap-3"><span className="eyebrow text-3xs text-band-muted">{t.rings.title}</span>{s && <span className="font-medium text-3xs text-band-muted">{H.weekOf(s.weekNo, s.weeks)}</span>}</div>
                 <WeekRings week={week.history[0]} />
               </div>
             )}
@@ -62,13 +62,13 @@ export default async function ClientHome() {
             <Link key={st.key} href={st.href}
               className={cn("group lift blob ripple-host flex items-center gap-4 rounded-[22px] border-[1.5px] p-5", i === 0 ? "border-accent bg-accent-soft/60 hover:border-ink" : "border-line bg-surface hover:border-ink")}>
               <div className="min-w-0 flex-1">
-                <div className="eyebrow eyebrow-line text-[10px] text-accent">{H.nextAction}</div>
-                <div className="mt-1.5 font-display text-[24px] leading-tight">{stepLabel[st.key]}</div>
+                <div className="eyebrow eyebrow-line text-3xs text-accent">{H.nextAction}</div>
+                <div className="mt-1.5 font-display text-2xl leading-tight">{stepLabel[st.key]}</div>
                 <div className="mt-0.5 text-sm text-muted">
                   {st.deadline ? (st.overdue ? t.checkins.overdue : t.checkins.due(`${formatWeekdayDate(st.deadline.date)} ${st.deadline.hour}:00`)) : H.stepHelp[st.key]}
                 </div>
               </div>
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-on-ink transition-all duration-300 group-hover:translate-x-1 group-hover:bg-accent group-hover:shadow-[var(--shadow-glow)]"><ArrowRight className="size-5" /></span>
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-on-ink transition-all duration-200 group-hover:translate-x-1 group-hover:bg-accent group-hover:shadow-[var(--shadow-glow)]"><ArrowRight className="size-5" /></span>
             </Link>
           ))}
         </section>
@@ -92,12 +92,12 @@ export default async function ClientHome() {
               <ul className="stagger grid gap-1.5">
                 {week.prs.map((p, i) => (
                   <li key={p.name} className="row-hover group flex items-center gap-3 rounded-[14px] px-3 py-2.5">
-                    <span className={cn("grid size-9 shrink-0 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-[-10deg] group-hover:scale-110", i === 0 ? "bg-accent text-on-ink" : "bg-subtle text-muted")}><Trophy className="size-4" /></span>
+                    <span className={cn("grid size-9 shrink-0 place-items-center rounded-full transition-transform duration-200 group-hover:rotate-[-10deg] group-hover:scale-110", i === 0 ? "bg-accent text-on-ink" : "bg-subtle text-muted")}><Trophy className="size-4" /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">{p.name}</span>
-                      {p.e1rm != null && <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-muted">e1RM {formatNumber(p.e1rm, 1)} kg</span>}
+                      {p.e1rm != null && <span className="font-medium text-3xs uppercase tracking-[0.06em] text-muted">e1RM {formatNumber(p.e1rm, 1)} kg</span>}
                     </span>
-                    {p.weight != null && <span className="font-display text-[22px] leading-none tabular">{formatNumber(p.weight, 1)}<span className="font-sans text-[12px] text-muted"> kg × {p.reps}</span></span>}
+                    {p.weight != null && <span className="font-display text-xl leading-none tabular">{formatNumber(p.weight, 1)}<span className="font-sans text-2xs text-muted"> kg × {p.reps}</span></span>}
                   </li>
                 ))}
               </ul>
@@ -123,8 +123,8 @@ export default async function ClientHome() {
                 { l: t.nutrition.fat, v: week.nutrition.fat, u: "g" },
               ].map((m, i) => (
                 <div key={m.l} className={cn("lift rounded-[16px] border border-line p-3.5 hover:border-ink", i === 0 && "band border-ink")}>
-                  <div className={cn("eyebrow text-[9.5px]", i === 0 && "text-copper")}>{m.l}</div>
-                  <div className="mt-1.5 font-display text-[28px] leading-none tabular">{m.v ?? "–"}<span className="text-[13px] opacity-60">{m.v != null && m.u ? ` ${m.u}` : ""}</span></div>
+                  <div className={cn("eyebrow text-3xs", i === 0 && "text-copper")}>{m.l}</div>
+                  <div className="mt-1.5 font-display text-3xl leading-none tabular">{m.v ?? "–"}<span className="text-xs opacity-60">{m.v != null && m.u ? ` ${m.u}` : ""}</span></div>
                 </div>
               ))}
             </CardBody>

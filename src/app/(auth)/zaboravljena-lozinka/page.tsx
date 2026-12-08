@@ -30,7 +30,7 @@ export default function ForgotPasswordPage() {
   return (
     <form onSubmit={onSubmit} className="grid gap-5" noValidate>
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight">{t.auth.resetTitle}</h1>
+        <h1 className="text-xl font-bold tracking-tight">{t.auth.resetTitle}</h1>
         <p className="mt-1 text-sm text-muted">{t.auth.resetSubtitle}</p>
       </div>
       {sent ? (

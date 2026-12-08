@@ -46,7 +46,7 @@ export default function NewPasswordPage() {
   return (
     <form onSubmit={onSubmit} className="grid gap-5" noValidate>
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight">{t.auth.newPasswordTitle}</h1>
+        <h1 className="text-xl font-bold tracking-tight">{t.auth.newPasswordTitle}</h1>
         <p className="mt-1 text-sm text-muted">{t.auth.newPasswordSubtitle}</p>
       </div>
       <Field label={t.auth.newPassword} htmlFor="password">

@@ -40,7 +40,7 @@ export function ScaleField({ id, value, onChange, min = 1, max = 10, minLabel, m
           const on = value === n;
           return (
             <button key={n} type="button" role="radio" aria-checked={on} onClick={() => onChange(n)}
-              className={cn("h-11 rounded-[12px] border text-[15px] font-bold tabular transition-all", on ? "scale-[1.04] border-ink bg-ink text-on-ink" : "border-line bg-surface text-ink-2 hover:border-line-strong")}>
+              className={cn("h-11 rounded-[12px] border text-sm font-bold tabular transition-all", on ? "scale-[1.04] border-ink bg-ink text-on-ink" : "border-line bg-surface text-ink-2 hover:border-line-strong")}>
               {n}
             </button>
           );
@@ -79,10 +79,10 @@ export function PlannedDoneField({ id, value, onChange }: { id: string; value: u
     const set = (n: number | null) => onChange({ planned: v.planned ?? null, done: v.done ?? null, [key]: n });
     return (
       <div className="rounded-[14px] border border-line bg-surface p-3">
-        <div id={`${id}-${key}`} className="mb-2 text-[13px] font-semibold text-muted">{label}</div>
+        <div id={`${id}-${key}`} className="mb-2 text-xs font-semibold text-muted">{label}</div>
         <div className="flex items-center justify-between gap-2">
           <button type="button" aria-label="−" onClick={() => set(Math.max(0, (cur ?? 0) - 1))} className="grid size-10 place-items-center rounded-full bg-subtle text-lg font-bold hover:bg-line">−</button>
-          <span aria-labelledby={`${id}-${key}`} className="min-w-8 text-center text-2xl font-extrabold tabular">{cur ?? "–"}</span>
+          <span aria-labelledby={`${id}-${key}`} className="min-w-8 text-center text-2xl font-bold tabular">{cur ?? "–"}</span>
           <button type="button" aria-label="+" onClick={() => set(Math.min(21, (cur ?? 0) + 1))} className="grid size-10 place-items-center rounded-full bg-subtle text-lg font-bold hover:bg-line">+</button>
         </div>
       </div>
@@ -97,7 +97,7 @@ export function MeasurementsField({ id, value, onChange, fields }: { id: string;
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {fields.map((f) => (
         <label key={f} className="grid gap-1.5">
-          <span className="text-[13px] font-semibold">{(t.questionnaire.measurements as Record<string, string>)[f] ?? f}</span>
+          <span className="text-xs font-semibold">{(t.questionnaire.measurements as Record<string, string>)[f] ?? f}</span>
           <NumberField id={`${id}-${f}`} value={v[f]} unit="cm" onChange={(n) => onChange({ ...v, [f]: n })} />
         </label>
       ))}

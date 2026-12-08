@@ -28,7 +28,7 @@ export function CheckinTrends({ series, compact }: { series: CheckinPoint[]; com
               if (data.filter((d) => d.value != null).length < 2) return null;
               return (
                 <div key={m.code}>
-                  <div className="mb-1 text-[13px] font-semibold text-ink-2">{t.checkins.trendLabels[m.code]}</div>
+                  <div className="mb-1 text-xs font-semibold text-ink-2">{t.checkins.trendLabels[m.code]}</div>
                   <TrendChart data={data} unit={m.unit} height={compact ? 120 : 150} kind={m.kind} ariaLabel={t.checkins.trendLabels[m.code]} />
                 </div>
               );

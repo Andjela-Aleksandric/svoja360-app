@@ -60,7 +60,7 @@ export async function StrengthTab({ clientId }: { clientId: string }) {
                           <div className="min-w-0 flex-1"><div className="truncate font-semibold">{s.name}</div><div className="text-xs text-muted">{formatDate(s.performed_on)} · {formatNumber(totalVolume(ss), 0)} kg</div></div>
                           <ChevronRight className="size-4 text-faint transition-transform group-open:rotate-90" />
                         </summary>
-                        <ul className="mt-2 grid gap-1 border-t border-line pt-2 text-[13px]">
+                        <ul className="mt-2 grid gap-1 border-t border-line pt-2 text-xs">
                           {byEx.map((id) => {
                             const xs = ss.filter((x) => x.exercise_id === id);
                             return <li key={id} className="flex justify-between gap-3"><span className="truncate">{names[id]}</span><span className="shrink-0 tabular text-muted">{xs[0]?.is_skipped ? t.workout.skipped : xs.filter((x) => x.is_completed).map((x) => `${x.reps ?? "–"}×${x.weight_kg != null ? formatNumber(x.weight_kg, 2) : "–"}`).join(", ")}</span></li>;

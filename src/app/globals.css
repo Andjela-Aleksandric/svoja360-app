@@ -43,13 +43,39 @@
 
   --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Jost", "Futura", "Avenir Next", ui-sans-serif, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  /* One type system: Manrope for everything you read, Jost (the logo face) only for display
+     headings and big numbers. Labels that used to be monospace are Manrope too. */
+  --font-mono: var(--font-sans);
 
-  /* Slightly larger small text for readability (Tailwind's text-xs / text-sm). */
-  --text-xs: 0.8125rem;
+  /* Type scale. Every size in the app comes from here, with a line height that fits its role. */
+  --text-3xs: 0.6875rem;   /* 11px  eyebrows, tiny labels */
+  --text-3xs--line-height: 1.4;
+  --text-2xs: 0.75rem;     /* 12px  captions, meta */
+  --text-2xs--line-height: 1.4;
+  --text-xs: 0.8125rem;    /* 13px  secondary text, hints */
   --text-xs--line-height: 1.45;
-  --text-sm: 0.9375rem;
+  --text-sm: 0.9375rem;    /* 15px  body and controls */
   --text-sm--line-height: 1.5;
+  --text-md: 1rem;         /* 16px  inputs, emphasized body */
+  --text-md--line-height: 1.5;
+  --text-lg: 1.0625rem;    /* 17px  card titles */
+  --text-lg--line-height: 1.35;
+  --text-xl: 1.3125rem;    /* 21px  section headings */
+  --text-xl--line-height: 1.25;
+  --text-2xl: 1.5rem;      /* 24px  stat values */
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 1.75rem;     /* 28px  key numbers */
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 2.125rem;    /* 34px  page titles */
+  --text-4xl--line-height: 1.1;
+  --text-5xl: 2.75rem;     /* 44px  hero numbers */
+  --text-5xl--line-height: 1.05;
+  --text-6xl: 3.5rem;      /* 56px  hero headline */
+  --text-6xl--line-height: 1;
+
+  /* Interactions answer fast. Anything with a plain transition class gets these. */
+  --default-transition-duration: 180ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -115,11 +141,13 @@
     background: var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv11";
+    /* Every number lines up: weights, sets, reps, dates. */
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overscroll-behavior-y: none;
-    font-size: 15.5px;
+    font-size: var(--text-sm);
     line-height: 1.55;
   }
   ::selection {
@@ -190,6 +218,7 @@
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
@@ -254,13 +283,17 @@
 
 /* Hover lift for anything clickable that looks like a card. */
 @utility lift {
-  transition: transform 0.22s var(--ease-out-soft), box-shadow 0.22s var(--ease-out-soft), border-color 0.22s ease;
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.5), 0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  transition: transform 180ms var(--ease-out-soft), box-shadow 180ms var(--ease-out-soft), border-color 180ms ease, background-color 180ms ease;
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.5), 0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent);
+    }
   }
+  /* Touch feedback: a quick press-in instead of a hover that would stick on phones. */
   &:active {
-    transform: translateY(0) scale(0.99);
+    transform: translateY(0) scale(0.985);
+    transition-duration: 90ms;
   }
 }
 
@@ -277,21 +310,23 @@
     transform: translateX(-120%) skewX(-18deg);
     pointer-events: none;
   }
-  &:hover::after {
-    animation: sheen 0.9s var(--ease-out-soft);
+  @media (hover: hover) {
+    &:hover::after {
+      animation: sheen 0.6s var(--ease-out-soft);
+    }
   }
 }
 
 /* Tables and lists: rows light up and their chevrons nudge forward. */
 @layer base {
   tbody tr {
-    transition: background-color 0.15s ease;
+    transition: background-color 150ms ease;
   }
   a .lucide-chevron-right,
   button .lucide-chevron-right,
   a .lucide-arrow-right,
   a .lucide-arrow-up-right {
-    transition: transform 0.2s var(--ease-out-soft);
+    transition: transform 180ms var(--ease-out-soft);
   }
   a:hover .lucide-chevron-right,
   button:hover .lucide-chevron-right,
@@ -312,8 +347,9 @@
   letter-spacing: 0.02em;
 }
 @utility eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-3xs);
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-muted);
@@ -328,7 +364,7 @@
   display: inline-block;
   animation: word 0.8s var(--ease-out-soft) both;
   animation-delay: calc(var(--w) * 60ms + 60ms);
-  transition: transform 0.3s var(--ease-out-soft), color 0.3s;
+  transition: transform 180ms var(--ease-out-soft), color 180ms;
 }
 @media (hover: hover) {
   .words .w:hover { transform: translateY(-4px); color: var(--color-accent); }
@@ -343,7 +379,7 @@
   border-radius: 2px;
   background: var(--color-accent);
   animation: line-in 0.9s var(--ease-out-soft) 0.15s both;
-  transition: width 0.5s var(--ease-out-soft);
+  transition: width 200ms var(--ease-out-soft);
 }
 header:hover .eyebrow-line::before, .group:hover > .eyebrow-line::before { width: 54px; }
 @keyframes line-in { from { width: 0; } }
@@ -364,11 +400,13 @@ header:hover .eyebrow-line::before, .group:hover > .eyebrow-line::before { width
     background: var(--blob, var(--color-accent-soft));
     transform: scale(0.3);
     opacity: 0;
-    transition: transform 0.7s var(--ease-out-soft), opacity 0.4s;
+    transition: transform 400ms var(--ease-out-soft), opacity 200ms;
     z-index: -1;
     pointer-events: none;
   }
-  &:hover::before { transform: scale(1.2); opacity: 1; }
+  @media (hover: hover) {
+    &:hover::before { transform: scale(1.2); opacity: 1; }
+  }
 }
 .blob-copper { --blob: var(--color-copper-soft); }
 
@@ -418,17 +456,44 @@ header:hover .eyebrow-line::before, .group:hover > .eyebrow-line::before { width
 @keyframes meter { from { transform: scaleX(0); } }
 
 /* Table rows that slide an accent bar in on hover. */
-.row-hover { position: relative; transition: background-color .2s; }
+.row-hover { position: relative; transition: background-color 150ms; }
 .row-hover::before {
   content: ""; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3px; border-radius: 3px;
-  background: var(--color-accent); transform: scaleY(0); transition: transform .3s var(--ease-out-soft);
+  background: var(--color-accent); transform: scaleY(0); transition: transform 180ms var(--ease-out-soft);
 }
-.row-hover:hover { background: var(--color-hover); }
-.row-hover:hover::before { transform: scaleY(1); }
+@media (hover: hover) {
+  .row-hover:hover { background: var(--color-hover); }
+  .row-hover:hover::before { transform: scaleY(1); }
+}
+.row-hover:active { background: var(--color-hover); }
 
-/* Respect users who prefer less motion: keep the app calm and fast. */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+/* Collapsible blocks (<details>) open and close with a short height and fade transition.
+   Browsers without ::details-content simply fade the content in. */
+details > summary { transition: background-color 150ms ease; border-radius: inherit; }
+@media (hover: hover) { details > summary:hover { background: var(--color-hover); } }
+details > summary:active { background: var(--color-hover); }
+@supports selector(::details-content) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: block-size 200ms var(--ease-out-soft), opacity 160ms ease, content-visibility 200ms allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; opacity: 1; }
+}
+@supports not selector(::details-content) {
+  details[open] > :not(summary) { animation: details-in 180ms var(--ease-out-soft); }
+}
+@keyframes details-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* Switching theme cross-fades colours for a moment instead of snapping. The class is only
+   set by the theme picker, never on page load, so the first paint stays instant. */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, fill 200ms ease, stroke 200ms ease, box-shadow 200ms ease !important;
 }
 
 @utility tracking-brand {
@@ -436,3 +501,9 @@ header:hover .eyebrow-line::before, .group:hover > .eyebrow-line::before { width
   text-transform: uppercase;
 }
 .band { box-shadow: inset 0 0 0 1px var(--color-band-line); }
+
+@supports selector(::details-content) {
+  @media (prefers-reduced-motion: reduce) {
+    details::details-content { transition-duration: 0.001ms !important; }
+  }
+}

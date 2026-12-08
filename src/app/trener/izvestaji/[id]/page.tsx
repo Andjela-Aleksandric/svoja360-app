@@ -46,7 +46,7 @@ export default async function CoachCheckinPage({ params }: { params: Promise<{ i
       />
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <div className="grid content-start gap-4">
-          {prev && <p className="text-[13px] text-muted">{t.checkins.comparedTo(formatDate(prev.period_start), formatDate(prev.period_end))}</p>}
+          {prev && <p className="text-xs text-muted">{t.checkins.comparedTo(formatDate(prev.period_start), formatDate(prev.period_end))}</p>}
           <AnswersView template={sharedCoachTemplate(template)} answers={sub.answers} files={await signFiles(files)} compareTo={prev?.answers} highlight />
           <HealthAnswers key={id} submissionId={id} questions={template.sections.flatMap((section) => section.questions.filter((q) => q.type !== "file" && isPrivateAnswer(q)))} />
         </div>

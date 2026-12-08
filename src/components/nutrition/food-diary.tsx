@@ -58,8 +58,8 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
             return (
               <Link key={d} href={future ? "#" : href(d)} aria-current={on ? "date" : undefined} aria-disabled={future}
                 className={cn("grid place-items-center rounded-[14px] py-1.5 transition-all", on ? "bg-ink text-on-ink" : "hover:bg-hover", future && "pointer-events-none opacity-35", d === today && !on && "ring-[1.5px] ring-inset ring-accent")}>
-                <span className={cn("font-mono text-[9.5px] uppercase tracking-[0.08em]", on ? "text-copper" : "text-muted")}>{t.weekdaysShort[i]}</span>
-                <span className="text-[15px] font-bold tabular">{Number(d.slice(8))}</span>
+                <span className={cn("font-medium text-3xs uppercase tracking-[0.08em]", on ? "text-copper" : "text-muted")}>{t.weekdaysShort[i]}</span>
+                <span className="text-sm font-bold tabular">{Number(d.slice(8))}</span>
               </Link>
             );
           })}
@@ -73,19 +73,19 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
         <div className="eyebrow eyebrow-line mb-4 text-band-muted">{label}</div>
         <div className="grid items-center gap-6 sm:grid-cols-[auto_1fr]">
           <div className="flex items-center justify-center gap-5 sm:justify-start">
-            <div className="hidden text-center sm:block"><div className="font-display text-[34px] leading-none tabular">{Math.round(total.kcal)}</div><div className="eyebrow mt-1 text-[9.5px] text-band-muted">{L.eaten}</div></div>
+            <div className="hidden text-center sm:block"><div className="font-display text-4xl leading-none tabular">{Math.round(total.kcal)}</div><div className="eyebrow mt-1 text-3xs text-band-muted">{L.eaten}</div></div>
             <ProgressRing value={total.kcal} max={targets.kcal || Math.max(total.kcal, 1)} size={164} stroke={11} tone={left != null && left < 0 ? "accent" : "copper"} track="var(--color-band-line)">
               <div>
-                <div className="font-display text-[42px] leading-none tabular">{left != null ? Math.abs(Math.round(left)) : Math.round(total.kcal)}</div>
-                <div className="eyebrow mt-1 text-[9.5px] text-band-muted">{left == null ? "kcal" : left >= 0 ? L.left : L.over}</div>
+                <div className="font-display text-5xl leading-none tabular">{left != null ? Math.abs(Math.round(left)) : Math.round(total.kcal)}</div>
+                <div className="eyebrow mt-1 text-3xs text-band-muted">{left == null ? "kcal" : left >= 0 ? L.left : L.over}</div>
               </div>
             </ProgressRing>
-            <div className="hidden text-center sm:block"><div className="font-display text-[34px] leading-none tabular">{targets.kcal ?? "–"}</div><div className="eyebrow mt-1 text-[9.5px] text-band-muted">{L.goal}</div></div>
+            <div className="hidden text-center sm:block"><div className="font-display text-4xl leading-none tabular">{targets.kcal ?? "–"}</div><div className="eyebrow mt-1 text-3xs text-band-muted">{L.goal}</div></div>
           </div>
           <div className="grid gap-3.5">
             <div className="flex justify-around text-center sm:hidden">
-              <div><div className="font-display text-[26px] leading-none tabular">{Math.round(total.kcal)}</div><div className="eyebrow mt-1 text-[9.5px] text-band-muted">{L.eaten}</div></div>
-              <div><div className="font-display text-[26px] leading-none tabular">{targets.kcal ?? "–"}</div><div className="eyebrow mt-1 text-[9.5px] text-band-muted">{L.goal}</div></div>
+              <div><div className="font-display text-2xl leading-none tabular">{Math.round(total.kcal)}</div><div className="eyebrow mt-1 text-3xs text-band-muted">{L.eaten}</div></div>
+              <div><div className="font-display text-2xl leading-none tabular">{targets.kcal ?? "–"}</div><div className="eyebrow mt-1 text-3xs text-band-muted">{L.goal}</div></div>
             </div>
             <MacroBar label={t.nutrition.protein} v={total.protein} target={targets.protein} color="bg-ring-strength" />
             <MacroBar label={t.nutrition.carbs} v={total.carbs} target={targets.carbs} color="bg-ring-cardio" />
@@ -103,8 +103,8 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
             <section key={slot} style={{ animationDelay: `${si * 50}ms` }} className="animate-rise rounded-[22px] border border-line bg-surface p-4 transition-colors hover:border-line-strong">
               <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-[16.5px] font-bold">{L.slots[slot]}</h3>
-                  <div className="text-[13px] text-muted tabular">{list.length ? `${Math.round(kcal)} kcal` : L.emptySlot}</div>
+                  <h3 className="text-md font-bold">{L.slots[slot]}</h3>
+                  <div className="text-xs text-muted tabular">{list.length ? `${Math.round(kcal)} kcal` : L.emptySlot}</div>
                 </div>
                 <button type="button" onClick={() => setAdding(slot)} aria-label={L.addTo(L.slots[slot])}
                   className="ripple-host grid size-11 place-items-center rounded-full bg-ink text-on-ink transition-all hover:rotate-90 hover:bg-accent hover:shadow-[var(--shadow-glow)] active:scale-90"><Plus className="size-5" /></button>
@@ -116,10 +116,10 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
                       <motion.li key={e.id} layout initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, height: 0 }}>
                         <button type="button" onClick={() => setEditing(e)} className="row-hover flex w-full items-center gap-3 rounded-[12px] px-2 py-2 text-left">
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[14.5px] font-semibold">{e.name}</span>
-                            <span className="text-[12px] text-muted tabular">{e.quantity_g != null ? `${formatNumber(e.quantity_g, 0)} g · ` : ""}P {formatNumber(e.protein_g, 0)} · UH {formatNumber(e.carbs_g, 0)} · M {formatNumber(e.fat_g, 0)}</span>
+                            <span className="block truncate text-sm font-semibold">{e.name}</span>
+                            <span className="text-2xs text-muted tabular">{e.quantity_g != null ? `${formatNumber(e.quantity_g, 0)} g · ` : ""}P {formatNumber(e.protein_g, 0)} · UH {formatNumber(e.carbs_g, 0)} · M {formatNumber(e.fat_g, 0)}</span>
                           </span>
-                          <span className="shrink-0 text-[14px] font-bold tabular">{Math.round(e.kcal)}</span>
+                          <span className="shrink-0 text-sm font-bold tabular">{Math.round(e.kcal)}</span>
                         </button>
                       </motion.li>
                     ))}
@@ -134,8 +134,8 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
       {/* Water */}
       <section className="grid gap-3 rounded-[22px] border border-line bg-surface p-4 sm:grid-cols-[140px_1fr] sm:items-center">
         <div className="min-w-[120px]">
-          <h3 className="text-[16.5px] font-bold">{L.water}</h3>
-          <div className="text-[13px] text-muted tabular">{formatNumber(waterMl / 1000, 2)} l · {L.waterGoal("2")}</div>
+          <h3 className="text-md font-bold">{L.water}</h3>
+          <div className="text-xs text-muted tabular">{formatNumber(waterMl / 1000, 2)} l · {L.waterGoal("2")}</div>
         </div>
         <div className="grid grid-cols-10 gap-1 sm:gap-1.5">
           {Array.from({ length: 10 }, (_, i) => {
@@ -170,7 +170,7 @@ function MacroBar({ label, v, target, color }: { label: string; v: number; targe
   const pct = target ? Math.min(100, (v / target) * 100) : 0;
   return (
     <div>
-      <div className="mb-1 flex items-baseline justify-between text-[13px]"><span className="font-semibold text-band-muted">{label}</span><span className="tabular"><b>{Math.round(v)}</b><span className="text-band-muted">{target ? ` / ${target}` : ""} g</span></span></div>
+      <div className="mb-1 flex items-baseline justify-between text-xs"><span className="font-semibold text-band-muted">{label}</span><span className="tabular"><b>{Math.round(v)}</b><span className="text-band-muted">{target ? ` / ${target}` : ""} g</span></span></div>
       <div className="h-2 overflow-hidden rounded-full bg-band-line"><motion.div className={cn("h-full rounded-full", color)} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }} /></div>
     </div>
   );
@@ -198,9 +198,9 @@ function AddFoodSheet({ slot, onClose, foods, foodMap, recent, planMeals, onAdd,
   const row = (f: Food, grams?: number) => (
     <button key={f.id} type="button" onClick={() => setPicked({ food: f, grams: String(grams ?? f.serving_size_g ?? 100) })}
       className="row-hover flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left">
-      <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-semibold">{f.name}{f.brand ? <span className="font-normal text-muted"> · {f.brand}</span> : null}</span>
-        <span className="text-[12px] text-muted tabular">{Math.round(f.kcal_100g)} kcal {L.per100} · P {formatNumber(f.protein_100g, 0)} · UH {formatNumber(f.carbs_100g, 0)} · M {formatNumber(f.fat_100g, 0)}</span></span>
-      {grams != null && <span className="shrink-0 text-[12px] font-semibold text-muted tabular">{formatNumber(grams, 0)} g</span>}
+      <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{f.name}{f.brand ? <span className="font-normal text-muted"> · {f.brand}</span> : null}</span>
+        <span className="text-2xs text-muted tabular">{Math.round(f.kcal_100g)} kcal {L.per100} · P {formatNumber(f.protein_100g, 0)} · UH {formatNumber(f.carbs_100g, 0)} · M {formatNumber(f.fat_100g, 0)}</span></span>
+      {grams != null && <span className="shrink-0 text-2xs font-semibold text-muted tabular">{formatNumber(grams, 0)} g</span>}
       <Plus className="size-4 shrink-0 text-accent" />
     </button>
   );
@@ -210,23 +210,23 @@ function AddFoodSheet({ slot, onClose, foods, foodMap, recent, planMeals, onAdd,
       {picked ? (
         <div className="grid gap-4">
           <div>
-            <div className="text-[18px] font-bold">{picked.food.name}</div>
-            <div className="text-[13px] text-muted">{Math.round(picked.food.kcal_100g)} kcal {L.per100}</div>
+            <div className="text-lg font-bold">{picked.food.name}</div>
+            <div className="text-xs text-muted">{Math.round(picked.food.kcal_100g)} kcal {L.per100}</div>
           </div>
-          <label className="grid gap-1.5 text-[13px] font-semibold">{L.amount} ({L.grams})
+          <label className="grid gap-1.5 text-xs font-semibold">{L.amount} ({L.grams})
             <input autoFocus inputMode="decimal" value={picked.grams} onChange={(e) => setPicked({ ...picked, grams: e.target.value.replace(/[^0-9.,]/g, "") })}
-              className="h-14 rounded-[14px] border-[1.5px] border-line bg-surface px-4 text-center font-display text-[30px] tabular outline-none focus:border-ink focus:ring-4 focus:ring-accent-soft" />
+              className="h-14 rounded-[14px] border-[1.5px] border-line bg-surface px-4 text-center font-display text-3xl tabular outline-none focus:border-ink focus:ring-4 focus:ring-accent-soft" />
           </label>
           <div className="flex flex-wrap gap-1.5">
             {[...(picked.food.serving_size_g ? [picked.food.serving_size_g] : []), 30, 50, 100, 150, 200, 250].filter((v, i, a) => a.indexOf(v) === i).map((v) => (
-              <button key={v} type="button" onClick={() => setPicked({ ...picked, grams: String(v) })} className={cn("h-9 rounded-full border-[1.5px] px-3.5 text-[13px] font-semibold tabular transition-colors", g === v ? "border-ink bg-ink text-on-ink" : "border-line hover:border-ink")}>
+              <button key={v} type="button" onClick={() => setPicked({ ...picked, grams: String(v) })} className={cn("h-9 rounded-full border-[1.5px] px-3.5 text-xs font-semibold tabular transition-colors", g === v ? "border-ink bg-ink text-on-ink" : "border-line hover:border-ink")}>
                 {v === picked.food.serving_size_g ? `1 ${L.serving} · ${v} g` : `${v} g`}
               </button>
             ))}
           </div>
           <div className="grid grid-cols-4 gap-2 rounded-[16px] bg-subtle p-3 text-center">
             {[["kcal", picked.food.kcal_100g], ["P", picked.food.protein_100g], ["UH", picked.food.carbs_100g], ["M", picked.food.fat_100g]].map(([k, v]) => (
-              <div key={k as string}><div className="font-display text-[24px] leading-none tabular">{g > 0 ? formatNumber((Number(v) * g) / 100, 0) : "–"}</div><div className="eyebrow mt-1 text-[9.5px]">{k}</div></div>
+              <div key={k as string}><div className="font-display text-2xl leading-none tabular">{g > 0 ? formatNumber((Number(v) * g) / 100, 0) : "–"}</div><div className="eyebrow mt-1 text-3xs">{k}</div></div>
             ))}
           </div>
           <div className="flex gap-2">
@@ -239,7 +239,7 @@ function AddFoodSheet({ slot, onClose, foods, foodMap, recent, planMeals, onAdd,
           <div className="relative">
             <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.search}
-              className="h-12 w-full rounded-[14px] border-[1.5px] border-line bg-surface pl-11 pr-4 text-[16px] outline-none focus:border-ink focus:ring-4 focus:ring-accent-soft md:text-[15px]" />
+              className="h-12 w-full rounded-[14px] border-[1.5px] border-line bg-surface pl-11 pr-4 text-md outline-none focus:border-ink focus:ring-4 focus:ring-accent-soft md:text-sm" />
           </div>
           {!showSearch && (
             <div className="no-scrollbar overflow-x-auto"><Segmented size="sm" value={tab} onChange={setTab}
@@ -256,10 +256,10 @@ function AddFoodSheet({ slot, onClose, foods, foodMap, recent, planMeals, onAdd,
                     return (
                       <div key={m.id} className="rounded-[16px] border border-line p-3">
                         <div className="flex items-center gap-2">
-                          <div className="min-w-0 flex-1"><div className="font-bold">{m.name}</div><div className="text-[12px] text-muted">{m.day} · {Math.round(kcal)} kcal</div></div>
+                          <div className="min-w-0 flex-1"><div className="font-bold">{m.name}</div><div className="text-2xs text-muted">{m.day} · {Math.round(kcal)} kcal</div></div>
                           <Button size="sm" loading={pending} onClick={() => onAdd(m.items)}><Plus className="size-4" />{L.addMeal}</Button>
                         </div>
-                        <ul className="mt-2 grid gap-0.5 border-t border-line pt-2 text-[13px] text-ink-2">
+                        <ul className="mt-2 grid gap-0.5 border-t border-line pt-2 text-xs text-ink-2">
                           {m.items.map((i, k) => <li key={k} className="flex justify-between gap-2"><span className="truncate">{foodMap.get(i.food_id)?.name}</span><span className="shrink-0 tabular text-muted">{formatNumber(i.quantity_g, 0)} g</span></li>)}
                         </ul>
                       </div>
@@ -269,7 +269,7 @@ function AddFoodSheet({ slot, onClose, foods, foodMap, recent, planMeals, onAdd,
               ) : <p className="px-3 py-6 text-center text-sm text-muted">{L.noPlanMeals}</p>)
               : (
                 <form className="grid gap-3 px-1" onSubmit={(e) => { e.preventDefault(); const kcal = num(quick.kcal); if (!quick.name.trim() || kcal == null || !(kcal >= 0)) return; onQuick({ name: quick.name.trim(), kcal, protein_g: num(quick.p), carbs_g: num(quick.c), fat_g: num(quick.f) }); }}>
-                  <p className="flex items-center gap-2 text-[13px] text-muted"><Zap className="size-4 text-accent" />{L.quickHelp}</p>
+                  <p className="flex items-center gap-2 text-xs text-muted"><Zap className="size-4 text-accent" />{L.quickHelp}</p>
                   <input value={quick.name} maxLength={120} onChange={(e) => setQuick({ ...quick, name: e.target.value })} placeholder={L.name} className="h-12 rounded-[14px] border-[1.5px] border-line px-4 outline-none focus:border-ink" />
                   <div className="grid grid-cols-4 gap-2">
                     {([["kcal", "kcal"], ["p", "P (g)"], ["c", "UH (g)"], ["f", "M (g)"]] as const).map(([k, ph]) => (
@@ -296,9 +296,9 @@ function EditEntry({ entry, onClose, onSave, onDelete, pending }: { entry: FoodE
         {current != null && <Button onClick={() => { const v = Number((g || String(current)).replace(",", ".")); if (v >= 1 && v <= 5000) onSave(v); }} loading={pending}>{t.common.save}</Button>}
       </>}>
       {current != null && (
-        <label className="grid gap-1.5 text-[13px] font-semibold">{L.edit} ({L.grams})
+        <label className="grid gap-1.5 text-xs font-semibold">{L.edit} ({L.grams})
           <input inputMode="decimal" defaultValue={String(current)} onChange={(e) => setG(e.target.value.replace(/[^0-9.,]/g, ""))}
-            className="h-14 rounded-[14px] border-[1.5px] border-line px-4 text-center font-display text-[28px] tabular outline-none focus:border-ink focus:ring-4 focus:ring-accent-soft" />
+            className="h-14 rounded-[14px] border-[1.5px] border-line px-4 text-center font-display text-3xl tabular outline-none focus:border-ink focus:ring-4 focus:ring-accent-soft" />
         </label>
       )}
     </Modal>

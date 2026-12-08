@@ -24,7 +24,7 @@ export function NumCell({ value, onChange, min, max, step, integer, label, class
       aria-label={label} title={label} inputMode={integer ? "numeric" : "decimal"} value={raw} placeholder={placeholder}
       onChange={(e) => setRaw(e.target.value.replace(/[^0-9.,]/g, ""))} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && (e.currentTarget.blur())}
       aria-invalid={bad || undefined}
-      className={cn("h-9 w-full min-w-0 rounded-[10px] border border-line bg-surface px-2 text-center text-[15px] font-semibold tabular outline-none transition-colors focus:border-ink md:text-sm", bad && "border-danger bg-danger-soft", className)}
+      className={cn("h-9 w-full min-w-0 rounded-[10px] border border-line bg-surface px-2 text-center text-sm font-semibold tabular outline-none transition-colors focus:border-ink md:text-sm", bad && "border-danger bg-danger-soft", className)}
     />
   );
 }

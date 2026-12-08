@@ -31,7 +31,7 @@ export function DiaryEditor({ days }: { days: DiaryDay[] }) {
     <div className="mx-auto max-w-2xl">
       <PageHeader title={t.diary.title} description={t.diary.intro} />
       <div className="mb-5 grid gap-2">
-        <div className="flex items-center justify-between text-[13px] font-semibold text-muted">
+        <div className="flex items-center justify-between text-xs font-semibold text-muted">
           <span>{t.diary.progress(done)}</span>
           {days.every((d) => d.type) && <span className={mixOk ? "text-success" : "text-warning"}>{mixOk ? t.diary.mixOk : t.diary.mixHint}</span>}
         </div>
@@ -108,7 +108,7 @@ function DayEditor({ day }: { day: DiaryDay }) {
                   <span className="mt-0.5 text-faint">{it.is_drink ? <CupSoda className="size-4" /> : <Utensils className="size-4" />}</span>
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold">{it.food_name}{it.quantity && <span className="font-normal text-muted"> · {it.quantity}</span>}</div>
-                    {it.notes && <div className="text-[13px] text-muted">{it.notes}</div>}
+                    {it.notes && <div className="text-xs text-muted">{it.notes}</div>}
                   </div>
                   {!day.done && (
                     <Button variant="ghost" size="icon-sm" aria-label={t.common.delete} disabled={pending}
@@ -145,7 +145,7 @@ function DayEditor({ day }: { day: DiaryDay }) {
             <Textarea id="day_notes" rows={3} value={notes} disabled={day.done} onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== day.notes && start(async () => { await ensureDay(); })} maxLength={2000} />
           </Field>
           <div className="grid gap-2">
-            <div className="text-[13px] font-semibold">{t.diary.photos} <span className="font-normal text-faint">({t.common.optional})</span></div>
+            <div className="text-xs font-semibold">{t.diary.photos} <span className="font-normal text-faint">({t.common.optional})</span></div>
             {dayId ? <FileUpload kind="meal_photo" accept="image/*" files={photos} onChange={setPhotos} context={{ diaryDayId: dayId }} disabled={day.done} />
                 : <Button type="button" variant="secondary" onClick={() => start(async () => { await ensureDay(); })} loading={pending}>{t.diary.saveDay}</Button>
             }

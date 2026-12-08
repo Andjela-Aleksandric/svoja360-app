@@ -21,7 +21,7 @@ export function FilesGrid({ files, canDelete }: { files: GridFile[]; canDelete?:
     <div className="grid gap-5">
       {groups.map(([kind, list]) => (
         <div key={kind}>
-          <div className="mb-2 text-[13px] font-semibold text-muted">{t.files.kinds[kind] ?? kind}</div>
+          <div className="mb-2 text-xs font-semibold text-muted">{t.files.kinds[kind] ?? kind}</div>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {list.map((f) => (
               <li key={f.id} className="group relative">
@@ -33,12 +33,12 @@ export function FilesGrid({ files, canDelete }: { files: GridFile[]; canDelete?:
                     <div className="grid aspect-[3/4] place-items-center p-2 text-center">
                       <div>
                         {f.mime_type.startsWith("video/") ? <Film className="mx-auto size-6 text-muted" /> : f.mime_type.includes("pdf") ? <FileText className="mx-auto size-6 text-muted" /> : <MapPin className="mx-auto size-6 text-muted" />}
-                        <div className="mt-1.5 line-clamp-2 break-all text-[11px] text-ink-2">{f.file_name}</div>
+                        <div className="mt-1.5 line-clamp-2 break-all text-3xs text-ink-2">{f.file_name}</div>
                       </div>
                     </div>
                   )}
                 </a>
-                <div className="mt-1 flex items-center justify-between text-[11px] text-muted">
+                <div className="mt-1 flex items-center justify-between text-3xs text-muted">
                   <span className="tabular">{formatDate(f.taken_on ?? f.created_at)}{f.photo_angle ? ` · ${t.questionnaire.angles[f.photo_angle]}` : ""}</span>
                   {canDelete && <button type="button" aria-label={`${t.common.delete}: ${f.file_name}`} onClick={() => setDel(f)} className="grid size-6 place-items-center rounded-full text-faint hover:bg-danger-soft hover:text-danger"><Trash2 className="size-3.5" /></button>}
                 </div>

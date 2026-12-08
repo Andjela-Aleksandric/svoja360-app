@@ -44,7 +44,7 @@ export function NotesPanel({ clientId, notes, authors, submissionId, compact }: 
           <ul className="grid gap-2.5">
             {sorted.map((n) => (
               <li key={n.id} className={`rounded-[14px] border p-3.5 ${n.is_pinned ? "border-accent/30 bg-accent-soft/40" : "border-line bg-surface"}`}>
-                <p className="whitespace-pre-wrap text-[14.5px] leading-relaxed text-ink">{n.body}</p>
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink">{n.body}</p>
                 <div className="mt-2.5 flex items-center gap-2 text-xs text-muted">
                   {n.is_pinned && <Badge tone="accent">{t.profile.notes.pinned}</Badge>}
                   <span>{(n.created_by && authors[n.created_by]) || ""}{n.created_by && authors[n.created_by] ? " · " : ""}{formatDateTime(n.created_at)}</span>

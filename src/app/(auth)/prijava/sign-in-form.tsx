@@ -71,7 +71,7 @@ export function SignInForm() {
       void (showCode ? verifyCode() : requestLink());
     }}>
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight">{copy.signInTitle}</h1>
+        <h1 className="text-xl font-bold tracking-tight">{copy.signInTitle}</h1>
         <p className="mt-1 text-sm text-muted">{copy.passwordlessSubtitle}</p>
       </div>
       <Field label={copy.email} htmlFor="email">

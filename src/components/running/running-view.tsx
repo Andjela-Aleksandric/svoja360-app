@@ -30,7 +30,7 @@ export function WorkoutCard({ w, done, onLog }: { w: RWorkout; done: boolean; on
         </div>
         {done ? <Badge tone="success"><Check className="size-3.5" />{t.running.done}</Badge> : <span className="text-xs font-semibold tabular text-muted">{[dist > 0 ? `~${formatNumber(dist / 1000, 1)} km` : null, dur > 0 ? formatDuration(dur) : null].filter(Boolean).join(" · ")}</span>}
       </div>
-      <ol className="grid gap-1 text-[13px]">
+      <ol className="grid gap-1 text-xs">
         {w.segments.map((s) => (
           <li key={s.id} className="flex gap-2">
             <span className="w-24 shrink-0 font-semibold text-muted">{w.segments.length === 1 && s.segment_type === "main" ? t.running.wholeRun : t.running.segmentTypes[s.segment_type]}</span>
@@ -45,7 +45,7 @@ export function WorkoutCard({ w, done, onLog }: { w: RWorkout; done: boolean; on
           </li>
         ))}
       </ol>
-      {w.notes && <p className="mt-2 rounded-[10px] bg-subtle px-3 py-2 text-[13px]">{w.notes}</p>}
+      {w.notes && <p className="mt-2 rounded-[10px] bg-subtle px-3 py-2 text-xs">{w.notes}</p>}
       {onLog && !done && <Button size="sm" variant="primary" className="mt-3 w-full sm:w-auto" onClick={onLog}><Plus className="size-4" />{t.running.logThis}</Button>}
     </div>
   );

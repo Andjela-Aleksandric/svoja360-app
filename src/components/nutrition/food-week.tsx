@@ -19,9 +19,9 @@ export function FoodWeek({ days, targets }: { days: DayTotals[]; targets: { kcal
     <div className="-mx-2 overflow-x-auto px-2">
       <table className="w-full min-w-[560px] text-sm">
         <thead><tr className="border-b border-line text-left">
-          <th className="eyebrow px-3 pb-2 text-[10px] font-normal">{L.day}</th>
-          {cols.map((c) => <th key={c.k} className="eyebrow px-3 pb-2 text-[10px] font-normal">{c.label}{c.target ? ` · ${c.target}` : ""}</th>)}
-          <th className="eyebrow px-3 pb-2 text-[10px] font-normal">{L.water}</th>
+          <th className="eyebrow px-3 pb-2 text-3xs font-normal">{L.day}</th>
+          {cols.map((c) => <th key={c.k} className="eyebrow px-3 pb-2 text-3xs font-normal">{c.label}{c.target ? ` · ${c.target}` : ""}</th>)}
+          <th className="eyebrow px-3 pb-2 text-3xs font-normal">{L.water}</th>
         </tr></thead>
         <tbody>
           {[...days].reverse().map((d) => (

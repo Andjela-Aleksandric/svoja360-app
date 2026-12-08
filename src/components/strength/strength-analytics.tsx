@@ -14,7 +14,7 @@ export function StrengthAnalyticsView({ data, names }: { data: StrengthAnalytics
   const [ex, setEx] = useState(withE1[0]?.exercise_id ?? "");
   if (!data.sessions) return <p className="text-sm text-muted">{t.workout.noHistory}</p>;
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatCard label={t.strengthAnalytics.totalVolume} value={`${formatNumber(data.totalVolume / 1000, 1)} t`} />
         <StatCard label={t.workout.history} value={data.sessions} />
@@ -41,8 +41,8 @@ export function StrengthAnalyticsView({ data, names }: { data: StrengthAnalytics
                 {data.prs.map((p) => (
                   <tr key={p.exercise_id} className="border-b border-line/60 last:border-0">
                     <td className="py-2.5 font-semibold"><Trophy className="mr-1.5 inline size-3.5 text-accent" />{names[p.exercise_id] ?? "–"}</td>
-                    <td className="py-2.5 text-right tabular">{p.e1rm != null ? <>{formatNumber(p.e1rm)} kg <span className="block text-[11px] text-muted">{formatDate(p.e1rmDate)}</span></> : "–"}</td>
-                    <td className="py-2.5 text-right tabular">{p.maxWeight != null ? <>{formatNumber(p.maxWeight, 2)} kg × {p.maxWeightReps}<span className="block text-[11px] text-muted">{formatDate(p.maxWeightDate)}</span></> : "–"}</td>
+                    <td className="py-2.5 text-right tabular">{p.e1rm != null ? <>{formatNumber(p.e1rm)} kg <span className="block text-3xs text-muted">{formatDate(p.e1rmDate)}</span></> : "–"}</td>
+                    <td className="py-2.5 text-right tabular">{p.maxWeight != null ? <>{formatNumber(p.maxWeight, 2)} kg × {p.maxWeightReps}<span className="block text-3xs text-muted">{formatDate(p.maxWeightDate)}</span></> : "–"}</td>
                     <td className="py-2.5 text-right tabular">{p.sessions}×</td>
                   </tr>
                 ))}

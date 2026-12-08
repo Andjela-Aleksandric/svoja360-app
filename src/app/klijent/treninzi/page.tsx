@@ -46,8 +46,8 @@ export default async function ClientWorkoutsPage({ searchParams }: { searchParam
             <a key={d.id} href={`/klijent/treninzi/${d.id}`} className={cn("group lift rounded-[22px] border p-5", done ? "border-success/30 bg-success-soft/40" : "border-line bg-surface hover:border-line-strong")}>
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-[17px] font-bold">{d.name}</div>
-                  {d.day_of_week && <div className="text-[13px] capitalize text-muted">{t.weekdays[d.day_of_week - 1]}</div>}
+                  <div className="text-lg font-bold">{d.name}</div>
+                  {d.day_of_week && <div className="text-xs capitalize text-muted">{t.weekdays[d.day_of_week - 1]}</div>}
                 </div>
                 {done ? <Badge tone="success"><Check className="size-3.5" />{t.workout.done}</Badge> : <ChevronRight className="size-5 text-faint transition-transform group-hover:translate-x-0.5" />}
               </div>

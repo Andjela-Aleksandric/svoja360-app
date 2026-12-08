@@ -78,7 +78,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function 
           aria-label={aria["aria-label"]}
           aria-invalid={aria["aria-invalid"]}
           className={cn(
-            "group/sel ripple-host flex h-12 w-full min-w-0 items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-line-strong bg-surface px-4 text-left text-[16px] text-ink md:text-[15px] outline-none transition-[border-color,box-shadow] duration-200",
+            "group/sel ripple-host flex h-12 w-full min-w-0 items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-line-strong bg-surface px-4 text-left text-md text-ink md:text-sm outline-none transition-[border-color,box-shadow] duration-200",
             "hover:border-ink focus-visible:border-ink focus-visible:ring-4 focus-visible:ring-accent-soft data-[state=open]:border-ink data-[state=open]:ring-4 data-[state=open]:ring-accent-soft",
             "disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted aria-[invalid=true]:border-danger",
             className,
@@ -86,7 +86,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function 
         >
           <span className={cn("truncate", !selected?.label && "text-faint")}>{selected?.label || placeholder || "–"}</span>
           <S.Icon asChild>
-            <ChevronDown className="size-4 shrink-0 text-muted transition-transform duration-300 group-data-[state=open]/sel:rotate-180 group-data-[state=open]/sel:text-accent" />
+            <ChevronDown className="size-4 shrink-0 text-muted transition-transform duration-200 group-data-[state=open]/sel:rotate-180 group-data-[state=open]/sel:text-accent" />
           </S.Icon>
         </S.Trigger>
         <S.Portal>
@@ -102,7 +102,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function 
                   key={o.value}
                   value={toRadix(o.value)}
                   disabled={o.disabled}
-                  className="group/item relative flex min-h-10 cursor-pointer select-none items-center gap-2 rounded-[12px] py-2 pl-3 pr-9 text-[14.5px] text-ink outline-none transition-[background-color,padding] duration-150 data-[disabled]:opacity-40 data-[highlighted]:bg-hover data-[highlighted]:pl-4 data-[state=checked]:font-bold"
+                  className="group/item relative flex min-h-10 cursor-pointer select-none items-center gap-2 rounded-[12px] py-2 pl-3 pr-9 text-sm text-ink outline-none transition-[background-color,padding] duration-150 data-[disabled]:opacity-40 data-[highlighted]:bg-hover data-[highlighted]:pl-4 data-[state=checked]:font-bold"
                 >
                   <S.ItemText>{o.label || "–"}</S.ItemText>
                   <S.ItemIndicator className="absolute right-2.5 grid size-5 place-items-center rounded-full bg-copper">

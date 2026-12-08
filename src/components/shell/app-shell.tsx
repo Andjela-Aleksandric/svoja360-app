@@ -48,7 +48,7 @@ export function AppShell({ role, userName, badges, collapsed: initialCollapsed =
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   return (
-    <div style={{ "--sidebar-w": collapsed ? "84px" : "256px" } as React.CSSProperties} className={cn("min-h-dvh md:grid md:transition-[grid-template-columns] md:duration-300 md:ease-[cubic-bezier(.2,.7,.2,1)]", collapsed ? "md:grid-cols-[84px_1fr]" : "md:grid-cols-[256px_1fr]")}>
+    <div style={{ "--sidebar-w": collapsed ? "84px" : "256px" } as React.CSSProperties} className={cn("min-h-dvh md:grid md:transition-[grid-template-columns] md:duration-200 md:ease-[cubic-bezier(.2,.7,.2,1)]", collapsed ? "md:grid-cols-[84px_1fr]" : "md:grid-cols-[256px_1fr]")}>
       {/* Desktop sidebar */}
       <aside className={cn("band sticky top-0 z-30 hidden h-dvh flex-col bg-band py-5 text-band-fg md:flex", collapsed ? "px-3" : "px-3")}>
         <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -67,13 +67,13 @@ export function AppShell({ role, userName, badges, collapsed: initialCollapsed =
             const count = badges?.[item.href];
             return (
               <Link key={item.href} href={item.href} aria-current={on ? "page" : undefined} aria-label={collapsed ? item.label : undefined}
-                className={cn("group/nav relative flex h-11 items-center gap-3 rounded-[14px] text-[15px] font-semibold transition-colors", collapsed ? "justify-center px-0" : "px-3", on ? "text-band" : "text-band-muted hover:bg-band-2 hover:text-band-fg")}>
+                className={cn("group/nav relative flex h-11 items-center gap-3 rounded-[14px] text-sm font-semibold transition-colors", collapsed ? "justify-center px-0" : "px-3", on ? "text-band" : "text-band-muted hover:bg-band-2 hover:text-band-fg")}>
                 {on && <motion.span layoutId="sidebar-active" className="absolute inset-0 rounded-[14px] bg-copper" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
                 <Icon className="relative size-[19px] shrink-0 transition-transform duration-200 group-hover/nav:scale-110" />
                 {!collapsed && <span className="relative flex-1 truncate">{item.label}</span>}
-                {count ? <span className={cn("grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-ink tabular", collapsed ? "absolute right-1 top-1 h-4 min-w-4 px-1 text-[10px]" : "relative")}>{count}</span> : null}
+                {count ? <span className={cn("grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-3xs font-bold text-on-ink tabular", collapsed ? "absolute right-1 top-1 h-4 min-w-4 px-1 text-3xs" : "relative")}>{count}</span> : null}
                 {collapsed && (
-                  <span role="tooltip" className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 translate-x-[-4px] whitespace-nowrap rounded-[10px] bg-ink px-3 py-1.5 text-[13px] font-semibold text-on-ink opacity-0 shadow-[var(--shadow-pop)] transition-all duration-150 group-hover/nav:translate-x-0 group-hover/nav:opacity-100 group-focus-visible/nav:opacity-100">{item.label}</span>
+                  <span role="tooltip" className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 translate-x-[-4px] whitespace-nowrap rounded-[10px] bg-ink px-3 py-1.5 text-xs font-semibold text-on-ink opacity-0 shadow-[var(--shadow-pop)] transition-all duration-150 group-hover/nav:translate-x-0 group-hover/nav:opacity-100 group-focus-visible/nav:opacity-100">{item.label}</span>
                 )}
               </Link>
             );
@@ -102,7 +102,7 @@ export function AppShell({ role, userName, badges, collapsed: initialCollapsed =
       </header>
 
       <main id="sadrzaj" className="min-w-0 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-5 sm:px-6 md:px-8 md:pb-16 md:pt-9 xl:px-12">
-        <div className={cn("mx-auto w-full transition-[max-width] duration-300", collapsed ? "max-w-[1320px]" : "max-w-[1200px]")}>{children}</div>
+        <div className={cn("mx-auto w-full transition-[max-width] duration-200", collapsed ? "max-w-[1320px]" : "max-w-[1200px]")}>{children}</div>
       </main>
 
       {/* Mobile bottom navigation */}
@@ -113,17 +113,17 @@ export function AppShell({ role, userName, badges, collapsed: initialCollapsed =
             const on = isActive(pathname, item);
             const count = badges?.[item.href];
             return (
-              <Link key={item.href} href={item.href} aria-current={on ? "page" : undefined} className="relative flex flex-col items-center justify-center gap-1 text-[10.5px] font-semibold transition-transform active:scale-90">
+              <Link key={item.href} href={item.href} aria-current={on ? "page" : undefined} className="relative flex flex-col items-center justify-center gap-1 text-3xs font-semibold transition-transform active:scale-90">
                 <span className={cn("relative grid h-8 w-12 place-items-center rounded-full transition-colors", on ? "text-on-ink" : "text-muted")}>
                   {on && <motion.span layoutId="bottom-active" className="absolute inset-0 rounded-full bg-ink" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
                   <Icon className="relative size-[19px]" />
-                  {count ? <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-ink">{count}</span> : null}
+                  {count ? <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-3xs font-bold text-on-ink">{count}</span> : null}
                 </span>
                 <span className={cn("max-w-full truncate px-1", on ? "text-ink" : "text-muted")}>{shortLabel(item.label)}</span>
               </Link>
             );
           })}
-          <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} className="flex flex-col items-center justify-center gap-1 text-[10.5px] font-semibold">
+          <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} className="flex flex-col items-center justify-center gap-1 text-3xs font-semibold">
             <span className={cn("grid h-8 w-12 place-items-center rounded-full", moreActive ? "bg-ink text-on-ink" : "text-muted")}><MoreHorizontal className="size-[19px]" /></span>
             <span className={moreActive ? "text-ink" : "text-muted"}>{t.common.more}</span>
           </button>
@@ -149,14 +149,14 @@ export function AppShell({ role, userName, badges, collapsed: initialCollapsed =
                   const Icon = icons[item.icon];
                   const on = isActive(pathname, item);
                   return (
-                    <Link key={item.href} href={item.href} onClick={() => setMoreOpen(false)} className={cn("flex h-12 items-center gap-3 rounded-[14px] px-3 text-[15px] font-semibold transition-colors active:scale-[0.98]", on ? "bg-subtle text-ink" : "text-ink-2 hover:bg-hover")}>
+                    <Link key={item.href} href={item.href} onClick={() => setMoreOpen(false)} className={cn("flex h-12 items-center gap-3 rounded-[14px] px-3 text-sm font-semibold transition-colors active:scale-[0.98]", on ? "bg-subtle text-ink" : "text-ink-2 hover:bg-hover")}>
                       <Icon className="size-5 text-muted" /> {item.label}
-                      {badges?.[item.href] ? <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-ink">{badges[item.href]}</span> : null}
+                      {badges?.[item.href] ? <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-3xs font-bold text-on-ink">{badges[item.href]}</span> : null}
                     </Link>
                   );
                 })}
                 <form action="/auth/odjava" method="post" onSubmit={clearUserCache}>
-                  <button type="submit" className="flex h-12 w-full items-center gap-3 rounded-[14px] px-3 text-[15px] font-semibold text-ink-2 hover:bg-hover">
+                  <button type="submit" className="flex h-12 w-full items-center gap-3 rounded-[14px] px-3 text-sm font-semibold text-ink-2 hover:bg-hover">
                     <LogOut className="size-5 text-muted" /> {t.common.signOut}
                   </button>
                 </form>

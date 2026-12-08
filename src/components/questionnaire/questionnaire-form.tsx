@@ -125,9 +125,9 @@ export function QuestionnaireForm({
   return (
     <div ref={top} className="mx-auto max-w-2xl scroll-mt-20">
       <div className="mb-6">
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-[-0.02em] sm:text-[30px]">{title}</h1>
-        {intro && step === 0 && <p className="mt-2 text-[15px] leading-relaxed text-muted">{intro}</p>}
-        <div className="mt-5 flex items-center justify-between text-[13px] font-semibold text-muted">
+        <h1 className="text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl">{title}</h1>
+        {intro && step === 0 && <p className="mt-2 text-sm leading-relaxed text-muted">{intro}</p>}
+        <div className="mt-5 flex items-center justify-between text-xs font-semibold text-muted">
           <span>{t.questionnaire.step(step + 1, totalSteps)}</span>
           <span className="tabular">{t.questionnaire.completion(pct)}</span>
         </div>
@@ -157,12 +157,12 @@ export function QuestionnaireForm({
               {section.questions.filter((q) => isVisible(q, answers, codes)).map((q) => {
                 return (
                   <motion.div key={q.id} id={`field-${q.id}`} layout={!reduce} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="grid scroll-mt-24 gap-2.5">
-                    <label htmlFor={`q-${q.id}`} id={`q-${q.id}-label`} className="text-[15px] font-semibold leading-snug text-ink">
+                    <label htmlFor={`q-${q.id}`} id={`q-${q.id}-label`} className="text-sm font-semibold leading-snug text-ink">
                       {q.label}
-                      {!q.required && <span className="ml-1.5 text-[13px] font-normal text-faint">({t.common.optional})</span>}
-                      {q.sensitive && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 align-middle text-[11px] font-semibold text-muted"><Lock className="size-3" />{t.questionnaire.sensitive}</span>}
+                      {!q.required && <span className="ml-1.5 text-xs font-normal text-faint">({t.common.optional})</span>}
+                      {q.sensitive && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 align-middle text-3xs font-semibold text-muted"><Lock className="size-3" />{t.questionnaire.sensitive}</span>}
                     </label>
-                    {q.help_text && <p className="-mt-1 text-[13px] leading-snug text-muted">{q.help_text}</p>}
+                    {q.help_text && <p className="-mt-1 text-xs leading-snug text-muted">{q.help_text}</p>}
                     {q.type === "file" ? (
                       <FileUpload
                         kind={(q.options?.kind ?? "document") as never}
@@ -179,7 +179,7 @@ export function QuestionnaireForm({
                         <BasicField q={q} value={answers[q.id]} onChange={(v) => setValue(q, v)} invalid={!!errors[q.id]} />
                       </fieldset>
                     )}
-                    {errors[q.id] && <p role="alert" className="flex items-center gap-1.5 text-[13px] font-medium text-danger"><AlertCircle className="size-3.5" />{errors[q.id]}</p>}
+                    {errors[q.id] && <p role="alert" className="flex items-center gap-1.5 text-xs font-medium text-danger"><AlertCircle className="size-3.5" />{errors[q.id]}</p>}
                   </motion.div>
                 );
               })}
@@ -197,7 +197,7 @@ export function QuestionnaireForm({
                         {missingBySection[i] ? missingBySection[i] : <Check className="size-4" />}
                       </span>
                       <span className="flex-1 font-semibold">{s.title}</span>
-                      <span className="text-[13px] text-muted">{missingBySection[i] ? t.questionnaire.missingCount(missingBySection[i]) : t.questionnaire.sectionDone}</span>
+                      <span className="text-xs text-muted">{missingBySection[i] ? t.questionnaire.missingCount(missingBySection[i]) : t.questionnaire.sectionDone}</span>
                     </button>
                   </li>
                 ))}

@@ -169,7 +169,7 @@ function ProgramChips({ c }: { c: ClientListItem }) {
   return (
     <div className="grid gap-0.5">
       {items.map((it) => (
-        <span key={it.k} title={it.title} className="truncate text-ink-2"><span className="mr-1.5 inline-grid size-4 place-items-center rounded bg-subtle text-[10px] font-bold text-muted">{it.k}</span>{it.label}</span>
+        <span key={it.k} title={it.title} className="truncate text-ink-2"><span className="mr-1.5 inline-grid size-4 place-items-center rounded bg-subtle text-3xs font-bold text-muted">{it.k}</span>{it.label}</span>
       ))}
     </div>
   );

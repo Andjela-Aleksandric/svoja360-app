@@ -15,7 +15,7 @@ export function ComplianceTable({ rows }: { rows: WeekHistoryRow[] }) {
     <div className="-mx-2 overflow-x-auto px-2">
       <table className="w-full min-w-[620px] text-sm">
         <thead>
-          <tr className="border-b border-line text-left">{head.map((h) => <th key={h} className="eyebrow px-3 pb-2.5 text-[10px] font-normal">{h}</th>)}</tr>
+          <tr className="border-b border-line text-left">{head.map((h) => <th key={h} className="eyebrow px-3 pb-2.5 text-3xs font-normal">{h}</th>)}</tr>
         </thead>
         <tbody className="stagger">
           {rows.map((r, i) => {
@@ -24,7 +24,7 @@ export function ComplianceTable({ rows }: { rows: WeekHistoryRow[] }) {
             const strengthOk = r.strengthPlanned > 0 && r.strengthDone >= r.strengthPlanned;
             return (
               <tr key={r.start} className="transition-colors hover:bg-hover">
-                <td className="px-3 py-3 font-semibold tabular">{formatDateShort(r.start)}{i === 0 && <span className="ml-2 rounded-full bg-ink px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-on-ink">{O.current}</span>}</td>
+                <td className="px-3 py-3 font-semibold tabular">{formatDateShort(r.start)}{i === 0 && <span className="ml-2 rounded-full bg-ink px-2 py-0.5 font-medium text-3xs uppercase tracking-[0.08em] text-on-ink">{O.current}</span>}</td>
                 <td className="w-[22%] px-3 py-3">
                   {r.strengthPlanned > 0 || r.strengthDone > 0 ? (
                     <><span className="tabular"><b className={cn(strengthOk && "text-copper-ink")}>{r.strengthDone}</b><span className="text-muted">/{r.strengthPlanned || "–"}</span></span>{r.strengthPlanned > 0 && <Meter value={r.strengthDone} max={r.strengthPlanned} className="mt-1.5" />}</>

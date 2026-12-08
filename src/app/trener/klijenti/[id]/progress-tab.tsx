@@ -77,9 +77,9 @@ export async function ProgressTab({ clientId }: { clientId: string }) {
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {kpis.map((k) => (
               <div key={k.label} className="rounded-[18px] border border-band-line bg-band-2 p-3.5 transition-all hover:-translate-y-0.5 hover:border-accent">
-                <div className="eyebrow text-[9.5px] text-band-muted">{k.label}</div>
-                <div className="mt-1.5 font-display text-[30px] leading-none tabular">{k.value}</div>
-                {k.delta && <div className={cn("mt-1.5 font-mono text-[11px]", k.good == null ? "text-band-muted" : k.good ? "text-success" : "text-warning")}>{k.delta}</div>}
+                <div className="eyebrow text-3xs text-band-muted">{k.label}</div>
+                <div className="mt-1.5 font-display text-3xl leading-none tabular">{k.value}</div>
+                {k.delta && <div className={cn("mt-1.5 font-medium text-3xs", k.good == null ? "text-band-muted" : k.good ? "text-success" : "text-warning")}>{k.delta}</div>}
               </div>
             ))}
           </div>
@@ -121,7 +121,7 @@ export async function ProgressTab({ clientId }: { clientId: string }) {
               return (
                 <div key={p.exercise_id} className="rounded-[18px] border border-line p-4">
                   <div className="truncate font-bold">{exName.get(p.exercise_id) ?? ""}</div>
-                  <div className="mt-1 flex items-baseline gap-2"><span className="font-display text-[30px] leading-none tabular">{formatNumber(s.at(-1)!.value, 1)} kg</span><span className={cn("font-mono text-[12px]", gain >= 0 ? "text-copper-ink" : "text-accent")}>{signed(gain)} kg</span></div>
+                  <div className="mt-1 flex items-baseline gap-2"><span className="font-display text-3xl leading-none tabular">{formatNumber(s.at(-1)!.value, 1)} kg</span><span className={cn("font-medium text-2xs", gain >= 0 ? "text-copper-ink" : "text-accent")}>{signed(gain)} kg</span></div>
                   <div className="mt-2"><TrendChart data={s} unit="kg" height={120} ariaLabel={exName.get(p.exercise_id) ?? ""} color={RING_COLORS.light.strength} /></div>
                 </div>
               );
@@ -146,14 +146,14 @@ function Heatmap({ rows }: { rows: WeekHistoryRow[] }) {
   ];
   return (
     <div className="-mx-2 overflow-x-auto px-2">
-      <table className="w-full min-w-[720px] border-separate border-spacing-1 text-[12.5px]">
+      <table className="w-full min-w-[720px] border-separate border-spacing-1 text-2xs">
         <thead>
-          <tr><th className="w-28" />{weeks.map((w, i) => <th key={w.start} className={cn("pb-1 text-center font-mono text-[10px] font-normal tabular", i === weeks.length - 1 ? "text-ink" : "text-muted")}>{formatDateShort(w.start)}</th>)}</tr>
+          <tr><th className="w-28" />{weeks.map((w, i) => <th key={w.start} className={cn("pb-1 text-center text-3xs font-normal tabular", i === weeks.length - 1 ? "text-ink" : "text-muted")}>{formatDateShort(w.start)}</th>)}</tr>
         </thead>
         <tbody>
           {lines.map((l) => (
             <tr key={l.label}>
-              <th className="pr-2 text-left text-[13px] font-semibold"><span className="mr-2 inline-block size-2.5 rounded-full align-middle" style={{ background: l.color }} />{l.label}</th>
+              <th className="pr-2 text-left text-xs font-semibold"><span className="mr-2 inline-block size-2.5 rounded-full align-middle" style={{ background: l.color }} />{l.label}</th>
               {weeks.map((w) => {
                 const v = l.get(w);
                 // Two levels keep the number readable in both themes: full colour with on-ink text, or a light tint with ink text.

@@ -63,7 +63,7 @@ export function MfaForm({ factorId, factorListFailed }: { factorId: string | nul
 
   return (
     <div className="grid gap-4">
-      <h1 className="text-xl font-extrabold">{copy.mfaTitle}</h1>
+      <h1 className="text-xl font-bold">{copy.mfaTitle}</h1>
       {error && <p role="alert" className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">{copy.mfaError}</p>}
       {!id && (factorListFailed
         ? <Button type="button" onClick={() => window.location.reload()}>{t.common.retry}</Button>

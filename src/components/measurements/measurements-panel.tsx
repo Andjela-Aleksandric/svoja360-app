@@ -73,7 +73,7 @@ export function MeasurementsPanel({ clientId, rows, canDelete = true }: { client
                   <tr key={r.id} className="border-b border-line/70 last:border-0">
                     <td className="px-5 py-2.5">
                       <div className="font-semibold tabular">{formatDate(r.measured_on)}</div>
-                      {r.source !== "manual" && <Badge tone="outline" className="mt-1 h-5 text-[11px]">{t.measurements.source[r.source]}</Badge>}
+                      {r.source !== "manual" && <Badge tone="outline" className="mt-1 h-5 text-3xs">{t.measurements.source[r.source]}</Badge>}
                     </td>
                     {cols.map((c) => <td key={c} className="px-2 py-2.5 text-right tabular">{r[c] != null ? formatNumber(r[c]) : <span className="text-faint">–</span>}</td>)}
                     <td className="whitespace-nowrap px-3 text-right">

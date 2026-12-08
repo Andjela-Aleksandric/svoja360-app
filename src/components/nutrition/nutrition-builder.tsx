@@ -70,8 +70,8 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
     <div className="pb-24">
       <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 flex-1">
-          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-muted"><Badge tone={statusTone[plan.status]}>{t.strength.status[plan.status]}</Badge>{clientName ?? t.strength.noClient}</div>
-          <input aria-label={t.nutrition.planName} value={plan.name} maxLength={120} onChange={(e) => update((x) => ({ ...x, name: e.target.value }))} className="w-full rounded-[10px] bg-transparent text-[26px] font-extrabold tracking-[-0.02em] outline-none focus:bg-surface sm:text-[30px]" />
+          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted"><Badge tone={statusTone[plan.status]}>{t.strength.status[plan.status]}</Badge>{clientName ?? t.strength.noClient}</div>
+          <input aria-label={t.nutrition.planName} value={plan.name} maxLength={120} onChange={(e) => update((x) => ({ ...x, name: e.target.value }))} className="w-full rounded-[10px] bg-transparent text-2xl font-bold tracking-[-0.02em] outline-none focus:bg-surface sm:text-3xl" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {plan.client_id && plan.status !== "active" && <Button variant="accent" onClick={() => setStatus("active", t.strength.activated)} loading={busy}><Play className="size-4" />{t.strength.activate}</Button>}
@@ -89,15 +89,15 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
       </div>
 
       <section className="mb-5 grid gap-4 rounded-[20px] border border-line bg-surface p-4 sm:p-5">
-        <div className="text-[15px] font-bold">{t.nutrition.targets}</div>
+        <div className="text-sm font-bold">{t.nutrition.targets}</div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          <label className="grid gap-1 text-[12px] font-semibold text-muted">{t.nutrition.kcal}<NumCell label={t.nutrition.kcal} value={plan.kcal_target} min={800} max={6000} integer onChange={(v) => update((x) => ({ ...x, kcal_target: v }))} className="h-11" /></label>
-          <label className="grid gap-1 text-[12px] font-semibold text-muted">{t.nutrition.protein} (g)<NumCell label={t.nutrition.protein} value={plan.protein_g} min={0} max={500} integer onChange={(v) => update((x) => ({ ...x, protein_g: v }))} className="h-11" /></label>
-          <label className="grid gap-1 text-[12px] font-semibold text-muted">{t.nutrition.carbs} (g)<NumCell label={t.nutrition.carbs} value={plan.carbs_g} min={0} max={1000} integer onChange={(v) => update((x) => ({ ...x, carbs_g: v }))} className="h-11" /></label>
-          <label className="grid gap-1 text-[12px] font-semibold text-muted">{t.nutrition.fat} (g)<NumCell label={t.nutrition.fat} value={plan.fat_g} min={0} max={400} integer onChange={(v) => update((x) => ({ ...x, fat_g: v }))} className="h-11" /></label>
-          <label className="col-span-2 grid gap-1 text-[12px] font-semibold text-muted sm:col-span-1">{t.strength.startDate}<Input type="date" value={plan.start_date ?? ""} onChange={(e) => update((x) => ({ ...x, start_date: e.target.value || null }))} /></label>
+          <label className="grid gap-1 text-2xs font-semibold text-muted">{t.nutrition.kcal}<NumCell label={t.nutrition.kcal} value={plan.kcal_target} min={800} max={6000} integer onChange={(v) => update((x) => ({ ...x, kcal_target: v }))} className="h-11" /></label>
+          <label className="grid gap-1 text-2xs font-semibold text-muted">{t.nutrition.protein} (g)<NumCell label={t.nutrition.protein} value={plan.protein_g} min={0} max={500} integer onChange={(v) => update((x) => ({ ...x, protein_g: v }))} className="h-11" /></label>
+          <label className="grid gap-1 text-2xs font-semibold text-muted">{t.nutrition.carbs} (g)<NumCell label={t.nutrition.carbs} value={plan.carbs_g} min={0} max={1000} integer onChange={(v) => update((x) => ({ ...x, carbs_g: v }))} className="h-11" /></label>
+          <label className="grid gap-1 text-2xs font-semibold text-muted">{t.nutrition.fat} (g)<NumCell label={t.nutrition.fat} value={plan.fat_g} min={0} max={400} integer onChange={(v) => update((x) => ({ ...x, fat_g: v }))} className="h-11" /></label>
+          <label className="col-span-2 grid gap-1 text-2xs font-semibold text-muted sm:col-span-1">{t.strength.startDate}<Input type="date" value={plan.start_date ?? ""} onChange={(e) => update((x) => ({ ...x, start_date: e.target.value || null }))} /></label>
         </div>
-        {macroKcal != null && <p className={cn("text-[13px]", plan.kcal_target && Math.abs(macroKcal - plan.kcal_target) > 50 ? "text-warning" : "text-muted")}>{t.nutrition.macrosFromTargets(macroKcal)}</p>}
+        {macroKcal != null && <p className={cn("text-xs", plan.kcal_target && Math.abs(macroKcal - plan.kcal_target) > 50 ? "text-warning" : "text-muted")}>{t.nutrition.macrosFromTargets(macroKcal)}</p>}
         <Field label={t.nutrition.notesForClient} htmlFor="n_notes" optional><Textarea id="n_notes" rows={2} value={plan.notes ?? ""} maxLength={3000} onChange={(e) => update((x) => ({ ...x, notes: e.target.value || null }))} /></Field>
       </section>
 
@@ -122,7 +122,7 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
                 return (
                   <motion.section key={m.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-[22px] border border-line bg-surface">
                     <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3 sm:px-5">
-                      <input aria-label={t.nutrition.mealName} value={m.name} maxLength={80} onChange={(e) => updMeal(m.id, (x) => ({ ...x, name: e.target.value }))} className="min-w-0 flex-1 rounded-[8px] bg-transparent px-1 py-1 text-[16px] font-bold outline-none focus:bg-subtle" />
+                      <input aria-label={t.nutrition.mealName} value={m.name} maxLength={80} onChange={(e) => updMeal(m.id, (x) => ({ ...x, name: e.target.value }))} className="min-w-0 flex-1 rounded-[8px] bg-transparent px-1 py-1 text-md font-bold outline-none focus:bg-subtle" />
                       <Input type="time" aria-label={t.nutrition.mealTime} value={m.meal_time ?? ""} onChange={(e) => updMeal(m.id, (x) => ({ ...x, meal_time: e.target.value || null }))} className="h-10 w-[110px] rounded-[12px] px-3 text-sm" />
                       <Button variant="ghost" size="icon-sm" aria-label={t.nutrition.saveMealTemplate} title={t.nutrition.saveMealTemplate} disabled={!m.items.length}
                         onClick={() => startBusy(async () => { const r = await saveMealTemplateAction(m); if (r.ok) { toast(t.nutrition.templateSaved); router.refresh(); } else toast(r.error, "error"); })}><BookmarkPlus /></Button>
@@ -141,7 +141,7 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
                               onAlt={() => setPicker({ mealId: m.id, altOf: it.id })} />
                             {alts.map((a) => (
                               <div key={a.id} className="flex items-center gap-1 pl-4">
-                                <CornerDownRight className="size-4 shrink-0 text-faint" /><span className="text-[11px] font-semibold uppercase text-faint">{t.nutrition.orAlternative}</span>
+                                <CornerDownRight className="size-4 shrink-0 text-faint" /><span className="text-3xs font-semibold uppercase text-faint">{t.nutrition.orAlternative}</span>
                                 <div className="flex-1"><ItemRow item={a} food={foodMap.get(a.food_id)} onQty={(v) => updItem(m.id, a.id, { quantity_g: v })} onRemove={() => updMeal(m.id, (x) => ({ ...x, items: x.items.filter((y) => y.id !== a.id) }))} /></div>
                               </div>
                             ))}
@@ -150,7 +150,7 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
                       })}
                       {!m.items.length && <p className="px-1 py-1 text-sm text-muted">{t.nutrition.noMeals}</p>}
                       <div className="mt-1 flex flex-wrap items-center gap-2">
-                        <button type="button" disabled={m.items.length >= 40} onClick={() => setPicker({ mealId: m.id })} className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold text-accent hover:bg-accent-soft"><Plus className="size-3.5" />{t.nutrition.addFood}</button>
+                        <button type="button" disabled={m.items.length >= 40} onClick={() => setPicker({ mealId: m.id })} className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-accent hover:bg-accent-soft"><Plus className="size-3.5" />{t.nutrition.addFood}</button>
                         <span className="flex-1" />
                         <MacroLine m={mealMacros(m, foodMap)} />
                       </div>
@@ -206,7 +206,7 @@ function ItemRow({ item, food, onQty, onRemove, onAlt }: { item: NItem; food: Fo
     <div className="flex items-center gap-2 rounded-[12px] bg-subtle/60 px-2.5 py-1.5">
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold">{food?.name ?? "–"}</div>
-        {m && <MacroLine m={m} className="text-[11px]" />}
+        {m && <MacroLine m={m} className="text-3xs" />}
       </div>
       <div className="w-20"><NumCell label={t.nutrition.quantity} value={item.quantity_g} min={1} max={3000} step={1} onChange={(v) => v && onQty(v)} /></div>
       <span className="text-xs text-muted">g</span>

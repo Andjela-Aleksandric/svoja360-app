@@ -204,7 +204,7 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
     return (
       <div className="mx-auto grid max-w-md place-items-center gap-4 py-16 text-center">
         <span className="grid size-16 place-items-center rounded-full bg-copper-soft text-copper-ink"><Check className="size-8" /></span>
-        <h1 className="text-xl font-extrabold">{W.finished}</h1>
+        <h1 className="text-xl font-bold">{W.finished}</h1>
         <p className="text-sm text-muted">{W.savedOffline}</p>
         <a href="/klijent/treninzi" className="font-semibold text-accent">{t.nav.client.workouts}</a>
       </div>
@@ -216,8 +216,8 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
       <a href="/klijent/treninzi" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" />{t.nav.client.workouts}</a>
       <div className="mb-4">
         <div className="eyebrow eyebrow-line mb-2">{t.strength.week(weekNumber)}</div>
-        <h1 className="font-display text-[38px] leading-[1.05] sm:text-[46px]">{day.name}</h1>
-        {day.notes && <p className="mt-1.5 text-[15px] text-muted">{day.notes}</p>}
+        <h1 className="font-display text-4xl leading-[1.05] sm:text-5xl">{day.name}</h1>
+        {day.notes && <p className="mt-1.5 text-sm text-muted">{day.notes}</p>}
       </div>
       {storageError && <p role="alert" className="mb-4 rounded-xl bg-danger-soft p-3 text-sm text-danger">{W.storageError}</p>}
       {finished && <div className="mb-4 flex items-center gap-2 rounded-[14px] bg-copper-soft px-4 py-3 text-sm font-semibold text-copper-ink"><Check className="size-4" />{W.finished} {formatDate(existing!.performed_on)}</div>}
@@ -247,9 +247,9 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
           return (
             <section key={g.ei} className={cn("rounded-[22px] border bg-surface p-4 transition-colors", skipped ? "border-dashed border-line-strong opacity-60" : "border-line", e?.superset_group && "border-l-4 border-l-accent")}>
               <div className="mb-2 flex items-start gap-2">
-                {e?.superset_group && <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-[11px] font-bold text-on-ink">{e.superset_group}</span>}
+                {e?.superset_group && <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-3xs font-bold text-on-ink">{e.superset_group}</span>}
                 <button type="button" onClick={() => setSheet(g.exercise_id)} className="group/ex min-w-0 flex-1 text-left">
-                  <h2 className="text-[17px] font-bold leading-tight text-accent transition-colors group-hover/ex:text-ink">{info?.name ?? "…"}</h2>
+                  <h2 className="text-lg font-bold leading-tight text-accent transition-colors group-hover/ex:text-ink">{info?.name ?? "…"}</h2>
                   <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted">
                     {e?.rest_seconds ? <span>{W.rest} {formatDuration(e.rest_seconds)}</span> : null}
                     {e?.tempo && <span>{t.strength.tempo} {e.tempo}</span>}
@@ -273,11 +273,11 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
                   </DropdownContent>
                 </Dropdown>
               </div>
-              {e?.notes && <p className="mb-2 rounded-[12px] bg-accent-soft/50 px-3 py-2 text-[13.5px] text-ink-2">{e.notes}</p>}
-              {e && e.sets.length > 0 && <p className="mb-2 text-[12.5px] text-muted"><b className="text-ink-2">{W.planLine}:</b> {e.sets.filter((s) => s.set_type !== "warmup").length}× {formatReps(e.sets.find((s) => s.set_type !== "warmup")?.reps_min ?? null, e.sets.find((s) => s.set_type !== "warmup")?.reps_max ?? null)}{e.sets.find((s) => s.rir != null)?.rir != null ? ` · RIR ${e.sets.find((s) => s.rir != null)!.rir}` : ""}</p>}
+              {e?.notes && <p className="mb-2 rounded-[12px] bg-accent-soft/50 px-3 py-2 text-xs text-ink-2">{e.notes}</p>}
+              {e && e.sets.length > 0 && <p className="mb-2 text-2xs text-muted"><b className="text-ink-2">{W.planLine}:</b> {e.sets.filter((s) => s.set_type !== "warmup").length}× {formatReps(e.sets.find((s) => s.set_type !== "warmup")?.reps_min ?? null, e.sets.find((s) => s.set_type !== "warmup")?.reps_max ?? null)}{e.sets.find((s) => s.rir != null)?.rir != null ? ` · RIR ${e.sets.find((s) => s.rir != null)!.rir}` : ""}</p>}
               {!skipped && (
                 <div className="grid gap-1">
-                  <div className="grid grid-cols-[38px_1fr_76px_64px_44px] items-center gap-1.5 px-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+                  <div className="grid grid-cols-[38px_1fr_76px_64px_44px] items-center gap-1.5 px-0.5 font-medium text-3xs uppercase tracking-[0.08em] text-muted">
                     <span className="text-center">{W.colSet}</span><span>{W.colPrev}</span><span className="text-center">kg</span><span className="text-center">{W.reps}</span><span />
                   </div>
                   {g.sets.map((s) => {
@@ -288,7 +288,7 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
                       <motion.div key={s.key} layout className={cn("grid grid-cols-[38px_1fr_76px_64px_44px] items-center gap-1.5 rounded-[12px] px-0.5 py-0.5 transition-colors", s.is_completed && (pr ? "bg-accent-soft" : "bg-copper-soft"))}>
                         <Dropdown>
                           <DropdownTrigger asChild>
-                            <button type="button" aria-label={W.setType} className={cn("grid h-9 place-items-center rounded-[10px] text-[13px] font-bold tabular transition-colors hover:bg-hover", s.set_type === "warmup" ? "text-copper-ink" : s.set_type === "dropset" ? "text-accent" : "text-ink")}>
+                            <button type="button" aria-label={W.setType} className={cn("grid h-9 place-items-center rounded-[10px] text-xs font-bold tabular transition-colors hover:bg-hover", s.set_type === "warmup" ? "text-copper-ink" : s.set_type === "dropset" ? "text-accent" : "text-ink")}>
                               {pr ? <Trophy className="size-4 text-accent" /> : label}
                             </button>
                           </DropdownTrigger>
@@ -301,7 +301,7 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
                           </DropdownContent>
                         </Dropdown>
                         <button type="button" disabled={!p} title={p ? W.tapPrev : undefined} onClick={() => p && patch(s.key, { weight_kg: p.weight_kg, reps: p.reps })}
-                          className="truncate rounded-[8px] px-1 py-1 text-left text-[13px] text-muted tabular transition-colors enabled:hover:bg-hover enabled:hover:text-ink">
+                          className="truncate rounded-[8px] px-1 py-1 text-left text-xs text-muted tabular transition-colors enabled:hover:bg-hover enabled:hover:text-ink">
                           {p ? `${p.weight_kg != null ? formatNumber(p.weight_kg, 2) : "–"} kg × ${p.reps ?? "–"}` : s.target ?? "–"}
                         </button>
                         <NumCell label={t.strength.weight} value={s.weight_kg} placeholder={s.phWeight != null ? formatNumber(s.phWeight, 2) : "kg"} min={0} max={500} step={0.25} onChange={(v) => patch(s.key, { weight_kg: v })} className={cn("h-10 placeholder:text-faint", s.is_completed && "border-transparent bg-transparent")} />
@@ -314,7 +314,7 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
                     );
                   })}
                   <button type="button" onClick={() => setDraft((d) => ({ ...d, sets: [...d.sets, blankSet(g.exercise_id, g.ei, g.sets.length, g.sets.at(-1))] }))}
-                    className="mt-1 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[12px] bg-subtle text-[13.5px] font-semibold text-ink-2 transition-colors hover:bg-hover hover:text-ink"><Plus className="size-4" />{W.addSet}</button>
+                    className="mt-1 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[12px] bg-subtle text-xs font-semibold text-ink-2 transition-colors hover:bg-hover hover:text-ink"><Plus className="size-4" />{W.addSet}</button>
                 </div>
               )}
             </section>
@@ -325,7 +325,7 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
       <Button variant="secondary" className="mt-3 w-full" onClick={() => setPicker({ mode: "add" })}><Plus className="size-4" />{W.addExercise}</Button>
 
       <div className="mt-4 grid gap-1.5">
-        <label htmlFor="w-notes" className="text-[13px] font-semibold">{W.notes} <span className="font-normal text-faint">({t.common.optional})</span></label>
+        <label htmlFor="w-notes" className="text-xs font-semibold">{W.notes} <span className="font-normal text-faint">({t.common.optional})</span></label>
         <Textarea id="w-notes" rows={2} value={draft.notes} maxLength={2000} onChange={(e) => setDraft((d) => ({ ...d, notes: e.target.value }))} />
       </div>
 
@@ -360,8 +360,8 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
 function Stat({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   return (
     <div className="min-w-0 text-center">
-      <div className="eyebrow flex items-center justify-center gap-1 text-[9.5px] text-band-muted">{icon}{label}</div>
-      <div className="mt-0.5 truncate font-display text-[24px] leading-none tabular">{value}</div>
+      <div className="eyebrow flex items-center justify-center gap-1 text-3xs text-band-muted">{icon}{label}</div>
+      <div className="mt-0.5 truncate font-display text-2xl leading-none tabular">{value}</div>
     </div>
   );
 }
@@ -374,15 +374,15 @@ function ExerciseSheet({ id, onClose, info, h }: { id: string | null; onClose: (
         {h ? (
           <>
             <div className="grid grid-cols-2 gap-2">
-              <div className="band rounded-[16px] p-3.5"><div className="eyebrow text-[9.5px] text-copper">{t.workout.bestE1rm}</div><div className="mt-1 font-display text-[30px] leading-none tabular">{h.bestE1RM != null ? `${formatNumber(h.bestE1RM, 1)} kg` : "–"}</div></div>
-              <div className="rounded-[16px] border border-line p-3.5"><div className="eyebrow text-[9.5px]">{t.workout.bestWeight}</div><div className="mt-1 font-display text-[30px] leading-none tabular">{h.bestWeight != null ? `${formatNumber(h.bestWeight, 2)} kg` : "–"}</div></div>
+              <div className="band rounded-[16px] p-3.5"><div className="eyebrow text-3xs text-copper">{t.workout.bestE1rm}</div><div className="mt-1 font-display text-3xl leading-none tabular">{h.bestE1RM != null ? `${formatNumber(h.bestE1RM, 1)} kg` : "–"}</div></div>
+              <div className="rounded-[16px] border border-line p-3.5"><div className="eyebrow text-3xs">{t.workout.bestWeight}</div><div className="mt-1 font-display text-3xl leading-none tabular">{h.bestWeight != null ? `${formatNumber(h.bestWeight, 2)} kg` : "–"}</div></div>
             </div>
             {series.length > 1 && <TrendChart data={series as { date: string; value: number }[]} unit="kg" ariaLabel={t.workout.bestE1rm} height={150} />}
             <div>
-              <div className="eyebrow mb-2 text-[10px]">{t.workout.lastSessions}</div>
+              <div className="eyebrow mb-2 text-3xs">{t.workout.lastSessions}</div>
               <ul className="grid gap-1.5">
                 {h.sessions.map((s) => (
-                  <li key={s.date + s.sets.length} className="rounded-[12px] bg-subtle px-3 py-2 text-[13.5px]">
+                  <li key={s.date + s.sets.length} className="rounded-[12px] bg-subtle px-3 py-2 text-xs">
                     <div className="font-semibold tabular">{formatDateShort(s.date)}</div>
                     <div className="text-ink-2 tabular">{s.sets.filter((x) => x.set_type !== "warmup").map((x) => `${x.weight_kg != null ? formatNumber(x.weight_kg, 2) : "–"}×${x.reps ?? "–"}`).join(" · ")}</div>
                   </li>
@@ -393,8 +393,8 @@ function ExerciseSheet({ id, onClose, info, h }: { id: string | null; onClose: (
         ) : <p className="flex items-center gap-2 rounded-[14px] bg-copper-soft px-4 py-3 text-sm text-copper-ink"><Dumbbell className="size-4" />{t.workout.noExerciseHistory}</p>}
         {(info?.instructions || info?.media_url) && (
           <div>
-            <div className="eyebrow mb-2 text-[10px]">{t.workout.instructions}</div>
-            {info?.instructions && <p className="whitespace-pre-wrap text-[14.5px] leading-relaxed text-ink-2">{info.instructions}</p>}
+            <div className="eyebrow mb-2 text-3xs">{t.workout.instructions}</div>
+            {info?.instructions && <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink-2">{info.instructions}</p>}
             {info?.media_url && <a href={info.media_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-accent">Video <ExternalLink className="size-3.5" /></a>}
           </div>
         )}
@@ -411,18 +411,18 @@ function Summary({ s, dayName, onDone }: { s: { duration: number; volume: number
         className="mx-auto grid size-20 place-items-center rounded-full bg-copper text-on-ink shadow-[var(--shadow-pop)]"><Check className="size-10" strokeWidth={3} /></motion.span>
       <div>
         <div className="eyebrow mb-2">{dayName}</div>
-        <h1 className="font-display text-[40px] leading-[1.05]">{t.workout.summaryTitle}</h1>
+        <h1 className="font-display text-5xl leading-[1.05]">{t.workout.summaryTitle}</h1>
       </div>
       <div className="band grid grid-cols-3 gap-2 rounded-[22px] p-5">
         <Stat label={t.workout.elapsed} value={formatDuration(s.duration) || "–"} />
         <Stat label={t.workout.volume} value={`${formatNumber(s.volume, 0)} kg`} />
         <Stat label={t.workout.setsDone} value={String(s.sets)} />
       </div>
-      {diff != null && <p className={cn("text-[15px] font-semibold", diff >= 0 ? "text-copper-ink" : "text-muted")}>{t.workout.vsLast(`${diff > 0 ? "+" : ""}${diff}%`)}</p>}
+      {diff != null && <p className={cn("text-sm font-semibold", diff >= 0 ? "text-copper-ink" : "text-muted")}>{t.workout.vsLast(`${diff > 0 ? "+" : ""}${diff}%`)}</p>}
       {s.prs.length > 0 && (
         <div className="rounded-[22px] border-[1.5px] border-accent bg-accent-soft p-4 text-left">
           <div className="mb-2 flex items-center gap-2 font-bold text-accent"><Trophy className="size-5" />{t.workout.summaryPrs(s.prs.length)}</div>
-          <ul className="grid gap-1 text-[14.5px]">{s.prs.map((n) => <li key={n}>{n}</li>)}</ul>
+          <ul className="grid gap-1 text-sm">{s.prs.map((n) => <li key={n}>{n}</li>)}</ul>
         </div>
       )}
       <Button size="lg" onClick={onDone}>{t.workout.doneBtn}</Button>

@@ -62,7 +62,7 @@ export default async function CoachDashboard() {
                   <span className="block truncate font-semibold transition-colors group-hover:text-accent">{r.client.full_name}</span>
                   <span className="mt-1 flex flex-wrap gap-1">
                     {r.items.map((it, k) => (
-                      <span key={k} className={cn("inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold", it.done ? "bg-copper-soft text-copper-ink" : it.kind === "strength" ? "bg-accent-soft text-accent" : "bg-subtle text-ink-2")}>
+                      <span key={k} className={cn("inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-semibold", it.done ? "bg-copper-soft text-copper-ink" : it.kind === "strength" ? "bg-accent-soft text-accent" : "bg-subtle text-ink-2")}>
                         {it.done ? <Check className="size-3" strokeWidth={3} /> : it.kind === "strength" ? <Dumbbell className="size-3" /> : <Footprints className="size-3" />}
                         <span className="truncate">{it.title}</span>
                       </span>
@@ -84,7 +84,7 @@ export default async function CoachDashboard() {
           ) : (
             <>
               <div className="hidden grid-cols-[minmax(180px,1.4fr)_1fr_1fr_1fr_0.9fr] gap-4 border-b border-line px-3 pb-2.5 md:grid">
-                {[D.colClient, D.colStrength, D.colRunning, D.colCheckin, D.colWeight].map((h) => <span key={h} className="eyebrow text-[10px]">{h}</span>)}
+                {[D.colClient, D.colStrength, D.colRunning, D.colCheckin, D.colWeight].map((h) => <span key={h} className="eyebrow text-3xs">{h}</span>)}
               </div>
               <ul className="stagger -mx-2 grid md:mx-0">
                 {weekBoard.map((r) => <BoardRow key={r.client.id} r={r} />)}
@@ -150,7 +150,7 @@ export default async function CoachDashboard() {
                       <Link href={a.href} className="block text-sm transition-colors hover:text-accent">
                         <span className="font-semibold">{a.clientName}</span> <span className="text-muted">· {D.activity[a.kind]}{a.detail ? `: ${a.detail}` : ""}</span>
                       </Link>
-                      <div className="font-mono text-[11px] text-faint">{formatDateTime(a.at)}</div>
+                      <div className="font-medium text-3xs text-faint">{formatDateTime(a.at)}</div>
                     </li>
                   ))}
                 </ol>
@@ -188,12 +188,12 @@ function BoardRow({ r }: { r: WeekRow }) {
           ) : <span className="text-faint">–</span>}
         </Cell>
         <Cell label={D.colCheckin}>
-          <span className={cn("text-[13.5px]", !r.lastCheckin && "text-faint")}>{r.lastCheckin ? relativeDays(r.lastCheckin.slice(0, 10)) : D.never}</span>
+          <span className={cn("text-xs", !r.lastCheckin && "text-faint")}>{r.lastCheckin ? relativeDays(r.lastCheckin.slice(0, 10)) : D.never}</span>
         </Cell>
         <Cell label={D.colWeight}>
           {w ? (
             <span className="inline-flex items-center gap-1.5 tabular"><b>{formatNumber(w.now, 1)}</b><span className="text-muted">kg</span>
-              {w.delta != null && <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono text-[10.5px]", w.delta < 0 ? "bg-copper-soft text-copper-ink" : w.delta > 0 ? "bg-accent-soft text-accent" : "bg-subtle text-muted")}><TrendIcon className="size-3" />{w.delta > 0 ? "+" : ""}{formatNumber(w.delta, 1)}</span>}
+              {w.delta != null && <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-medium text-3xs", w.delta < 0 ? "bg-copper-soft text-copper-ink" : w.delta > 0 ? "bg-accent-soft text-accent" : "bg-subtle text-muted")}><TrendIcon className="size-3" />{w.delta > 0 ? "+" : ""}{formatNumber(w.delta, 1)}</span>}
             </span>
           ) : <span className="text-faint">–</span>}
         </Cell>
@@ -205,7 +205,7 @@ function BoardRow({ r }: { r: WeekRow }) {
 function Cell({ label, icon, children }: { label: string; icon?: React.ReactNode; children: React.ReactNode }) {
   return (
     <span className="grid min-w-0 content-center text-sm">
-      <span className="eyebrow mb-1 flex items-center gap-1 text-[9.5px] md:hidden">{icon}{label}</span>
+      <span className="eyebrow mb-1 flex items-center gap-1 text-3xs md:hidden">{icon}{label}</span>
       <span className="min-w-0">{children}</span>
     </span>
   );

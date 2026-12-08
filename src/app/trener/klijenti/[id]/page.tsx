@@ -56,7 +56,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         <div className="flex min-w-0 items-center gap-4">
           <Avatar name={client.full_name} size={60} />
           <div className="min-w-0">
-            <h1 className="truncate text-[24px] font-extrabold leading-tight tracking-[-0.02em] sm:text-[28px]">{client.full_name}</h1>
+            <h1 className="truncate text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl">{client.full_name}</h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <ClientStatusBadge status={client.status} />
               <Badge tone={account === "linked" ? "success" : account === "invited" ? "info" : "outline"}>{t.clients.account[account]}</Badge>

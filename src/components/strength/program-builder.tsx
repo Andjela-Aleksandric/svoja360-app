@@ -118,12 +118,12 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
       {/* Header */}
       <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 flex-1">
-          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-muted">
+          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted">
             <Badge tone={statusTone[tree.status]}>{t.strength.status[tree.status]}</Badge>
             {clientName ?? t.strength.noClient}
           </div>
           <input aria-label={t.strength.programName} value={tree.name} maxLength={120} onChange={(e) => update((x) => ({ ...x, name: e.target.value }))}
-            className="w-full rounded-[10px] bg-transparent text-[26px] font-extrabold tracking-[-0.02em] outline-none focus:bg-surface sm:text-[30px]" />
+            className="w-full rounded-[10px] bg-transparent text-2xl font-bold tracking-[-0.02em] outline-none focus:bg-surface sm:text-3xl" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {tree.client_id && tree.status !== "active" && <Button variant="accent" onClick={() => setStatus("active", t.strength.activated)} loading={busy}><Play className="size-4" />{t.strength.activate}</Button>}
@@ -151,7 +151,7 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
         {tree.weeks.map((w, i) => (
           <button key={w.id} role="tab" aria-selected={i === weekIdx} onClick={() => setWeekIdx(i)}
             className={cn("relative h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors", i === weekIdx ? "bg-ink text-on-ink" : "bg-surface text-muted ring-1 ring-line hover:text-ink")}>
-            {t.strength.week(w.week_number)}{w.is_deload && <span className="ml-1.5 text-[11px] opacity-70">↓</span>}
+            {t.strength.week(w.week_number)}{w.is_deload && <span className="ml-1.5 text-3xs opacity-70">↓</span>}
           </button>
         ))}
         <button onClick={addWeek} disabled={tree.weeks.length >= 52} className="grid size-10 shrink-0 place-items-center rounded-full text-muted ring-1 ring-dashed ring-line-strong hover:text-ink" aria-label={t.strength.addWeek} title={t.strength.addWeek}><Plus className="size-4" /></button>
@@ -175,7 +175,7 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
               <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3 sm:px-5">
                 <span className="grid size-7 place-items-center rounded-full bg-ink text-xs font-bold text-on-ink">{di + 1}</span>
                 <input aria-label={t.strength.dayName} value={d.name} maxLength={80} onChange={(e) => updDay(d.id, (x) => ({ ...x, name: e.target.value }))}
-                  className="min-w-0 flex-1 rounded-[8px] bg-transparent px-1 py-1 text-[16px] font-bold outline-none focus:bg-subtle" />
+                  className="min-w-0 flex-1 rounded-[8px] bg-transparent px-1 py-1 text-md font-bold outline-none focus:bg-subtle" />
                 <NativeSelect aria-label={t.strength.dayOfWeek} value={d.day_of_week ?? ""} onChange={(e) => updDay(d.id, (x) => ({ ...x, day_of_week: e.target.value ? Number(e.target.value) : null }))} className="h-9 w-auto text-sm">
                   <option value="">{t.strength.noDayOfWeek}</option>
                   {t.weekdays.map((w, i) => <option key={w} value={i + 1}>{w}</option>)}
@@ -193,7 +193,7 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
                   return (
                     <div key={e.id} className={cn("rounded-[16px] border border-line p-3", e.superset_group && "border-l-4 border-l-accent")}>
                       <div className="mb-2.5 flex items-start gap-2">
-                        {e.superset_group && <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-[11px] font-bold text-on-ink">{e.superset_group}</span>}
+                        {e.superset_group && <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-3xs font-bold text-on-ink">{e.superset_group}</span>}
                         <div className="min-w-0 flex-1">
                           <div className="font-bold leading-tight">{ex?.name ?? "–"}</div>
                           <div className="truncate text-xs text-muted">{ex?.muscles.filter((m) => m.is_primary).map((m) => m.name).join(", ")}</div>
@@ -204,26 +204,26 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
                       </div>
 
                       <div className="mb-2 grid grid-cols-3 gap-2 sm:grid-cols-[110px_110px_110px_1fr]">
-                        <label className="grid gap-1 text-[11px] font-semibold text-muted">{t.strength.superset}
+                        <label className="grid gap-1 text-3xs font-semibold text-muted">{t.strength.superset}
                           <NativeSelect value={e.superset_group ?? ""} onChange={(v) => updEx(d.id, e.id, (x) => ({ ...x, superset_group: v.target.value || null }))} className="h-9 text-sm">
                             <option value="">–</option>{SUPERSETS.map((s) => <option key={s} value={s}>{s}</option>)}
                           </NativeSelect>
                         </label>
-                        <label className="grid gap-1 text-[11px] font-semibold text-muted">{t.strength.rest} ({t.strength.restSec})
+                        <label className="grid gap-1 text-3xs font-semibold text-muted">{t.strength.rest} ({t.strength.restSec})
                           <NumCell label={t.strength.rest} value={e.rest_seconds} min={0} max={900} integer onChange={(v) => updEx(d.id, e.id, (x) => ({ ...x, rest_seconds: v }))} />
                         </label>
-                        <label className="grid gap-1 text-[11px] font-semibold text-muted" title={t.strength.tempoHelp}>{t.strength.tempo}
+                        <label className="grid gap-1 text-3xs font-semibold text-muted" title={t.strength.tempoHelp}>{t.strength.tempo}
                           <input value={e.tempo ?? ""} maxLength={4} placeholder="3010" onChange={(v) => { const val = v.target.value.toUpperCase().replace(/[^0-9X]/g, ""); updEx(d.id, e.id, (x) => ({ ...x, tempo: val.length === 4 ? val : val ? val : null })); }}
                             aria-invalid={!!e.tempo && e.tempo.length !== 4} className="h-9 w-full rounded-[10px] border border-line bg-surface px-2 text-center text-sm font-semibold tabular outline-none focus:border-ink aria-[invalid=true]:border-danger" />
                         </label>
-                        <label className="col-span-3 grid gap-1 text-[11px] font-semibold text-muted sm:col-span-1">{t.strength.instructions}
+                        <label className="col-span-3 grid gap-1 text-3xs font-semibold text-muted sm:col-span-1">{t.strength.instructions}
                           <input value={e.notes ?? ""} maxLength={1000} onChange={(v) => updEx(d.id, e.id, (x) => ({ ...x, notes: v.target.value || null }))} className="h-9 w-full rounded-[10px] border border-line bg-surface px-3 text-sm outline-none focus:border-ink" />
                         </label>
                       </div>
 
                       <div className="overflow-x-auto">
                         <table className="w-full min-w-[480px] text-sm">
-                          <thead><tr className="text-[11px] font-semibold text-muted">
+                          <thead><tr className="text-3xs font-semibold text-muted">
                             <th className="w-8 py-1 text-left">#</th><th className="w-28 py-1 text-left">{t.common.status}</th>
                             <th className="py-1">{t.strength.reps}</th><th className="py-1">{t.strength.weight} (kg)</th><th className="py-1" title={t.strength.rirHelp}>{t.strength.rir}</th><th className="py-1">{t.strength.rpe}</th><th className="w-8" />
                           </tr></thead>
@@ -232,7 +232,7 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
                               <tr key={s.id}>
                                 <td className="py-1 pr-1 text-xs font-bold text-muted tabular">{si + 1}</td>
                                 <td className="py-1 pr-1.5">
-                                  <NativeSelect aria-label={t.common.status} value={s.set_type} onChange={(v) => updSet(d.id, e.id, s.id, { set_type: v.target.value as SetType })} className="h-9 px-2 text-[13px]">
+                                  <NativeSelect aria-label={t.common.status} value={s.set_type} onChange={(v) => updSet(d.id, e.id, s.id, { set_type: v.target.value as SetType })} className="h-9 px-2 text-xs">
                                     {(["warmup", "working", "dropset"] as SetType[]).map((st) => <option key={st} value={st}>{t.strength.setTypes[st]}</option>)}
                                   </NativeSelect>
                                 </td>
@@ -253,7 +253,7 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
                         </table>
                       </div>
                       <button type="button" disabled={e.sets.length >= 20} onClick={() => updEx(d.id, e.id, (x) => ({ ...x, sets: [...x.sets, { ...(x.sets.at(-1) ?? { set_type: "working", reps_min: 8, reps_max: 10, weight_kg: null, rir: 2, rpe: null, position: 0 }), id: uid(), position: x.sets.length } as PSet] }))}
-                        className="mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold text-accent hover:bg-accent-soft"><Plus className="size-3.5" />{t.strength.addSet}</button>
+                        className="mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-accent hover:bg-accent-soft"><Plus className="size-3.5" />{t.strength.addSet}</button>
                     </div>
                   );
                 })}
@@ -299,8 +299,8 @@ function ProgressionDialog({ open, onOpenChange, onApply }: { open: boolean; onO
     <Modal open={open} onOpenChange={onOpenChange} title={t.strength.copyNextWeek} description={t.strength.progressionHelp} size="sm"
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>{t.common.cancel}</Button><Button onClick={() => onApply(kg ?? 0, reps ?? 0)}>{t.strength.applyProgression}</Button></>}>
       <div className="grid grid-cols-2 gap-3">
-        <label className="grid gap-1.5 text-[13px] font-semibold">{t.strength.progressionKg}<NumCell label={t.strength.progressionKg} value={kg} min={0} max={20} step={0.25} onChange={setKg} className="h-11" /></label>
-        <label className="grid gap-1.5 text-[13px] font-semibold">{t.strength.progressionReps}<NumCell label={t.strength.progressionReps} value={reps} min={0} max={5} integer onChange={setReps} className="h-11" /></label>
+        <label className="grid gap-1.5 text-xs font-semibold">{t.strength.progressionKg}<NumCell label={t.strength.progressionKg} value={kg} min={0} max={20} step={0.25} onChange={setKg} className="h-11" /></label>
+        <label className="grid gap-1.5 text-xs font-semibold">{t.strength.progressionReps}<NumCell label={t.strength.progressionReps} value={reps} min={0} max={5} integer onChange={setReps} className="h-11" /></label>
       </div>
     </Modal>
   );

@@ -45,7 +45,7 @@ export function FoodLibrary({ foods }: { foods: Food[] }) {
               <tbody>
                 {list.map((f) => (
                   <tr key={f.id} className="border-b border-line/60 last:border-0 hover:bg-hover">
-                    <td className="px-5 py-2.5"><div className="font-semibold">{f.name}{f.brand && <span className="font-normal text-muted"> · {f.brand}</span>}</div><div className="text-[11px] text-muted">{f.is_custom ? <Badge tone="outline" className="h-5">{t.foods.custom}</Badge> : f.source}</div></td>
+                    <td className="px-5 py-2.5"><div className="font-semibold">{f.name}{f.brand && <span className="font-normal text-muted"> · {f.brand}</span>}</div><div className="text-3xs text-muted">{f.is_custom ? <Badge tone="outline" className="h-5">{t.foods.custom}</Badge> : f.source}</div></td>
                     <td className="px-2 text-right tabular">{formatNumber(f.kcal_100g, 0)}</td><td className="px-2 text-right tabular">{formatNumber(f.protein_100g)}</td>
                     <td className="px-2 text-right tabular">{formatNumber(f.carbs_100g)}</td><td className="px-2 text-right tabular">{formatNumber(f.fat_100g)}</td><td className="px-2 text-right tabular">{f.fiber_100g != null ? formatNumber(f.fiber_100g) : "–"}</td>
                     <td className="px-2 text-right">
@@ -88,12 +88,12 @@ function FoodForm({ food, onDone }: { food: Food | null; onDone: () => void }) {
         <Field label={t.foods.name} htmlFor="f-name" error={errors.name}><Input id="f-name" value={f.name} maxLength={120} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
         <Field label={t.foods.brand} htmlFor="f-brand" optional><Input id="f-brand" value={f.brand} maxLength={80} onChange={(e) => setF({ ...f, brand: e.target.value })} /></Field>
       </div>
-      <p className="text-[13px] font-semibold text-muted">{t.foods.per100}</p>
+      <p className="text-xs font-semibold text-muted">{t.foods.per100}</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {num("kcal_100g", t.nutrition.kcal, 900)}{num("protein_100g", `${t.nutrition.protein} (g)`, 100)}{num("carbs_100g", `${t.nutrition.carbs} (g)`, 100)}
         {num("fat_100g", `${t.nutrition.fat} (g)`, 100)}{num("fiber_100g", `${t.nutrition.fiber} (g)`, 100)}{num("serving_size_g", t.foods.serving, 3000)}
       </div>
-      {est != null && <p className="text-[13px] text-muted">{t.nutrition.macrosFromTargets(est)}</p>}
+      {est != null && <p className="text-xs text-muted">{t.nutrition.macrosFromTargets(est)}</p>}
       <div className="flex justify-end gap-2"><Button variant="ghost" onClick={onDone}>{t.common.cancel}</Button><Button onClick={submit} loading={pending}>{t.common.save}</Button></div>
     </div>
   );

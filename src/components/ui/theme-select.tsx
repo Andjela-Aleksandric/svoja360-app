@@ -14,11 +14,20 @@ function readPreference(): ThemePreference {
   }
 }
 
-function applyTheme(preference: ThemePreference) {
+let switchTimer: ReturnType<typeof setTimeout> | undefined;
+
+function applyTheme(preference: ThemePreference, animate = false) {
   const resolved = preference === "system"
     ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
     : preference;
-  document.documentElement.dataset.theme = resolved;
+  const root = document.documentElement;
+  if (animate && root.dataset.theme !== resolved && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // A short cross-fade while the colours change, removed right after so it never slows other transitions.
+    root.classList.add("theme-switching");
+    clearTimeout(switchTimer);
+    switchTimer = setTimeout(() => root.classList.remove("theme-switching"), 260);
+  }
+  root.dataset.theme = resolved;
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", THEME_COLORS[resolved]));
 }
 
@@ -26,13 +35,15 @@ function applyTheme(preference: ThemePreference) {
 export function ThemeSync() {
   useEffect(() => {
     const media = matchMedia("(prefers-color-scheme: light)");
-    const sync = () => { if (readPreference() === "system") applyTheme("system"); };
-    sync();
-    media.addEventListener("change", sync);
-    window.addEventListener("storage", sync);
+    const sync = (animate: boolean) => { if (readPreference() === "system") applyTheme("system", animate); };
+    const onChange = () => sync(true);
+    const onStorage = () => sync(false);
+    sync(false);
+    media.addEventListener("change", onChange);
+    window.addEventListener("storage", onStorage);
     return () => {
-      media.removeEventListener("change", sync);
-      window.removeEventListener("storage", sync);
+      media.removeEventListener("change", onChange);
+      window.removeEventListener("storage", onStorage);
     };
   }, []);
   return null;
@@ -56,7 +67,7 @@ export function ThemeSelect() {
     } catch {
       // Without storage the choice still applies until the page is closed.
     }
-    applyTheme(value);
+    applyTheme(value, true);
   }
 
   return (
@@ -65,8 +76,8 @@ export function ThemeSelect() {
         const on = preference === value;
         return (
           <button key={value} type="button" role="radio" aria-checked={on} onClick={() => choose(value)}
-            className={cn("inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold transition-colors",
-              on ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-hover hover:text-ink")}>
+            className={cn("inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold transition-[background-color,color,transform] active:scale-[0.97]",
+              on ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-hover hover:text-ink active:bg-hover")}>
             <Icon className="size-4" aria-hidden />{label}
           </button>
         );

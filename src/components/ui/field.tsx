@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils/cn";
 
 export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn("text-[13px] font-bold text-ink", className)} {...props} />;
+  return <label className={cn("text-xs font-bold text-ink", className)} {...props} />;
 }
 
 interface FieldProps {
@@ -27,9 +27,9 @@ export function Field({ label, htmlFor, help, error, optional, className, childr
         </Label>
       )}
       {children}
-      {help && !error && <p id={helpId} className="text-[13px] leading-snug text-muted">{help}</p>}
+      {help && !error && <p id={helpId} className="text-xs leading-snug text-muted">{help}</p>}
       {error && (
-        <p id={errorId} role="alert" className="text-[13px] font-medium text-danger">
+        <p id={errorId} role="alert" className="text-xs font-medium text-danger">
           {error}
         </p>
       )}

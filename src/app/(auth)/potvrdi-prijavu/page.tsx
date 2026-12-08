@@ -16,7 +16,7 @@ export default async function ConfirmLoginPage({ searchParams }: {
 
   return (
     <form action="/auth/confirm" method="post" className="grid gap-4">
-      <h1 className="text-xl font-extrabold">{t.auth.confirmLogin}</h1>
+      <h1 className="text-xl font-bold">{t.auth.confirmLogin}</h1>
       <input type="hidden" name="token_hash" value={token_hash} />
       <input type="hidden" name="type" value={tokenType} />
       <input type="hidden" name="next" value={safeAuthRedirect(next)} />

@@ -94,7 +94,7 @@ async function DiaryCard({ clientId }: { clientId: string }) {
                 </li>
               ))}
             </ul>
-            {d.notes && <p className="mt-2 whitespace-pre-wrap rounded-[10px] bg-subtle px-3 py-2 text-[13px]">{d.notes as string}</p>}
+            {d.notes && <p className="mt-2 whitespace-pre-wrap rounded-[10px] bg-subtle px-3 py-2 text-xs">{d.notes as string}</p>}
             {photos.filter((p) => p.diary_day_id === d.id).length > 0 && (
               <div className="mt-2 grid grid-cols-4 gap-1.5">
                 {photos.filter((p) => p.diary_day_id === d.id).map((p) => (

@@ -11,8 +11,8 @@ export default function OfflinePage() {
       <div className="max-w-sm text-center">
         <Logo size={28} className="mb-8 justify-center" />
         <div className="mx-auto mb-5 grid size-14 place-items-center rounded-full bg-subtle"><WifiOff className="size-6 text-muted" /></div>
-        <h1 className="text-xl font-extrabold tracking-tight">{t.pwa.offlineTitle}</h1>
-        <p className="mt-2 text-[15px] leading-relaxed text-muted">{t.pwa.offlineBody}</p>
+        <h1 className="text-xl font-bold tracking-tight">{t.pwa.offlineTitle}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted">{t.pwa.offlineBody}</p>
         <a href="/" className="mt-6 inline-flex h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-on-ink">{t.common.retry}</a>
       </div>
     </main>

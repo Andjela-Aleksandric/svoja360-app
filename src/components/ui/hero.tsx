@@ -13,8 +13,8 @@ export function HeroBand({ eyebrow, title, line, action, children, className }: 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           {eyebrow && <div className="eyebrow eyebrow-line mb-3 text-band-muted">{eyebrow}</div>}
-          <h1 className="font-display text-[34px] leading-[1.06] sm:text-[50px]"><Words text={title} /></h1>
-          {line && <p className="mt-3 max-w-xl animate-rise text-[15px] leading-relaxed text-band-muted [animation-delay:250ms]">{line}</p>}
+          <h1 className="font-display text-4xl leading-[1.06] sm:text-5xl"><Words text={title} /></h1>
+          {line && <p className="mt-3 max-w-xl animate-rise text-sm leading-relaxed text-band-muted [animation-delay:250ms]">{line}</p>}
         </div>
         {action && <div className="flex shrink-0 animate-rise flex-wrap gap-2 [animation-delay:200ms]">{action}</div>}
       </div>
@@ -28,17 +28,17 @@ export function HeroStat({ label, value, hint, href, accent, children }: { label
   const body = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <span className="eyebrow text-[10px] text-band-muted">{label}</span>
-        {href && <ArrowUpRight className="size-4 text-band-muted transition-all duration-300 group-hover/hs:-translate-y-0.5 group-hover/hs:translate-x-0.5 group-hover/hs:text-accent" />}
+        <span className="eyebrow text-3xs text-band-muted">{label}</span>
+        {href && <ArrowUpRight className="size-4 text-band-muted transition-all duration-200 group-hover/hs:-translate-y-0.5 group-hover/hs:translate-x-0.5 group-hover/hs:text-accent" />}
       </div>
-      <div className={cn("mt-3 font-display text-[46px] leading-none tabular sm:text-[56px]", accent === "rasp" && "text-accent", accent === "copper" && "text-copper")}>
+      <div className={cn("mt-3 font-display text-5xl leading-none tabular sm:text-6xl", accent === "rasp" && "text-accent", accent === "copper" && "text-copper")}>
         {typeof value === "number" ? <CountUp value={value} /> : value}
       </div>
-      {hint && <div className="mt-2 text-[13px] text-band-muted">{hint}</div>}
+      {hint && <div className="mt-2 text-xs text-band-muted">{hint}</div>}
       {children}
     </>
   );
-  const cls = "group/hs relative rounded-[20px] border border-band-line bg-band-2 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-accent sm:p-5";
+  const cls = "group/hs relative rounded-[20px] border border-band-line bg-band-2 p-4 transition-all duration-200 hover:-translate-y-1 hover:border-accent sm:p-5";
   return href ? <Link href={href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>;
 }
 
