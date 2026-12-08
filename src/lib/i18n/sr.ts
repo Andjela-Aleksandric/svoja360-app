@@ -1037,7 +1037,6 @@ export const t = {
     openWorkout: "Otvori trening",
     openRuns: "Plan trčanja",
     progressSnapshot: "Moj napredak",
-    weightChange: (d: string) => `${d} kg za 6 nedelja`,
     bestLifts: "Najbolji rezultati",
     weeklyKm: "Km po nedeljama",
     targets: "Dnevni ciljevi ishrane",

@@ -8,9 +8,9 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "border-transparent bg-[linear-gradient(120deg,#f6dccb,#c9967e_45%,#e9c2ac_70%,#b07c66)] bg-[length:160%_100%] bg-left text-on-ink transition-[background-position,box-shadow,transform] hover:bg-right hover:shadow-[var(--shadow-glow)]",
-        accent: "border-accent bg-accent text-on-ink hover:border-accent-hover hover:bg-accent-hover hover:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.7)]",
-        mint: "border-mint bg-mint text-on-ink hover:border-accent-hover hover:bg-accent-hover hover:text-on-ink hover:shadow-[0_14px_30px_-14px_var(--color-mint)]",
+        primary: "border-accent bg-accent text-on-ink hover:border-accent-hover hover:bg-accent-hover hover:shadow-[var(--shadow-glow)]",
+        accent: "border-accent bg-accent text-on-ink hover:border-accent-hover hover:bg-accent-hover hover:shadow-[var(--shadow-glow)]",
+        copper: "border-copper bg-copper text-on-ink hover:border-accent-hover hover:bg-accent-hover hover:text-on-ink",
         secondary: "border-line bg-surface text-ink hover:border-accent hover:text-accent",
         ghost: "text-ink-2 hover:bg-hover hover:text-ink",
         subtle: "bg-subtle text-ink hover:bg-line",

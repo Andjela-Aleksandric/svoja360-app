@@ -23,7 +23,7 @@ export function WeekRings({ week, tone = "dark", size = 176, className }: { week
   const rows = ringRows(week, tone);
   return (
     <div className={cn("flex flex-col items-center gap-5 sm:flex-row sm:gap-7", className)}>
-      <Rings size={size} rings={rows.map((r) => ({ value: r.value, color: r.color, label: r.label }))} track={tone === "dark" ? "rgba(255,255,255,0.08)" : "rgba(14,12,16,0.07)"} />
+      <Rings size={size} rings={rows.map((r) => ({ value: r.value, color: r.color, label: r.label }))} track="color-mix(in srgb, var(--color-ink) 9%, transparent)" />
       <ul className="grid w-full gap-3">
         {rows.map((r) => (
           <li key={r.key} className="flex items-center gap-3">

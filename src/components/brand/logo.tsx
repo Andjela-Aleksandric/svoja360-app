@@ -1,14 +1,14 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils/cn";
 
-/** NA FITNESS mark: two crossing rose-gold waves that form the N and the A. */
+/** NA FITNESS mark: two crossing copper waves that form the N and the A. */
 export function LogoMark({ size = 28, className }: { size?: number; className?: string }) {
   const id = useId().replace(/:/g, "");
   return (
     <svg aria-hidden viewBox="20 30 650 290" width={size * 1.6} height={size * 0.72} className={cn("logo-ring shrink-0 overflow-visible transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)]", className)}>
       <defs>
         <linearGradient id={`rg${id}`} gradientUnits="userSpaceOnUse" x1="40" y1="80" x2="640" y2="320">
-          <stop offset="0" stopColor="#F6DCCB" /><stop offset=".45" stopColor="#C9967E" /><stop offset=".7" stopColor="#E9C2AC" /><stop offset="1" stopColor="#A8735E" />
+          <stop offset="0" style={{ stopColor: "var(--color-accent)" }} /><stop offset="1" style={{ stopColor: "var(--color-copper)" }} />
         </linearGradient>
       </defs>
       <g fill={`url(#rg${id})`}>
@@ -25,7 +25,7 @@ export function Logo({ size = 28, className, withText = true }: { size?: number;
     <span className={cn("group/logo inline-flex items-center gap-2.5 [&:hover_.logo-ring]:-translate-y-0.5", className)}>
       <LogoMark size={size} />
       {withText && (
-        <span className="text-gold font-display font-light leading-none tracking-[0.22em]" style={{ fontSize: Math.round(size * 0.62) }}>
+        <span className="font-display font-light leading-none tracking-[0.22em] text-accent" style={{ fontSize: Math.round(size * 0.62) }}>
           NA FITNESS
         </span>
       )}

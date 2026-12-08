@@ -203,7 +203,7 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
   if (queuedDone) {
     return (
       <div className="mx-auto grid max-w-md place-items-center gap-4 py-16 text-center">
-        <span className="grid size-16 place-items-center rounded-full bg-mint-soft text-mint-ink"><Check className="size-8" /></span>
+        <span className="grid size-16 place-items-center rounded-full bg-copper-soft text-copper-ink"><Check className="size-8" /></span>
         <h1 className="text-xl font-extrabold">{W.finished}</h1>
         <p className="text-sm text-muted">{W.savedOffline}</p>
         <a href="/klijent/treninzi" className="font-semibold text-accent">{t.nav.client.workouts}</a>
@@ -220,7 +220,7 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
         {day.notes && <p className="mt-1.5 text-[15px] text-muted">{day.notes}</p>}
       </div>
       {storageError && <p role="alert" className="mb-4 rounded-xl bg-danger-soft p-3 text-sm text-danger">{W.storageError}</p>}
-      {finished && <div className="mb-4 flex items-center gap-2 rounded-[14px] bg-mint-soft px-4 py-3 text-sm font-semibold text-mint-ink"><Check className="size-4" />{W.finished} {formatDate(existing!.performed_on)}</div>}
+      {finished && <div className="mb-4 flex items-center gap-2 rounded-[14px] bg-copper-soft px-4 py-3 text-sm font-semibold text-copper-ink"><Check className="size-4" />{W.finished} {formatDate(existing!.performed_on)}</div>}
 
       {/* Live stats */}
       <div className="sticky top-[calc(56px+env(safe-area-inset-top))] z-20 -mx-4 mb-4 px-4 py-2 md:top-2">
@@ -230,10 +230,10 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
             <Stat label={W.volume} value={`${formatNumber(volume, 0)} kg`} />
             <Stat label={W.setsDone} value={`${completed.length}/${activeSets.length}`} />
           </div>
-          <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-band-line"><motion.div className="h-full rounded-full bg-mint" animate={{ width: `${progress}%` }} /></div>
+          <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-band-line"><motion.div className="h-full rounded-full bg-copper" animate={{ width: `${progress}%` }} /></div>
         </div>
         {!draft.started_at && !finished && (
-          <Button variant="mint" className="mt-2 w-full" onClick={begin}><Play className="size-4" />{W.startNow}</Button>
+          <Button variant="copper" className="mt-2 w-full" onClick={begin}><Play className="size-4" />{W.startNow}</Button>
         )}
       </div>
 
@@ -253,12 +253,12 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
                   <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted">
                     {e?.rest_seconds ? <span>{W.rest} {formatDuration(e.rest_seconds)}</span> : null}
                     {e?.tempo && <span>{t.strength.tempo} {e.tempo}</span>}
-                    {!e && <span className="font-semibold text-mint-ink">{W.extra}</span>}
-                    {g.swapped && <span className="font-semibold text-mint-ink">{W.swapExercise}</span>}
+                    {!e && <span className="font-semibold text-copper-ink">{W.extra}</span>}
+                    {g.swapped && <span className="font-semibold text-copper-ink">{W.swapExercise}</span>}
                     <span className="inline-flex items-center gap-1"><History className="size-3" />{W.exHistory}</span>
                   </div>
                 </button>
-                {prExercises.includes(g.exercise_id) && <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="inline-flex h-7 items-center gap-1 rounded-full bg-[#2e2518] px-2.5 text-xs font-bold text-[#e8c07a]"><Trophy className="size-3.5" />{W.prShort}</motion.span>}
+                {prExercises.includes(g.exercise_id) && <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="inline-flex h-7 items-center gap-1 rounded-full bg-accent-soft px-2.5 text-xs font-bold text-accent"><Trophy className="size-3.5" />{W.prShort}</motion.span>}
                 <Dropdown>
                   <DropdownTrigger asChild><button type="button" aria-label={t.common.actions} className="grid size-8 place-items-center rounded-full text-muted hover:bg-hover hover:text-ink"><MoreHorizontal className="size-4" /></button></DropdownTrigger>
                   <DropdownContent>
@@ -285,11 +285,11 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
                     const p = s.set_type === "warmup" ? undefined : prev?.sets[wi - 1];
                     const pr = isPR(s);
                     return (
-                      <motion.div key={s.key} layout className={cn("grid grid-cols-[38px_1fr_76px_64px_44px] items-center gap-1.5 rounded-[12px] px-0.5 py-0.5 transition-colors", s.is_completed && (pr ? "bg-[#2e2518]" : "bg-mint-soft"))}>
+                      <motion.div key={s.key} layout className={cn("grid grid-cols-[38px_1fr_76px_64px_44px] items-center gap-1.5 rounded-[12px] px-0.5 py-0.5 transition-colors", s.is_completed && (pr ? "bg-accent-soft" : "bg-copper-soft"))}>
                         <Dropdown>
                           <DropdownTrigger asChild>
-                            <button type="button" aria-label={W.setType} className={cn("grid h-9 place-items-center rounded-[10px] text-[13px] font-bold tabular transition-colors hover:bg-hover", s.set_type === "warmup" ? "text-[#e8c07a]" : s.set_type === "dropset" ? "text-accent" : "text-ink")}>
-                              {pr ? <Trophy className="size-4 text-[#e8c07a]" /> : label}
+                            <button type="button" aria-label={W.setType} className={cn("grid h-9 place-items-center rounded-[10px] text-[13px] font-bold tabular transition-colors hover:bg-hover", s.set_type === "warmup" ? "text-copper-ink" : s.set_type === "dropset" ? "text-accent" : "text-ink")}>
+                              {pr ? <Trophy className="size-4 text-accent" /> : label}
                             </button>
                           </DropdownTrigger>
                           <DropdownContent align="start">
@@ -307,7 +307,7 @@ export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, li
                         <NumCell label={t.strength.weight} value={s.weight_kg} placeholder={s.phWeight != null ? formatNumber(s.phWeight, 2) : "kg"} min={0} max={500} step={0.25} onChange={(v) => patch(s.key, { weight_kg: v })} className={cn("h-10 placeholder:text-faint", s.is_completed && "border-transparent bg-transparent")} />
                         <NumCell label={t.strength.reps} value={s.reps} placeholder={s.phReps != null ? String(s.phReps) : "0"} min={0} max={200} integer onChange={(v) => patch(s.key, { reps: v })} className={cn("h-10 placeholder:text-faint", s.is_completed && "border-transparent bg-transparent")} />
                         <button type="button" onClick={() => toggle(s, e?.rest_seconds ?? null)} aria-pressed={s.is_completed} aria-label={W.setDone}
-                          className={cn("grid size-10 place-items-center rounded-[12px] border-2 transition-all active:scale-90", s.is_completed ? "animate-pop border-mint-ink bg-mint-ink text-on-ink" : "border-line-strong text-transparent hover:border-ink hover:text-faint")}>
+                          className={cn("grid size-10 place-items-center rounded-[12px] border-2 transition-all active:scale-90", s.is_completed ? "animate-pop border-copper-ink bg-copper-ink text-on-ink" : "border-line-strong text-transparent hover:border-ink hover:text-faint")}>
                           <Check className="size-5" strokeWidth={3} />
                         </button>
                       </motion.div>
@@ -374,7 +374,7 @@ function ExerciseSheet({ id, onClose, info, h }: { id: string | null; onClose: (
         {h ? (
           <>
             <div className="grid grid-cols-2 gap-2">
-              <div className="band rounded-[16px] p-3.5"><div className="eyebrow text-[9.5px] text-mint">{t.workout.bestE1rm}</div><div className="mt-1 font-display text-[30px] leading-none tabular">{h.bestE1RM != null ? `${formatNumber(h.bestE1RM, 1)} kg` : "–"}</div></div>
+              <div className="band rounded-[16px] p-3.5"><div className="eyebrow text-[9.5px] text-copper">{t.workout.bestE1rm}</div><div className="mt-1 font-display text-[30px] leading-none tabular">{h.bestE1RM != null ? `${formatNumber(h.bestE1RM, 1)} kg` : "–"}</div></div>
               <div className="rounded-[16px] border border-line p-3.5"><div className="eyebrow text-[9.5px]">{t.workout.bestWeight}</div><div className="mt-1 font-display text-[30px] leading-none tabular">{h.bestWeight != null ? `${formatNumber(h.bestWeight, 2)} kg` : "–"}</div></div>
             </div>
             {series.length > 1 && <TrendChart data={series as { date: string; value: number }[]} unit="kg" ariaLabel={t.workout.bestE1rm} height={150} />}
@@ -390,7 +390,7 @@ function ExerciseSheet({ id, onClose, info, h }: { id: string | null; onClose: (
               </ul>
             </div>
           </>
-        ) : <p className="flex items-center gap-2 rounded-[14px] bg-mint-soft px-4 py-3 text-sm text-mint-ink"><Dumbbell className="size-4" />{t.workout.noExerciseHistory}</p>}
+        ) : <p className="flex items-center gap-2 rounded-[14px] bg-copper-soft px-4 py-3 text-sm text-copper-ink"><Dumbbell className="size-4" />{t.workout.noExerciseHistory}</p>}
         {(info?.instructions || info?.media_url) && (
           <div>
             <div className="eyebrow mb-2 text-[10px]">{t.workout.instructions}</div>
@@ -408,7 +408,7 @@ function Summary({ s, dayName, onDone }: { s: { duration: number; volume: number
   return (
     <div className="mx-auto grid max-w-lg gap-5 py-6 text-center">
       <motion.span initial={{ scale: 0.4, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16 }}
-        className="mx-auto grid size-20 place-items-center rounded-full bg-mint text-on-ink shadow-[0_20px_40px_-20px_rgba(29,107,80,0.8)]"><Check className="size-10" strokeWidth={3} /></motion.span>
+        className="mx-auto grid size-20 place-items-center rounded-full bg-copper text-on-ink shadow-[var(--shadow-pop)]"><Check className="size-10" strokeWidth={3} /></motion.span>
       <div>
         <div className="eyebrow mb-2">{dayName}</div>
         <h1 className="font-display text-[40px] leading-[1.05]">{t.workout.summaryTitle}</h1>
@@ -418,10 +418,10 @@ function Summary({ s, dayName, onDone }: { s: { duration: number; volume: number
         <Stat label={t.workout.volume} value={`${formatNumber(s.volume, 0)} kg`} />
         <Stat label={t.workout.setsDone} value={String(s.sets)} />
       </div>
-      {diff != null && <p className={cn("text-[15px] font-semibold", diff >= 0 ? "text-mint-ink" : "text-muted")}>{t.workout.vsLast(`${diff > 0 ? "+" : ""}${diff}%`)}</p>}
+      {diff != null && <p className={cn("text-[15px] font-semibold", diff >= 0 ? "text-copper-ink" : "text-muted")}>{t.workout.vsLast(`${diff > 0 ? "+" : ""}${diff}%`)}</p>}
       {s.prs.length > 0 && (
-        <div className="rounded-[22px] border-[1.5px] border-[#8a6a3a] bg-[#2a2016] p-4 text-left">
-          <div className="mb-2 flex items-center gap-2 font-bold text-[#e8c07a]"><Trophy className="size-5" />{t.workout.summaryPrs(s.prs.length)}</div>
+        <div className="rounded-[22px] border-[1.5px] border-accent bg-accent-soft p-4 text-left">
+          <div className="mb-2 flex items-center gap-2 font-bold text-accent"><Trophy className="size-5" />{t.workout.summaryPrs(s.prs.length)}</div>
           <ul className="grid gap-1 text-[14.5px]">{s.prs.map((n) => <li key={n}>{n}</li>)}</ul>
         </div>
       )}

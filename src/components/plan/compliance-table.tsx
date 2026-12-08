@@ -27,7 +27,7 @@ export function ComplianceTable({ rows }: { rows: WeekHistoryRow[] }) {
                 <td className="px-3 py-3 font-semibold tabular">{formatDateShort(r.start)}{i === 0 && <span className="ml-2 rounded-full bg-ink px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-on-ink">{O.current}</span>}</td>
                 <td className="w-[22%] px-3 py-3">
                   {r.strengthPlanned > 0 || r.strengthDone > 0 ? (
-                    <><span className="tabular"><b className={cn(strengthOk && "text-mint-ink")}>{r.strengthDone}</b><span className="text-muted">/{r.strengthPlanned || "–"}</span></span>{r.strengthPlanned > 0 && <Meter value={r.strengthDone} max={r.strengthPlanned} className="mt-1.5" />}</>
+                    <><span className="tabular"><b className={cn(strengthOk && "text-copper-ink")}>{r.strengthDone}</b><span className="text-muted">/{r.strengthPlanned || "–"}</span></span>{r.strengthPlanned > 0 && <Meter value={r.strengthDone} max={r.strengthPlanned} className="mt-1.5" />}</>
                   ) : <span className="text-faint">–</span>}
                 </td>
                 <td className="w-[22%] px-3 py-3">
@@ -36,7 +36,7 @@ export function ComplianceTable({ rows }: { rows: WeekHistoryRow[] }) {
                   ) : <span className="text-faint">–</span>}
                 </td>
                 <td className="px-3 py-3">
-                  {r.checkin === "sent" ? <span className="inline-flex items-center gap-1 font-semibold text-mint-ink"><Check className="size-4" />{O.sent}</span>
+                  {r.checkin === "sent" ? <span className="inline-flex items-center gap-1 font-semibold text-copper-ink"><Check className="size-4" />{O.sent}</span>
                     : r.checkin === "missing" ? <span className="inline-flex items-center gap-1 font-semibold text-accent"><X className="size-4" />{O.missing}</span>
                     : r.checkin === "pending" ? <span className="text-muted">{O.pending}</span>
                     : <Minus className="size-4 text-faint" />}

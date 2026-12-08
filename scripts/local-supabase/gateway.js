@@ -1,6 +1,8 @@
 // Tiny Supabase-style API gateway for local testing only.
 const http = require("http");
-const routes = [["/rest/v1", 54330], ["/auth/v1", 9999], ["/storage/v1", 5000]];
+// Storage defaults to 54333 because macOS keeps port 5000 for AirPlay.
+const env = (k, d) => Number(process.env[k] || d);
+const routes = [["/rest/v1", env("REST_PORT", 54330)], ["/auth/v1", env("AUTH_PORT", 9999)], ["/storage/v1", env("STORAGE_PORT", 54333)]];
 const cors = {
   "access-control-allow-origin": "*",
   "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-upsert, range, prefer, accept-profile, content-profile, x-supabase-api-version, cache-control, x-retry-count",
@@ -20,4 +22,4 @@ http.createServer((req, res) => {
   });
   up.on("error", (e) => { res.writeHead(502); res.end(String(e)); });
   req.pipe(up);
-}).listen(54321, "127.0.0.1", () => console.log("gateway on 54321"));
+}).listen(env("GATEWAY_PORT", 54321), "127.0.0.1", () => console.log("gateway on " + env("GATEWAY_PORT", 54321)));

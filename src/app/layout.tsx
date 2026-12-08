@@ -9,6 +9,8 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
 import { ServiceWorkerRegistrar } from "@/components/pwa/sw-registrar";
 import { RippleLayer, ScrollProgress } from "@/components/ui/effects";
+import { ThemeSync } from "@/components/ui/theme-select";
+import { THEME_BOOT_SCRIPT, THEME_COLORS } from "@/lib/theme";
 import { t } from "@/lib/i18n/sr";
 
 export const metadata: Metadata = {
@@ -25,7 +27,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f0b0c",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -33,7 +38,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="sr-Latn">
+    <html lang="sr-Latn" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-dvh">
         <a href="#sadrzaj" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-on-ink">
           {t.nav.skipToContent}
@@ -42,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ServiceWorkerRegistrar />
         <RippleLayer />
         <ScrollProgress />
+        <ThemeSync />
       </body>
     </html>
   );

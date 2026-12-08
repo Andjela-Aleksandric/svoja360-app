@@ -78,8 +78,8 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function 
           aria-label={aria["aria-label"]}
           aria-invalid={aria["aria-invalid"]}
           className={cn(
-            "group/sel ripple-host flex h-12 w-full min-w-0 items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-line bg-surface px-4 text-left text-[16px] text-ink md:text-[15px] outline-none transition-[border-color,box-shadow] duration-200",
-            "hover:border-line-strong focus-visible:border-ink focus-visible:ring-4 focus-visible:ring-accent-soft data-[state=open]:border-ink data-[state=open]:ring-4 data-[state=open]:ring-accent-soft",
+            "group/sel ripple-host flex h-12 w-full min-w-0 items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-line-strong bg-surface px-4 text-left text-[16px] text-ink md:text-[15px] outline-none transition-[border-color,box-shadow] duration-200",
+            "hover:border-ink focus-visible:border-ink focus-visible:ring-4 focus-visible:ring-accent-soft data-[state=open]:border-ink data-[state=open]:ring-4 data-[state=open]:ring-accent-soft",
             "disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted aria-[invalid=true]:border-danger",
             className,
           )}
@@ -105,7 +105,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function 
                   className="group/item relative flex min-h-10 cursor-pointer select-none items-center gap-2 rounded-[12px] py-2 pl-3 pr-9 text-[14.5px] text-ink outline-none transition-[background-color,padding] duration-150 data-[disabled]:opacity-40 data-[highlighted]:bg-hover data-[highlighted]:pl-4 data-[state=checked]:font-bold"
                 >
                   <S.ItemText>{o.label || "–"}</S.ItemText>
-                  <S.ItemIndicator className="absolute right-2.5 grid size-5 place-items-center rounded-full bg-mint">
+                  <S.ItemIndicator className="absolute right-2.5 grid size-5 place-items-center rounded-full bg-copper">
                     <Check className="size-3 text-ink" strokeWidth={3} />
                   </S.ItemIndicator>
                 </S.Item>

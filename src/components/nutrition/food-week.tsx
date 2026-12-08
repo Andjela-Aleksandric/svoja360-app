@@ -14,7 +14,7 @@ export function FoodWeek({ days, targets }: { days: DayTotals[]; targets: { kcal
   const cols: { k: "kcal" | "protein" | "carbs" | "fat"; label: string; target: number | null }[] = [
     { k: "kcal", label: "kcal", target: targets.kcal }, { k: "protein", label: "P", target: targets.protein }, { k: "carbs", label: "UH", target: targets.carbs }, { k: "fat", label: "M", target: targets.fat },
   ];
-  const tone = (v: number, target: number | null) => (!target ? "" : Math.abs(v / target - 1) <= 0.1 ? "text-mint-ink" : "text-accent");
+  const tone = (v: number, target: number | null) => (!target ? "" : Math.abs(v / target - 1) <= 0.1 ? "text-copper-ink" : "text-accent");
   return (
     <div className="-mx-2 overflow-x-auto px-2">
       <table className="w-full min-w-[560px] text-sm">

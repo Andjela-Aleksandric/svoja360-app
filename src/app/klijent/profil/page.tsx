@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { KeyRound, Smartphone } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { requireClient } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { listFiles, signFiles } from "@/lib/data/questionnaire";
@@ -10,6 +10,8 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
 import { WhatsAppButton } from "@/components/clients/wa-button";
 import { FilesGrid } from "@/components/files/files-grid";
+import { ThemeSelect } from "@/components/ui/theme-select";
+import { InstallButton } from "@/components/pwa/install-guide";
 
 export const metadata = { title: t.clientProfile.title };
 
@@ -59,8 +61,13 @@ export default async function ClientProfilePage() {
         <CardHeader title={t.clientProfile.account} />
         <CardBody className="grid gap-3 text-sm">
           <Link href="/nova-lozinka" className="flex items-center gap-2.5 font-semibold hover:text-accent"><KeyRound className="size-4 text-muted" />{t.clientProfile.changePassword}</Link>
-          <div className="flex gap-2.5 text-muted"><Smartphone className="mt-0.5 size-4 shrink-0" /><div className="grid gap-1"><span className="font-semibold text-ink">{t.clientProfile.installApp}</span><span>{t.clientProfile.installIos}</span><span>{t.clientProfile.installAndroid}</span></div></div>
+          <InstallButton />
         </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="Tema" description="Sistemska prati podešavanje telefona." />
+        <CardBody><ThemeSelect /></CardBody>
       </Card>
     </div>
   );

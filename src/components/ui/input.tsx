@@ -5,7 +5,7 @@ import { Select } from "./select";
 import { DateInput, TimeInput } from "./date-input";
 
 const fieldBase =
-  "w-full rounded-[14px] border-[1.5px] border-line bg-surface px-4 text-ink placeholder:text-faint transition-[border-color,box-shadow] duration-200 hover:border-line-strong focus:border-ink focus:outline-none focus:ring-4 focus:ring-accent-soft disabled:bg-subtle disabled:text-muted aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/10";
+  "w-full rounded-[14px] border-[1.5px] border-line-strong bg-surface px-4 text-ink placeholder:text-faint transition-[border-color,box-shadow] duration-200 hover:border-ink focus:border-ink focus:outline-none focus:ring-4 focus:ring-accent-soft disabled:bg-subtle disabled:text-muted aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/10";
 
 type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(({ className, ...props }, ref) => {

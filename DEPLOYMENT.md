@@ -17,6 +17,7 @@
 - [ ] Registrujemo domen pošiljaoca i potvrđujemo pristup njegovom DNS-u. Domen još nemamo.
 - [ ] Posle registracije povezujemo Scaleway Transactional Email Essential. Objavljujemo SPF i DKIM prema zapisima iz Scaleway konzole, uz DMARC. Proveravamo `Authentication-Results` zaglavlje primljene poruke i testiramo link i kod sa dve spoljne adrese.
 - [ ] [Nacrt uslova korišćenja i politike privatnosti](PRIVACY_DRAFT.md) prolazi pravnu proveru. Odobrene uslove i politiku privatnosti objavljujemo kao jednu verziju koju klijentkinja prihvata pri prvom ulasku. Pravni osnov za obradu podataka o zdravlju potvrđuje pravnik pre rada sa stvarnim podacima.
+- [ ] Na ekranu `/uslovi` (`src/app/(auth)/uslovi/page.tsx`) zamenjujemo razvojni tekst odobrenim. Brišemo napomenu „Nacrt za pravnu proveru. Namenjeno sintetičkim nalozima tokom razvoja.“ i, ako se tekst menja posle objave, podižemo `TERMS_VERSION` u aplikaciji i dozvoljenu verziju u `accept_client_terms` u bazi.
 - [ ] Produkcioni push i deploy čekaju Anđelino odobrenje.
 
 [Supabase regioni](https://supabase.com/docs/guides/platform/regions) · [Supabase planovi](https://supabase.com/pricing) · [Supabase kopije](https://supabase.com/docs/guides/platform/backups) · [Vercel uslovi](https://vercel.com/legal/terms)

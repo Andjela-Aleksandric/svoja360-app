@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils/cn";
 const tones = {
   neutral: "bg-subtle text-ink-2",
   accent: "bg-accent-soft text-accent",
-  success: "bg-mint-soft text-mint-ink",
-  mint: "bg-mint text-on-ink",
+  success: "bg-copper-soft text-copper-ink",
+  copper: "bg-copper text-on-ink",
   warning: "bg-warning-soft text-warning",
   danger: "bg-danger-soft text-danger",
   info: "bg-info-soft text-info",

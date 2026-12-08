@@ -10,7 +10,7 @@ export { RING_COLORS } from "./ring-colors";
  * Three concentric progress rings (strength outside, cardio, food inside).
  * Each fills as the week goes on; a value of 1 closes the ring, above 1 keeps going for a second lap.
  */
-export function Rings({ rings, size = 200, stroke, gap, track = "rgba(255,255,255,0.09)", className, delay = 0 }: {
+export function Rings({ rings, size = 200, stroke, gap, track = "color-mix(in srgb, var(--color-ink) 9%, transparent)", className, delay = 0 }: {
   rings: Ring[]; size?: number; stroke?: number; gap?: number; track?: string; className?: string; delay?: number;
 }) {
   const reduce = useReducedMotion();
@@ -38,7 +38,7 @@ export function Rings({ rings, size = 200, stroke, gap, track = "rgba(255,255,25
             )}
             {extra > 0 && (
               <motion.circle cx={c} cy={c} r={radius} fill="none" stroke={r.color} strokeWidth={sw} strokeLinecap="round" strokeDasharray={len}
-                style={{ filter: "brightness(1.25) drop-shadow(0 0 2px rgba(0,0,0,0.6))" }}
+                style={{ filter: "drop-shadow(0 0 2px color-mix(in srgb, var(--color-bg) 70%, transparent))" }}
                 initial={reduce ? false : { strokeDashoffset: len }} animate={{ strokeDashoffset: len * (1 - extra) }}
                 transition={{ duration: 0.9, delay: delay + 1 + i * 0.12, ease: [0.2, 0.7, 0.2, 1] }} />
             )}

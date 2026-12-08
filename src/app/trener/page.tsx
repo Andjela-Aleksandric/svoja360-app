@@ -36,7 +36,7 @@ export default async function CoachDashboard() {
         title={`${greeting()}, ${firstName(viewer.fullName ?? "")}`.replace(/, $/, "")}
         line={D.heroLine(stats.pending, urgent)}
         action={stats.pending > 0 ? (
-          <Link href="/trener/izvestaji" className="group/b ripple-host inline-flex h-12 items-center gap-2 rounded-full bg-accent px-5 text-sm font-bold text-on-ink transition-all hover:bg-mint hover:text-on-ink hover:shadow-[0_12px_30px_-10px_rgba(233,201,168,0.8)]">
+          <Link href="/trener/izvestaji" className="group/b ripple-host inline-flex h-12 items-center gap-2 rounded-full bg-accent px-5 text-sm font-bold text-on-ink transition-all hover:bg-accent-hover hover:text-on-ink hover:shadow-[var(--shadow-glow)]">
             {D.openReports}<ArrowUpRight className="size-4 transition-transform group-hover/b:-translate-y-0.5 group-hover/b:translate-x-0.5" />
           </Link>
         ) : undefined}
@@ -44,8 +44,8 @@ export default async function CoachDashboard() {
         <div className="stagger grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           <HeroStat label={D.heroToReview} value={stats.pending} href="/trener/izvestaji" accent={stats.pending ? "rasp" : undefined} hint={`${stats.reviewedThisWeek} ${D.reviewedCheckins.toLowerCase()}`} />
           <HeroStat label={D.heroAttention} value={urgent} accent={urgent ? "rasp" : undefined} hint={`${attention.length} ${t.common.total.toLowerCase()}`} />
-          <HeroStat label={D.heroWorkouts} value={week.workoutsDone} accent="mint" hint={week.compliance != null ? D.heroCompliance(week.compliance) : D.heroNoPlan}>
-            {week.compliance != null && <span className="mt-3 block h-1 overflow-hidden rounded-full bg-band-line"><span className="block h-full origin-left animate-[meter_1s_cubic-bezier(.2,.7,.2,1)_both] rounded-full bg-mint" style={{ width: `${week.compliance}%` }} /></span>}
+          <HeroStat label={D.heroWorkouts} value={week.workoutsDone} accent="copper" hint={week.compliance != null ? D.heroCompliance(week.compliance) : D.heroNoPlan}>
+            {week.compliance != null && <span className="mt-3 block h-1 overflow-hidden rounded-full bg-band-line"><span className="block h-full origin-left animate-[meter_1s_cubic-bezier(.2,.7,.2,1)_both] rounded-full bg-copper" style={{ width: `${week.compliance}%` }} /></span>}
           </HeroStat>
           <HeroStat label={D.heroKm} value={formatNumber(week.km, 1)} hint={D.heroRuns(week.runs)} />
         </div>
@@ -62,7 +62,7 @@ export default async function CoachDashboard() {
                   <span className="block truncate font-semibold transition-colors group-hover:text-accent">{r.client.full_name}</span>
                   <span className="mt-1 flex flex-wrap gap-1">
                     {r.items.map((it, k) => (
-                      <span key={k} className={cn("inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold", it.done ? "bg-mint-soft text-mint-ink" : it.kind === "strength" ? "bg-accent-soft text-accent" : "bg-subtle text-ink-2")}>
+                      <span key={k} className={cn("inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold", it.done ? "bg-copper-soft text-copper-ink" : it.kind === "strength" ? "bg-accent-soft text-accent" : "bg-subtle text-ink-2")}>
                         {it.done ? <Check className="size-3" strokeWidth={3} /> : it.kind === "strength" ? <Dumbbell className="size-3" /> : <Footprints className="size-3" />}
                         <span className="truncate">{it.title}</span>
                       </span>
@@ -129,9 +129,9 @@ export default async function CoachDashboard() {
             <CardBody className="stagger grid gap-1.5">
               {quick.map((q) => (
                 <Link key={q.href} href={q.href} className="group ripple-host flex h-12 items-center gap-3 rounded-[14px] border-[1.5px] border-line px-3.5 text-sm font-semibold transition-all duration-200 hover:border-ink hover:bg-ink hover:pl-4 hover:text-on-ink">
-                  <q.icon className="size-[18px] text-muted transition-colors group-hover:text-mint" />
+                  <q.icon className="size-[18px] text-muted transition-colors group-hover:text-copper" />
                   <span className="flex-1">{q.label}</span>
-                  <ArrowUpRight className="size-4 text-faint transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-mint" />
+                  <ArrowUpRight className="size-4 text-faint transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-copper" />
                 </Link>
               ))}
             </CardBody>
@@ -146,7 +146,7 @@ export default async function CoachDashboard() {
                 <ol className="stagger relative grid gap-3.5 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-line">
                   {activity.map((a) => (
                     <li key={a.id} className="group relative pl-6">
-                      <span className={cn("absolute left-0 top-1.5 size-[11px] rounded-full border-2 border-surface transition-transform group-hover:scale-150", a.kind === "workout" || a.kind === "run" ? "bg-mint-ink" : "bg-accent")} aria-hidden />
+                      <span className={cn("absolute left-0 top-1.5 size-[11px] rounded-full border-2 border-surface transition-transform group-hover:scale-150", a.kind === "workout" || a.kind === "run" ? "bg-copper-ink" : "bg-accent")} aria-hidden />
                       <Link href={a.href} className="block text-sm transition-colors hover:text-accent">
                         <span className="font-semibold">{a.clientName}</span> <span className="text-muted">· {D.activity[a.kind]}{a.detail ? `: ${a.detail}` : ""}</span>
                       </Link>
@@ -177,7 +177,7 @@ function BoardRow({ r }: { r: WeekRow }) {
         </span>
         <Cell label={D.colStrength} icon={<Dumbbell className="size-3.5" />}>
           {s && s.planned > 0 ? (
-            <><span className="tabular"><b className={cn(s.done >= s.planned && "text-mint-ink")}>{s.done}</b><span className="text-muted">/{s.planned}</span></span><Meter value={s.done} max={s.planned} className="mt-1.5" /></>
+            <><span className="tabular"><b className={cn(s.done >= s.planned && "text-copper-ink")}>{s.done}</b><span className="text-muted">/{s.planned}</span></span><Meter value={s.done} max={s.planned} className="mt-1.5" /></>
           ) : <span className="text-faint">–</span>}
         </Cell>
         <Cell label={D.colRunning} icon={<Footprints className="size-3.5" />}>
@@ -193,7 +193,7 @@ function BoardRow({ r }: { r: WeekRow }) {
         <Cell label={D.colWeight}>
           {w ? (
             <span className="inline-flex items-center gap-1.5 tabular"><b>{formatNumber(w.now, 1)}</b><span className="text-muted">kg</span>
-              {w.delta != null && <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono text-[10.5px]", w.delta < 0 ? "bg-mint-soft text-mint-ink" : w.delta > 0 ? "bg-accent-soft text-accent" : "bg-subtle text-muted")}><TrendIcon className="size-3" />{w.delta > 0 ? "+" : ""}{formatNumber(w.delta, 1)}</span>}
+              {w.delta != null && <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono text-[10.5px]", w.delta < 0 ? "bg-copper-soft text-copper-ink" : w.delta > 0 ? "bg-accent-soft text-accent" : "bg-subtle text-muted")}><TrendIcon className="size-3" />{w.delta > 0 ? "+" : ""}{formatNumber(w.delta, 1)}</span>}
             </span>
           ) : <span className="text-faint">–</span>}
         </Cell>

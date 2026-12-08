@@ -4,6 +4,24 @@ Ovo podiže lokalnu kopiju Supabase servisa bez Docker-a: PostgreSQL 16, Supabas
 PostgREST, Supabase Storage i mali gateway na `http://127.0.0.1:54321` (isti oblik URL-a kao pravi Supabase).
 Koristi se samo za razvoj i automatske testove. Produkcija koristi Supabase projekat.
 
+## macOS bez Docker-a
+
+Treba vam samo Homebrew: `brew install postgresql@16 postgrest`. Zatim iz korena repozitorijuma:
+
+```bash
+scripts/local-supabase/dev-stack.sh start   # prvi put pravi bazu, primenjuje migracije i ubacuje demo podatke
+set -a; source .local-supabase/app.env; set +a; npm run dev
+scripts/local-supabase/dev-stack.sh stop
+scripts/local-supabase/dev-stack.sh reset   # briše lokalnu bazu i fajlove pa sve podiže ispočetka
+```
+
+- Pravi Auth i Storage su ovde zamenjeni malim servisima iz ovog foldera (`auth-stub.js`, `storage-stub.js`).
+  Svaki poziv ide kroz bazu sa ulogom i JWT-om korisnika, pa RLS radi isto kao na Supabase-u.
+- Prijava je kodom `123456` za postojeće naloge `trener@demo.local` i `jelena@demo.local`. Trener odmah dobija
+  sesiju sa MFA (aal2). Ekrani za uključivanje MFA i slanje mejlova traže pravi Supabase Auth (Linux uputstvo ispod).
+- Storage sluša na portu 54333, jer macOS port 5000 drži za AirPlay. Fajlovi se čuvaju u `.local-supabase/storage`.
+- Sve što stack napravi (baza, ključevi, logovi, fajlovi) je u `.local-supabase/`, koji git ignoriše.
+
 ## Jednokratna priprema (Linux)
 
 ```bash

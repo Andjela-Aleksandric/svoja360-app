@@ -52,13 +52,11 @@ export function AppShell({ role, userName, badges, collapsed: initialCollapsed =
       {/* Desktop sidebar */}
       <aside className={cn("band sticky top-0 z-30 hidden h-dvh flex-col bg-band py-5 text-band-fg md:flex", collapsed ? "px-3" : "px-3")}>
         <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <span className="absolute -right-28 -top-28 size-72 rounded-full bg-[radial-gradient(closest-side,rgba(201,150,126,0.22),transparent)]" />
-          <span className="absolute -bottom-32 -left-24 size-72 rounded-full bg-[radial-gradient(closest-side,rgba(233,201,168,0.10),transparent)]" />
         </span>
         <div className={cn("relative mb-6 flex items-center", collapsed ? "flex-col gap-3" : "justify-between pl-3")}>
           <Link href={role === "coach" ? "/trener" : "/klijent"} title="NA FITNESS"><Logo size={26} inverted withText={!collapsed} /></Link>
           <button type="button" onClick={toggle} aria-label={collapsed ? t.nav.expand : t.nav.collapse} aria-expanded={!collapsed} title={`${collapsed ? t.nav.expand : t.nav.collapse} (Ctrl+B)`}
-            className="grid size-9 place-items-center rounded-full text-band-muted transition-colors hover:bg-band-2 hover:text-mint">
+            className="grid size-9 place-items-center rounded-full text-band-muted transition-colors hover:bg-band-2 hover:text-copper">
             <ToggleIcon className="size-[18px]" />
           </button>
         </div>
@@ -70,7 +68,7 @@ export function AppShell({ role, userName, badges, collapsed: initialCollapsed =
             return (
               <Link key={item.href} href={item.href} aria-current={on ? "page" : undefined} aria-label={collapsed ? item.label : undefined}
                 className={cn("group/nav relative flex h-11 items-center gap-3 rounded-[14px] text-[15px] font-semibold transition-colors", collapsed ? "justify-center px-0" : "px-3", on ? "text-band" : "text-band-muted hover:bg-band-2 hover:text-band-fg")}>
-                {on && <motion.span layoutId="sidebar-active" className="absolute inset-0 rounded-[14px] bg-mint" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                {on && <motion.span layoutId="sidebar-active" className="absolute inset-0 rounded-[14px] bg-copper" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
                 <Icon className="relative size-[19px] shrink-0 transition-transform duration-200 group-hover/nav:scale-110" />
                 {!collapsed && <span className="relative flex-1 truncate">{item.label}</span>}
                 {count ? <span className={cn("grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-ink tabular", collapsed ? "absolute right-1 top-1 h-4 min-w-4 px-1 text-[10px]" : "relative")}>{count}</span> : null}

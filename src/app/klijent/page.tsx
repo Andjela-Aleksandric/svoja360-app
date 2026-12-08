@@ -2,10 +2,9 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CalendarClock, Check, Dumbbell, Footprints, Trophy } from "lucide-react";
 import { requireClient } from "@/lib/auth";
 import { getClientTasks, getClientWeek, type WeekItem } from "@/lib/data/client-home";
-import { getMeasurements } from "@/lib/data/clients";
 import { t } from "@/lib/i18n/sr";
 import { cn } from "@/lib/utils/cn";
-import { firstName, formatDate, formatNumber, formatWeekdayDate, greeting, todayISO, addDays } from "@/lib/utils/format";
+import { firstName, formatDate, formatNumber, formatWeekdayDate, greeting, addDays } from "@/lib/utils/format";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { HeroBand, HeroStat } from "@/components/ui/hero";
 import { ProgressRing } from "@/components/ui/progress";
@@ -14,6 +13,7 @@ import { TrendChart } from "@/components/charts/trend-chart";
 import { WeekLegend, WeekStrip } from "@/components/plan/week-strip";
 import { TodayPanel } from "@/components/plan/today-panel";
 import { WeekRings } from "@/components/plan/week-rings";
+import { InstallGuide } from "@/components/pwa/install-guide";
 
 export const metadata = { title: t.nav.client.home };
 
@@ -22,14 +22,9 @@ const stepLabel = { initial: H.startInitial, initialContinue: H.continueInitial,
 
 export default async function ClientHome() {
   const viewer = await requireClient();
-  const [{ steps, checkin }, measurements, week] = await Promise.all([
-    getClientTasks(viewer.client.id, viewer.client.start_date), getMeasurements(viewer.client.id), getClientWeek(viewer.client.id, { historyWeeks: 1 }),
+  const [{ steps, checkin }, week] = await Promise.all([
+    getClientTasks(viewer.client.id, viewer.client.start_date), getClientWeek(viewer.client.id, { historyWeeks: 1 }),
   ]);
-  const today = todayISO();
-  const weights = [...measurements].reverse().filter((m) => m.weight_kg != null).slice(-12).map((m) => ({ date: m.measured_on, value: m.weight_kg }));
-  const sixWeeksAgo = addDays(today, -42);
-  const recent = weights.filter((w) => w.date >= sixWeeksAgo);
-  const delta = recent.length > 1 ? Math.round((Number(recent[recent.length - 1].value) - Number(recent[0].value)) * 10) / 10 : null;
   const s = week.strength, r = week.running;
   const left = s ? Math.max(0, s.planned - s.done) : 0;
   const hasPlan = !!(s || r || week.nutrition);
@@ -37,6 +32,7 @@ export default async function ClientHome() {
 
   return (
     <>
+      <div className="mb-4 empty:hidden"><InstallGuide /></div>
       <HeroBand
         eyebrow={`${H.heroEyebrow} · ${formatWeekdayDate(new Date())}`}
         title={`${greeting()}, ${firstName(viewer.client.full_name)}`}
@@ -45,12 +41,12 @@ export default async function ClientHome() {
         {hasPlan && (
           <div className="stagger grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
             {week.history[0] && (
-              <div className="col-span-2 rounded-[20px] border border-band-line bg-white/[0.03] p-4 transition-colors duration-300 hover:border-mint/40 sm:p-5">
+              <div className="col-span-2 rounded-[20px] border border-band-line bg-band-2 p-4 transition-colors duration-300 hover:border-accent sm:p-5">
                 <div className="mb-3 flex items-baseline justify-between gap-3"><span className="eyebrow text-[10px] text-band-muted">{t.rings.title}</span>{s && <span className="font-mono text-[10.5px] text-band-muted">{H.weekOf(s.weekNo, s.weeks)}</span>}</div>
                 <WeekRings week={week.history[0]} />
               </div>
             )}
-            <HeroStat label={H.checkinStatus} value={checkin.status === "submitted" || checkin.status === "reviewed" ? "✓" : checkin.status === "notDue" ? "–" : "!"} accent={checkin.status === "missing" || checkin.status === "draft" ? "rasp" : "mint"} hint={checkinText} href="/klijent/izvestaji" />
+            <HeroStat label={H.checkinStatus} value={checkin.status === "submitted" || checkin.status === "reviewed" ? "✓" : checkin.status === "notDue" ? "–" : "!"} accent={checkin.status === "missing" || checkin.status === "draft" ? "rasp" : "copper"} hint={checkinText} href="/klijent/izvestaji" />
             {week.nutrition && (
               <HeroStat label={H.todayNutrition} value={week.nutrition.kcal ? formatNumber(week.nutrition.kcal, 0) : "–"} hint={week.nutrition.kcal ? `kcal · ${t.nutrition.protein} ${week.nutrition.protein ?? "–"} g` : week.nutrition.name} href="/klijent/ishrana" />
             )}
@@ -90,27 +86,13 @@ export default async function ClientHome() {
 
       <div className="stagger grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader title={t.progress.weight}
-            description={delta != null ? H.weightChange(`${delta > 0 ? "+" : ""}${formatNumber(delta, 1)}`) : undefined}
-            action={<SeeAll href="/klijent/napredak" />} />
-          <CardBody>
-            {weights.length > 1 ? (
-              <>
-                <div className="mb-2 flex items-baseline gap-2"><span className="font-display text-[44px] leading-none tabular">{formatNumber(Number(weights[weights.length - 1].value), 1)}</span><span className="text-muted">kg</span></div>
-                <TrendChart data={weights} unit="kg" ariaLabel={t.progress.weight} height={190} />
-              </>
-            ) : <p className="text-sm text-muted">{t.progress.noData}</p>}
-          </CardBody>
-        </Card>
-
-        <Card>
-          <CardHeader title={H.bestLifts} action={<SeeAll href="/klijent/napredak" />} />
+          <CardHeader title={H.bestLifts} action={<SeeAll href="/klijent/napredak?tab=strength" />} />
           <CardBody>
             {week.prs.length === 0 ? <p className="text-sm text-muted">{H.noImprovements}</p> : (
               <ul className="stagger grid gap-1.5">
                 {week.prs.map((p, i) => (
                   <li key={p.name} className="row-hover group flex items-center gap-3 rounded-[14px] px-3 py-2.5">
-                    <span className={cn("grid size-9 shrink-0 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-[-10deg] group-hover:scale-110", i === 0 ? "bg-ink text-mint" : "bg-subtle text-muted")}><Trophy className="size-4" /></span>
+                    <span className={cn("grid size-9 shrink-0 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-[-10deg] group-hover:scale-110", i === 0 ? "bg-accent text-on-ink" : "bg-subtle text-muted")}><Trophy className="size-4" /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">{p.name}</span>
                       {p.e1rm != null && <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-muted">e1RM {formatNumber(p.e1rm, 1)} kg</span>}
@@ -141,7 +123,7 @@ export default async function ClientHome() {
                 { l: t.nutrition.fat, v: week.nutrition.fat, u: "g" },
               ].map((m, i) => (
                 <div key={m.l} className={cn("lift rounded-[16px] border border-line p-3.5 hover:border-ink", i === 0 && "band border-ink")}>
-                  <div className={cn("eyebrow text-[9.5px]", i === 0 && "text-mint")}>{m.l}</div>
+                  <div className={cn("eyebrow text-[9.5px]", i === 0 && "text-copper")}>{m.l}</div>
                   <div className="mt-1.5 font-display text-[28px] leading-none tabular">{m.v ?? "–"}<span className="text-[13px] opacity-60">{m.v != null && m.u ? ` ${m.u}` : ""}</span></div>
                 </div>
               ))}

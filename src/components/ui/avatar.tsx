@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils/cn";
 import { initials } from "@/lib/utils/format";
 
-const palette = ["bg-[#3a2822] text-[#e9c2ac]", "bg-[#2e2520] text-[#f0d6bb]", "bg-[#2a2228] text-[#d8c2cf]", "bg-[#2e2518] text-[#e8c07a]", "bg-[#2a2228] text-[#d8c2cf]"];
+const palette = ["bg-accent-soft text-accent", "bg-copper-soft text-copper-ink", "bg-subtle text-ink-2"];
 
 function hash(s: string) {
   let h = 0;

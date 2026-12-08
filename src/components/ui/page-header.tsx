@@ -28,9 +28,9 @@ export function PageHeader({ title, description, action, eyebrow, className }: {
   );
 }
 
-export function StatCard({ label, value, hint, icon, className, tone = "rasp" }: { label: string; value: React.ReactNode; hint?: React.ReactNode; icon?: React.ReactNode; className?: string; tone?: "rasp" | "mint" }) {
+export function StatCard({ label, value, hint, icon, className, tone = "rasp" }: { label: string; value: React.ReactNode; hint?: React.ReactNode; icon?: React.ReactNode; className?: string; tone?: "rasp" | "copper" }) {
   return (
-    <div className={cn("group/stat lift blob rounded-[22px] border border-line bg-surface p-5 shadow-[var(--shadow-card)] hover:border-ink", tone === "mint" && "blob-mint", className)}>
+    <div className={cn("group/stat lift blob rounded-[22px] border border-line bg-surface p-5 shadow-[var(--shadow-card)] hover:border-ink", tone === "copper" && "blob-copper", className)}>
       <div className="flex items-center justify-between gap-2">
         <span className="eyebrow">{label}</span>
         {icon && <span className="text-faint transition-all duration-500 group-hover/stat:rotate-[-8deg] group-hover/stat:scale-110 group-hover/stat:text-accent [&_svg]:size-4">{icon}</span>}

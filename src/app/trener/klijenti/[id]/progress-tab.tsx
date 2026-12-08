@@ -14,7 +14,7 @@ import { TrendChart } from "@/components/charts/trend-chart";
 import { CheckinTrends } from "@/components/checkins/checkin-trends";
 import { WeekRings } from "@/components/plan/week-rings";
 import { RingsHistory } from "@/components/plan/rings-history";
-import { RING_COLORS } from "@/components/plan/ring-colors";
+import { RING_COLORS, tint } from "@/components/plan/ring-colors";
 
 const P = t.coachProgress;
 const signed = (n: number, d = 1) => `${n > 0 ? "+" : ""}${formatNumber(n, d)}`;
@@ -69,7 +69,6 @@ export async function ProgressTab({ clientId }: { clientId: string }) {
     <div className="grid gap-4 [&>*]:min-w-0">
       {/* Consistency hero */}
       <section className="band relative isolate overflow-hidden rounded-[26px] p-5 sm:p-7">
-        <span aria-hidden className="pointer-events-none absolute -right-24 -top-28 -z-10 size-96 rounded-full bg-[radial-gradient(closest-side,rgba(201,150,126,0.22),transparent)]" />
         <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <div className="eyebrow eyebrow-line mb-4 text-band-muted">{P.thisWeek}</div>
@@ -77,10 +76,10 @@ export async function ProgressTab({ clientId }: { clientId: string }) {
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {kpis.map((k) => (
-              <div key={k.label} className="rounded-[18px] border border-band-line bg-white/[0.03] p-3.5 transition-all hover:-translate-y-0.5 hover:border-mint/40">
+              <div key={k.label} className="rounded-[18px] border border-band-line bg-band-2 p-3.5 transition-all hover:-translate-y-0.5 hover:border-accent">
                 <div className="eyebrow text-[9.5px] text-band-muted">{k.label}</div>
                 <div className="mt-1.5 font-display text-[30px] leading-none tabular">{k.value}</div>
-                {k.delta && <div className={cn("mt-1.5 font-mono text-[11px]", k.good == null ? "text-band-muted" : k.good ? "text-mint" : "text-gold")}>{k.delta}</div>}
+                {k.delta && <div className={cn("mt-1.5 font-mono text-[11px]", k.good == null ? "text-band-muted" : k.good ? "text-success" : "text-warning")}>{k.delta}</div>}
               </div>
             ))}
           </div>
@@ -122,7 +121,7 @@ export async function ProgressTab({ clientId }: { clientId: string }) {
               return (
                 <div key={p.exercise_id} className="rounded-[18px] border border-line p-4">
                   <div className="truncate font-bold">{exName.get(p.exercise_id) ?? ""}</div>
-                  <div className="mt-1 flex items-baseline gap-2"><span className="font-display text-[30px] leading-none tabular">{formatNumber(s.at(-1)!.value, 1)} kg</span><span className={cn("font-mono text-[12px]", gain >= 0 ? "text-mint-ink" : "text-accent")}>{signed(gain)} kg</span></div>
+                  <div className="mt-1 flex items-baseline gap-2"><span className="font-display text-[30px] leading-none tabular">{formatNumber(s.at(-1)!.value, 1)} kg</span><span className={cn("font-mono text-[12px]", gain >= 0 ? "text-copper-ink" : "text-accent")}>{signed(gain)} kg</span></div>
                   <div className="mt-2"><TrendChart data={s} unit="kg" height={120} ariaLabel={exName.get(p.exercise_id) ?? ""} color={RING_COLORS.light.strength} /></div>
                 </div>
               );
@@ -145,7 +144,6 @@ function Heatmap({ rows }: { rows: WeekHistoryRow[] }) {
     { label: t.rings.food, color: c.food, get: (w) => w.rings.food, text: (w) => (w.rings.food == null ? "–" : `${w.foodOnTarget}/7`) },
     { label: t.profile.overview.colCheckin, color: c.strength, get: (w) => (w.checkin === "sent" ? 1 : w.checkin === "missing" ? 0 : null), text: (w) => (w.checkin === "sent" ? "✓" : w.checkin === "missing" ? "✕" : "·") },
   ];
-  const hex = (h: string, a: number) => { const n = parseInt(h.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
   return (
     <div className="-mx-2 overflow-x-auto px-2">
       <table className="w-full min-w-[720px] border-separate border-spacing-1 text-[12.5px]">
@@ -158,12 +156,12 @@ function Heatmap({ rows }: { rows: WeekHistoryRow[] }) {
               <th className="pr-2 text-left text-[13px] font-semibold"><span className="mr-2 inline-block size-2.5 rounded-full align-middle" style={{ background: l.color }} />{l.label}</th>
               {weeks.map((w) => {
                 const v = l.get(w);
-                const a = v == null ? 0 : 0.12 + Math.min(1, v) * 0.78;
-                const dark = v != null && Math.min(1, v) > 0.55;
+                // Two levels keep the number readable in both themes: full colour with on-ink text, or a light tint with ink text.
+                const strong = v != null && Math.min(1, v) > 0.55;
                 return (
                   <td key={w.start} title={v == null ? "–" : `${Math.round(Math.min(v, 1.25) * 100)}%`}
                     className={cn("h-11 rounded-[10px] text-center font-semibold tabular transition-transform hover:scale-105", v == null && "bg-subtle text-faint")}
-                    style={v == null ? undefined : { background: hex(l.color, a), color: dark && l.color !== c.cardio ? "#fff" : "#0E0C10" }}>
+                    style={v == null ? undefined : strong ? { background: l.color, color: "var(--color-on-ink)" } : { background: tint(l.color, 0.35), color: "var(--color-ink)" }}>
                     {l.text(w)}
                   </td>
                 );

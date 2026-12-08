@@ -28,7 +28,7 @@ export function MeasurementsPanel({ clientId, rows, canDelete = true }: { client
   const [deleting, setDeleting] = useState<MeasurementRow | null>(null);
   const [pending, start] = useTransition();
   const available = cols.filter((c) => rows.some((r) => r[c] != null));
-  const [metric, setMetric] = useState<Metric>(available[0] ?? "weight_kg");
+  const [metric, setMetric] = useState<Metric>(available.find((m) => m !== "weight_kg") ?? available[0] ?? "waist_cm");
   const series = [...rows].reverse().filter((r) => r[metric] != null).map((r) => ({ date: r.measured_on, value: r[metric] }));
   const first = series[0]?.value ?? null;
   const last = series.at(-1)?.value ?? null;

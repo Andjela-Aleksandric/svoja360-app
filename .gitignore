@@ -8,3 +8,6 @@ out
 next-env.d.ts
 .DS_Store
 coverage
+
+# Local Supabase stand-in (scripts/local-supabase/dev-stack.sh)
+.local-supabase/

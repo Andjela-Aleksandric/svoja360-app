@@ -39,7 +39,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 i.tone === "error" ? "bg-danger text-on-ink" : "bg-ink text-on-ink",
               )}
             >
-              {i.tone === "success" && <CheckCircle2 className="size-4 text-mint" />}
+              {i.tone === "success" && <CheckCircle2 className="size-4 text-copper" />}
               {i.tone === "error" && <AlertCircle className="size-4" />}
               {i.tone === "info" && <Info className="size-4" />}
               {i.message}

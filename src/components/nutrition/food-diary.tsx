@@ -58,7 +58,7 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
             return (
               <Link key={d} href={future ? "#" : href(d)} aria-current={on ? "date" : undefined} aria-disabled={future}
                 className={cn("grid place-items-center rounded-[14px] py-1.5 transition-all", on ? "bg-ink text-on-ink" : "hover:bg-hover", future && "pointer-events-none opacity-35", d === today && !on && "ring-[1.5px] ring-inset ring-accent")}>
-                <span className={cn("font-mono text-[9.5px] uppercase tracking-[0.08em]", on ? "text-mint" : "text-muted")}>{t.weekdaysShort[i]}</span>
+                <span className={cn("font-mono text-[9.5px] uppercase tracking-[0.08em]", on ? "text-copper" : "text-muted")}>{t.weekdaysShort[i]}</span>
                 <span className="text-[15px] font-bold tabular">{Number(d.slice(8))}</span>
               </Link>
             );
@@ -70,12 +70,11 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
 
       {/* Summary */}
       <section className="band relative isolate overflow-hidden rounded-[26px] p-5 sm:p-7">
-        <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 -z-10 size-80 rounded-full bg-[radial-gradient(closest-side,rgba(233,201,168,0.10),transparent)]" />
         <div className="eyebrow eyebrow-line mb-4 text-band-muted">{label}</div>
         <div className="grid items-center gap-6 sm:grid-cols-[auto_1fr]">
           <div className="flex items-center justify-center gap-5 sm:justify-start">
             <div className="hidden text-center sm:block"><div className="font-display text-[34px] leading-none tabular">{Math.round(total.kcal)}</div><div className="eyebrow mt-1 text-[9.5px] text-band-muted">{L.eaten}</div></div>
-            <ProgressRing value={total.kcal} max={targets.kcal || Math.max(total.kcal, 1)} size={164} stroke={11} tone={left != null && left < 0 ? "accent" : "mint"} track="var(--color-band-line)">
+            <ProgressRing value={total.kcal} max={targets.kcal || Math.max(total.kcal, 1)} size={164} stroke={11} tone={left != null && left < 0 ? "accent" : "copper"} track="var(--color-band-line)">
               <div>
                 <div className="font-display text-[42px] leading-none tabular">{left != null ? Math.abs(Math.round(left)) : Math.round(total.kcal)}</div>
                 <div className="eyebrow mt-1 text-[9.5px] text-band-muted">{left == null ? "kcal" : left >= 0 ? L.left : L.over}</div>
@@ -88,9 +87,9 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
               <div><div className="font-display text-[26px] leading-none tabular">{Math.round(total.kcal)}</div><div className="eyebrow mt-1 text-[9.5px] text-band-muted">{L.eaten}</div></div>
               <div><div className="font-display text-[26px] leading-none tabular">{targets.kcal ?? "–"}</div><div className="eyebrow mt-1 text-[9.5px] text-band-muted">{L.goal}</div></div>
             </div>
-            <MacroBar label={t.nutrition.protein} v={total.protein} target={targets.protein} color="bg-[#e7a08c]" />
-            <MacroBar label={t.nutrition.carbs} v={total.carbs} target={targets.carbs} color="bg-mint" />
-            <MacroBar label={t.nutrition.fat} v={total.fat} target={targets.fat} color="bg-[#d8b27a]" />
+            <MacroBar label={t.nutrition.protein} v={total.protein} target={targets.protein} color="bg-ring-strength" />
+            <MacroBar label={t.nutrition.carbs} v={total.carbs} target={targets.carbs} color="bg-ring-cardio" />
+            <MacroBar label={t.nutrition.fat} v={total.fat} target={targets.fat} color="bg-ring-food" />
           </div>
         </div>
       </section>
@@ -144,7 +143,7 @@ export function FoodDiary({ date, today, entries, water, targets, foods, recent,
             return (
               <button key={i} type="button" aria-label={`${(i + 1) * GLASS} ml`} aria-pressed={full}
                 onClick={() => { const next = full && waterMl < (i + 2) * GLASS ? i * GLASS : (i + 1) * GLASS; setWaterMl(next); run(() => setWaterAction(date, next)); }}
-                className={cn("grid h-11 place-items-center rounded-[10px] border-[1.5px] transition-all hover:-translate-y-0.5", full ? "animate-pop border-[#d8b27a] bg-[#1b2230] text-[#a9bfe6]" : "border-line text-faint hover:border-[#d8b27a] hover:text-[#d8b27a]")}>
+                className={cn("grid h-11 place-items-center rounded-[10px] border-[1.5px] transition-all hover:-translate-y-0.5", full ? "animate-pop border-info bg-info-soft text-info" : "border-line text-faint hover:border-info hover:text-info")}>
                 <Droplet className={cn("size-4", full && "fill-current")} />
               </button>
             );

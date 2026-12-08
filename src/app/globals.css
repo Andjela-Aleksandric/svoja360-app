@@ -1,42 +1,45 @@
 @import "tailwindcss";
 
 /*
-  Design tokens. Warm off-white base, near-black ink, one restrained accent (raspberry).
-  Success / warning / danger only where state needs it.
+  Design tokens. Dark is the default; [data-theme="light"] swaps the same names.
+  Accents come only from the NA FITNESS logo: rose copper (accent) and the deeper
+  copper of the wave shadow (copper). Status colours appear only where state needs them.
+  Contrast pairs are checked against WCAG AA before changing any value here.
 */
 @theme {
-  /* NA FITNESS: near-black warm base, rose-gold for action, champagne for progress.
-     Same tones as the logo and the Instagram highlights. */
-  --color-bg: #0f0b0c;
-  --color-surface: #18120f;
-  --color-subtle: #221a18;
-  --color-hover: #2a201d;
-  --color-ink: #f4e9e1;
-  --color-ink-2: #e3d2c6;
-  --color-muted: #b3a196;
-  --color-faint: #85756c;
-  --color-line: #2f2522;
-  --color-line-strong: #4a3a34;
-  --color-on-ink: #120d0e;
-  --color-accent: #c9967e;
-  --color-accent-hover: #ddb09a;
-  --color-accent-soft: #3a2822;
-  --color-mint: #e9c9a8;
-  --color-mint-ink: #f0d6bb;
-  --color-mint-soft: #2e2520;
-  --color-band: #0a0708;
-  --color-band-2: #15100f;
-  --color-band-fg: #f6ebe3;
-  --color-band-muted: #a89488;
-  --color-band-line: #2c221f;
-  --color-success: #a8d5b5;
-  --color-success-soft: #1d2a22;
-  --color-warning: #e8c07a;
-  --color-warning-soft: #2e2518;
-  --color-danger: #ef8f86;
-  --color-danger-soft: #331b19;
-  --color-info: #a9bfe6;
-  --color-info-soft: #1b2230;
+  --color-bg: #000000;
+  --color-surface: #0c0a09;
+  --color-subtle: #16120f;
+  --color-hover: #201a16;
+  --color-ink: #faf6f3;
+  --color-ink-2: #e8ded8;
+  --color-muted: #bcaea6;
+  --color-faint: #a09189;
+  --color-line: #4a3c34;
+  --color-line-strong: #7a675d;
+  --color-on-ink: #000000;
+  --color-accent: #d6a585;
+  --color-accent-hover: #e6bea3;
+  --color-accent-soft: #2a1c15;
+  --color-copper: #a87252;
+  --color-copper-ink: #d0a284;
+  --color-copper-soft: #221610;
+  --color-band: #0c0a09;
+  --color-band-2: #16120f;
+  --color-band-fg: #faf6f3;
+  --color-band-muted: #bcaea6;
+  --color-band-line: #4a3c34;
+  --color-success: #7dd3a0;
+  --color-success-soft: #0d2217;
+  --color-warning: #ff9f66;
+  --color-warning-soft: #2c1408;
+  --color-danger: #ff8a80;
+  --color-danger-soft: #2e0f0d;
+  --color-info: #9cc0ff;
+  --color-info-soft: #0d182c;
+  --color-ring-strength: #d6a585;
+  --color-ring-cardio: #a87252;
+  --color-ring-food: #f2e4da;
 
   --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Jost", "Futura", "Avenir Next", ui-sans-serif, sans-serif;
@@ -53,11 +56,54 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
 
-  --shadow-card: 0 1px 0 rgba(255, 235, 220, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-pop: 0 24px 50px -20px rgba(0, 0, 0, 0.8);
-  --shadow-glow: 0 14px 30px -14px rgba(201, 150, 126, 0.7);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 24px 50px -20px rgba(0, 0, 0, 0.9);
+  --shadow-glow: 0 14px 30px -14px color-mix(in srgb, var(--color-accent) 60%, transparent);
 
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-subtle: #f7f3f1;
+  --color-hover: #f0e9e5;
+  --color-ink: #120d0b;
+  --color-ink-2: #2c231f;
+  --color-muted: #5a4d46;
+  --color-faint: #6b5d55;
+  --color-line: #d6c8c1;
+  --color-line-strong: #8c7a71;
+  --color-on-ink: #ffffff;
+  --color-accent: #8a5536;
+  --color-accent-hover: #72432a;
+  --color-accent-soft: #f6ebe4;
+  --color-copper: #5c3a29;
+  --color-copper-ink: #7a4a30;
+  --color-copper-soft: #f4e8e0;
+  --color-band: #f8f4f1;
+  --color-band-2: #f1eae6;
+  --color-band-fg: #120d0b;
+  --color-band-muted: #5a4d46;
+  --color-band-line: #d6c8c1;
+  --color-success: #13693b;
+  --color-success-soft: #e6f4ec;
+  --color-warning: #b23f0a;
+  --color-warning-soft: #fdeee5;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-info: #1d4ed8;
+  --color-info-soft: #e8eefd;
+  --color-ring-strength: #94603f;
+  --color-ring-cardio: #5c3a29;
+  --color-ring-food: #1c1512;
+  --shadow-card: 0 1px 2px rgba(18, 13, 11, 0.06);
+  --shadow-pop: 0 24px 50px -24px rgba(18, 13, 11, 0.35);
 }
 
 @layer base {
@@ -66,9 +112,7 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    background: radial-gradient(1200px 700px at 30% -10%, #241a1a 0%, transparent 60%), var(--color-bg);
-    background-attachment: fixed;
-    color-scheme: dark;
+    background: var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
@@ -79,7 +123,7 @@
     line-height: 1.55;
   }
   ::selection {
-    background: #5a3e33;
+    background: var(--color-accent-soft);
     color: var(--color-ink);
   }
   :focus-visible {
@@ -136,7 +180,7 @@
   }
 }
 .skeleton {
-  background: linear-gradient(90deg, var(--color-subtle) 0px, #2c2320 120px, var(--color-subtle) 240px);
+  background: linear-gradient(90deg, var(--color-subtle) 0px, var(--color-hover) 120px, var(--color-subtle) 240px);
   background-size: 800px 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
@@ -213,7 +257,7 @@
   transition: transform 0.22s var(--ease-out-soft), box-shadow 0.22s var(--ease-out-soft), border-color 0.22s ease;
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(201, 150, 126, 0.25);
+    box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.5), 0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent);
   }
   &:active {
     transform: translateY(0) scale(0.99);
@@ -229,7 +273,7 @@
     position: absolute;
     inset: 0;
     width: 40%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-ink) 10%, transparent), transparent);
     transform: translateX(-120%) skewX(-18deg);
     pointer-events: none;
   }
@@ -260,7 +304,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Website look: serif display headings, mono labels, raspberry/mint details.
+   Website look: display headings, mono labels, copper details.
    --------------------------------------------------------------------------- */
 @utility font-display {
   font-family: var(--font-display);
@@ -275,7 +319,7 @@
   color: var(--color-muted);
 }
 
-/* Headline words rise one by one; hovering a word lifts it in raspberry. */
+/* Headline words rise one by one; hovering a word lifts it in the accent colour. */
 @keyframes word {
   from { opacity: 0; transform: translateY(0.4em) rotate(2deg); }
   to { opacity: 1; transform: none; }
@@ -288,7 +332,6 @@
 }
 @media (hover: hover) {
   .words .w:hover { transform: translateY(-4px); color: var(--color-accent); }
-  .band .words .w:hover { color: var(--color-mint); }
 }
 
 /* Eyebrow with a line that draws in and grows on hover. */
@@ -302,7 +345,6 @@
   animation: line-in 0.9s var(--ease-out-soft) 0.15s both;
   transition: width 0.5s var(--ease-out-soft);
 }
-.band .eyebrow-line::before { background: var(--color-mint); }
 header:hover .eyebrow-line::before, .group:hover > .eyebrow-line::before { width: 54px; }
 @keyframes line-in { from { width: 0; } }
 
@@ -328,7 +370,7 @@ header:hover .eyebrow-line::before, .group:hover > .eyebrow-line::before { width
   }
   &:hover::before { transform: scale(1.2); opacity: 1; }
 }
-.blob-mint { --blob: var(--color-mint-soft); }
+.blob-copper { --blob: var(--color-copper-soft); }
 
 /* Dark focus panels. */
 .band { background: var(--color-band); color: var(--color-band-fg); }
@@ -355,7 +397,7 @@ header:hover .eyebrow-line::before, .group:hover > .eyebrow-line::before { width
   height: 3px;
   z-index: 70;
   transform-origin: left;
-  background: linear-gradient(90deg, #a8735e, #f6dccb 50%, #c9967e);
+  background: var(--color-accent);
   pointer-events: none;
 }
 
@@ -375,7 +417,7 @@ header:hover .eyebrow-line::before, .group:hover > .eyebrow-line::before { width
 
 @keyframes meter { from { transform: scaleX(0); } }
 
-/* Table rows that slide a raspberry bar in on hover. */
+/* Table rows that slide an accent bar in on hover. */
 .row-hover { position: relative; transition: background-color .2s; }
 .row-hover::before {
   content: ""; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3px; border-radius: 3px;
@@ -389,15 +431,8 @@ header:hover .eyebrow-line::before, .group:hover > .eyebrow-line::before { width
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
 }
 
-/* Rose-gold metallic text and hairlines (logo look). */
-@utility text-gold {
-  background: linear-gradient(120deg, #f6dccb, #c9967e 45%, #e9c2ac 70%, #a8735e);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
 @utility tracking-brand {
   letter-spacing: 0.24em;
   text-transform: uppercase;
 }
-.band { background: radial-gradient(900px 400px at 20% 0%, #2a1f1e, transparent 70%), var(--color-band); box-shadow: inset 0 0 0 1px rgba(201, 150, 126, 0.18); }
+.band { box-shadow: inset 0 0 0 1px var(--color-band-line); }

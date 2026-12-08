@@ -208,7 +208,7 @@ export function QuestionnaireForm({
         </motion.div>
       </AnimatePresence>
 
-      <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-10 mt-5 flex items-center gap-2 rounded-[20px] bg-bg/90 py-2 backdrop-blur md:bottom-4">
+      <div className="mt-6 flex items-center gap-2 border-t border-line pt-4">
         {step > 0 && <Button type="button" variant="secondary" onClick={() => go(step - 1, false)} disabled={saving || submitting} aria-label={t.common.back}><ArrowLeft className="size-4" /><span className="hidden sm:inline">{t.common.back}</span></Button>}
         {!locked && step < totalSteps - 1 && <Button type="button" variant="ghost" onClick={saveAndExit} disabled={saving || submitting} className="hidden sm:inline-flex">{t.questionnaire.saveDraft}</Button>}
         <div className="flex-1" />

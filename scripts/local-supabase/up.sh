@@ -33,14 +33,14 @@ if [ "$NEW" = "1" ]; then
   ./auth migrate > logs/auth-migrate.log 2>&1
 fi
 setsid nohup ./auth serve > logs/auth.log 2>&1 < /dev/null &
-export SERVER_PORT=5000 SERVER_HOST=127.0.0.1 AUTH_JWT_SECRET="$JWT_SECRET" AUTH_JWT_ALGORITHM=HS256 ANON_KEY="$ANON_KEY" SERVICE_KEY="$SERVICE_KEY" \
+export STORAGE_PORT=${STORAGE_PORT:-54333} SERVER_PORT=${STORAGE_PORT:-54333} SERVER_HOST=127.0.0.1 AUTH_JWT_SECRET="$JWT_SECRET" AUTH_JWT_ALGORITHM=HS256 ANON_KEY="$ANON_KEY" SERVICE_KEY="$SERVICE_KEY" \
   DATABASE_URL="postgres://supabase_storage_admin:postgres@127.0.0.1:54322/postgres" DB_INSTALL_ROLES=false DB_ANON_ROLE=anon \
   DB_SERVICE_ROLE=service_role DB_AUTHENTICATED_ROLE=authenticated DB_SUPER_USER=supabase_storage_admin STORAGE_BACKEND=file \
   STORAGE_FILE_BACKEND_PATH=/opt/sb/storage-data FILE_STORAGE_BACKEND_PATH=/opt/sb/storage-data TENANT_ID=stub REGION=local GLOBAL_S3_BUCKET=stub \
   UPLOAD_FILE_SIZE_LIMIT=52428800 UPLOAD_FILE_SIZE_LIMIT_STANDARD=52428800 PG_QUEUE_ENABLE=false IMAGE_TRANSFORMATION_ENABLED=false \
   RATE_LIMITER_ENABLED=false LOG_LEVEL=warn SERVER_ADMIN_API_KEYS=x AUTH_ENCRYPTION_KEY=x NODE_ENV=production
 (cd storage && nohup node dist/start/server.js > ../logs/storage.log 2>&1 &)
-for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:5000/status && break; sleep 0.5; done
+for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:$SERVER_PORT/status && break; sleep 0.5; done
 if [ "$NEW" = "1" ]; then
   for f in $APP/supabase/migrations/*.sql; do echo "migrate $(basename $f)"; $PG -f "$f"; done
   $PG -f bootstrap-post.sql
@@ -60,4 +60,4 @@ setsid nohup node gateway.js > logs/gateway.log 2>&1 &
 sleep 1.5
 echo "auth: $(curl -s http://127.0.0.1:54321/auth/v1/health | head -c 80)"
 echo "rest: $(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $ANON_KEY" http://127.0.0.1:54321/rest/v1/)"
-echo "storage: $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5000/status)"
+echo "storage: $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$SERVER_PORT/status)"

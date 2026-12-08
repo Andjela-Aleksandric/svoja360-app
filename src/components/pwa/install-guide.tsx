@@ -1,25 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download } from "lucide-react";
+import { Check, Download, Smartphone, X } from "lucide-react";
 
 type InstallPrompt = Event & { prompt(): Promise<void> };
 
-export function InstallGuide() {
-  const [inBrowser, setInBrowser] = useState(false);
+const DISMISSED_KEY = "install-hint-dismissed";
+
+function useInstallState() {
+  const [installed, setInstalled] = useState(true);
   const [apple, setApple] = useState(false);
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
-  const [expanded, setExpanded] = useState(true);
 
   useEffect(() => {
-    const mode = window.matchMedia("(display-mode: standalone)");
-    const installed = () => mode.matches || (navigator as Navigator & { standalone?: boolean }).standalone;
-    const sync = () => setInBrowser(!installed());
+    const mode = matchMedia("(display-mode: standalone)");
+    const sync = () => setInstalled(mode.matches || !!(navigator as Navigator & { standalone?: boolean }).standalone);
     const capture = (event: Event) => {
       event.preventDefault();
       setPrompt(event as InstallPrompt);
     };
-    const finish = () => setInBrowser(false);
+    const finish = () => setInstalled(true);
 
     setApple(/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
     sync();
@@ -33,31 +33,60 @@ export function InstallGuide() {
     };
   }, []);
 
-  if (!inBrowser) return null;
+  const install = prompt ? () => { void prompt.prompt(); setPrompt(null); } : null;
+  const steps = apple
+    ? "U Safariju izaberi Deli, pa Dodaj na početni ekran."
+    : "U meniju pregledača izaberi Instaliraj aplikaciju ili Dodaj na početni ekran.";
+  return { installed, install, steps };
+}
+
+/** Shown only on the client home page, until the app is installed or the hint is closed. */
+export function InstallGuide() {
+  const { installed, install, steps } = useInstallState();
+  const [dismissed, setDismissed] = useState(true);
+
+  useEffect(() => {
+    try { setDismissed(localStorage.getItem(DISMISSED_KEY) === "1"); } catch { setDismissed(false); }
+  }, []);
+
+  if (installed || dismissed) return null;
+
+  function close() {
+    setDismissed(true);
+    try { localStorage.setItem(DISMISSED_KEY, "1"); } catch { /* hidden for this visit only */ }
+  }
 
   return (
-    <aside className="mb-4 rounded-2xl border border-line-strong bg-surface p-4 text-sm" aria-label="Instalacija aplikacije">
-      <p className="font-semibold text-ink">Za trening bez signala koristi instaliranu aplikaciju. Pregledač može da obriše plan i lokalne unose.</p>
-      {expanded && (
-        <p id="installation-steps" className="mt-1 text-ink-2">
-          {apple
-            ? "Otvori aplikaciju u Safariju, izaberi Deli, pa Dodaj na početni ekran."
-            : "U Chrome meniju izaberi Instaliraj aplikaciju ili Dodaj na početni ekran."}
-        </p>
-      )}
-      <div className="mt-1 flex flex-wrap gap-2">
-        {prompt && (
-          <button type="button" onClick={() => { void prompt.prompt(); setPrompt(null); }}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold text-accent">
-            <Download className="size-4" aria-hidden /> Instaliraj
-          </button>
-        )}
-        <button type="button" className="min-h-11 rounded-lg px-2 font-semibold text-ink-2"
-          aria-expanded={expanded} aria-controls={expanded ? "installation-steps" : undefined}
-          onClick={() => setExpanded(!expanded)}>
-          {expanded ? "Sakrij korake" : "Prikaži korake"}
+    <aside className="relative rounded-[20px] border border-line bg-surface p-4 pr-12 text-sm" aria-label="Instalacija aplikacije">
+      <p className="font-semibold text-ink">Instaliraj aplikaciju da trening radi i bez signala.</p>
+      <p className="mt-1 text-ink-2">{steps}</p>
+      {install && (
+        <button type="button" onClick={install} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 font-semibold text-on-ink">
+          <Download className="size-4" aria-hidden />Instaliraj
         </button>
-      </div>
+      )}
+      <button type="button" onClick={close} aria-label="Zatvori" className="absolute right-2 top-2 grid size-11 place-items-center rounded-full text-muted hover:bg-hover hover:text-ink">
+        <X className="size-4" aria-hidden />
+      </button>
     </aside>
+  );
+}
+
+/** Single install entry in the profile. */
+export function InstallButton() {
+  const { installed, install, steps } = useInstallState();
+  const [open, setOpen] = useState(false);
+
+  if (installed) {
+    return <p className="flex items-center gap-2.5 text-muted"><Check className="size-4 text-success" aria-hidden />Aplikacija je instalirana na ovom telefonu.</p>;
+  }
+  return (
+    <div className="grid gap-1.5">
+      <button type="button" onClick={install ?? (() => setOpen((v) => !v))} aria-expanded={install ? undefined : open}
+        className="flex min-h-11 items-center gap-2.5 text-left font-semibold hover:text-accent">
+        <Smartphone className="size-4 text-muted" aria-hidden />Instaliraj aplikaciju na telefon
+      </button>
+      {open && <p className="pl-[26px] text-muted">{steps}</p>}
+    </div>
   );
 }
