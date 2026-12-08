@@ -55,7 +55,7 @@ export async function getCoachDashboard() {
   const strengthIds = active.map((c) => c.programs.strength?.id).filter(Boolean) as string[];
   const runningIds = active.map((c) => c.programs.running?.id).filter(Boolean) as string[];
   const none = ["00000000-0000-0000-0000-000000000000"];
-  const [pending, reviewedWeek, lastAnswers, sessions, runs, subs, weights, weekSessions, weekRuns, tWeeks, tDays, rWeeks, history, rWorkouts] = await Promise.all([
+  const [pending, reviewedWeek, lastAnswers, healthSignals, sessions, runs, subs, weights, weekSessions, weekRuns, tWeeks, tDays, rWeeks, history, rWorkouts] = await Promise.all([
     supabase.from("questionnaire_submissions").select("id", { count: "exact", head: true }).eq("kind", "checkin").eq("status", "submitted"),
     supabase.from("questionnaire_submissions").select("id", { count: "exact", head: true }).eq("kind", "checkin").eq("status", "reviewed").gte("reviewed_at", `${thisMonday}T00:00:00`),
     supabase
@@ -64,7 +64,8 @@ export async function getCoachDashboard() {
       .eq("submission.kind", "checkin")
       .eq("submission.period_start", period.start)
       .in("submission.status", ["submitted", "reviewed"])
-      .in("question.code", ["strength_pain", "stress", "nutrition_adherence"]),
+      .eq("question.code", "nutrition_adherence"),
+    supabase.rpc("training_health_signals", { p_period_start: period.start }),
     supabase.from("workout_sessions").select("id, client_id, name, finished_at").eq("status", "completed").order("finished_at", { ascending: false }).limit(10),
     supabase.from("running_activities").select("id, client_id, distance_m, created_at").order("created_at", { ascending: false }).limit(10),
     supabase.from("questionnaire_submissions").select("id, client_id, kind, submitted_at").neq("status", "draft").not("submitted_at", "is", null).order("submitted_at", { ascending: false }).limit(10),
@@ -84,11 +85,16 @@ export async function getCoachDashboard() {
   type AnswerRow = { value: unknown; question: { code: string }; submission: { id: string; client_id: string } };
   for (const a of (lastAnswers.data ?? []) as unknown as AnswerRow[]) {
     const set = flags.get(a.submission.client_id) ?? new Set<AttentionReason>();
-    if (a.question.code === "strength_pain" && a.value === true) set.add("pain");
-    if (a.question.code === "stress" && Number(a.value) >= 8) set.add("highStress");
     if (a.question.code === "nutrition_adherence" && Number(a.value) <= 4) set.add("lowAdherence");
     flags.set(a.submission.client_id, set);
     checkinIdBy.set(a.submission.client_id, a.submission.id);
+  }
+
+  for (const signal of (healthSignals.data ?? []) as { submission_id: string; client_id: string; reason: "pain" | "highStress" }[]) {
+    const set = flags.get(signal.client_id) ?? new Set<AttentionReason>();
+    set.add(signal.reason);
+    flags.set(signal.client_id, set);
+    checkinIdBy.set(signal.client_id, signal.submission_id);
   }
 
   const attention: AttentionItem[] = [];

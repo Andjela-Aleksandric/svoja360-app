@@ -1,28 +1,71 @@
-// Device-side queue for workouts saved without a connection. Small and synchronous on purpose:
-// localStorage survives app restarts, and a workout payload is a few kilobytes.
 import type { WorkoutPayload } from "@/app/actions/workouts";
 
-const KEY = "svoja360:workout-queue:v1";
-const DRAFT = (dayId: string) => `svoja360:workout-draft:v1:${dayId}`;
+export const WORKOUT_QUEUE_CHANGED = "svoja360:queue";
+const queuePrefix = (owner: string) => `svoja360:workout-queue:v2:${owner}:`;
+const queueKey = (owner: string, id: string) => queuePrefix(owner) + id;
+const draftKey = (owner: string, dayId: string) => `svoja360:workout-draft:v2:${owner}:${dayId}`;
 
-function read<T>(key: string, fallback: T): T {
-  try { const raw = localStorage.getItem(key); return raw ? (JSON.parse(raw) as T) : fallback; } catch { return fallback; }
-}
-function write(key: string, value: unknown) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage full or blocked */ }
-}
-
-export function queued(): WorkoutPayload[] { return read<WorkoutPayload[]>(KEY, []); }
-export function enqueue(p: WorkoutPayload) {
-  const list = queued().filter((x) => x.id !== p.id);
-  write(KEY, [...list, p]);
-  window.dispatchEvent(new Event("svoja360:queue"));
-}
-export function dequeue(id: string) {
-  write(KEY, queued().filter((x) => x.id !== id));
-  window.dispatchEvent(new Event("svoja360:queue"));
+export function queued(owner: string): WorkoutPayload[] {
+  const prefix = queuePrefix(owner);
+  return Object.keys(localStorage).filter((key) => key.startsWith(prefix)).flatMap((key) => {
+    const value = localStorage.getItem(key);
+    return value ? [JSON.parse(value) as WorkoutPayload] : [];
+  });
 }
 
-export function loadDraft<T>(dayId: string): T | null { return read<T | null>(DRAFT(dayId), null); }
-export function saveDraft(dayId: string, draft: unknown) { write(DRAFT(dayId), draft); }
-export function clearDraft(dayId: string) { try { localStorage.removeItem(DRAFT(dayId)); } catch { /* ignore */ } }
+export function enqueue(owner: string, payload: WorkoutPayload) {
+  localStorage.setItem(queueKey(owner, payload.id), JSON.stringify(payload));
+}
+
+export function notifyWorkoutQueue() {
+  window.dispatchEvent(new Event(WORKOUT_QUEUE_CHANGED));
+}
+
+export function acknowledge(owner: string, payload: WorkoutPayload) {
+  const key = queueKey(owner, payload.id);
+  if (localStorage.getItem(key) === JSON.stringify(payload)) localStorage.removeItem(key);
+}
+
+export function loadDraft<T>(owner: string, dayId: string): T | null {
+  const raw = localStorage.getItem(draftKey(owner, dayId));
+  return raw ? JSON.parse(raw) as T : null;
+}
+
+export function saveDraft(owner: string, dayId: string, draft: unknown) {
+  localStorage.setItem(draftKey(owner, dayId), JSON.stringify(draft));
+}
+
+export function clearDraft(owner: string, dayId: string) {
+  localStorage.removeItem(draftKey(owner, dayId));
+}
+
+export async function sendWorkout(owner: string, payload: WorkoutPayload): Promise<boolean> {
+  const response = await fetch("/klijent/treninzi/sinhronizacija", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ owner, workout: payload }),
+  });
+  return response.ok && response.headers.get("Content-Type")?.startsWith("application/json") === true;
+}
+
+export async function syncWorkouts(owner: string, workoutId?: string) {
+  const sync = async () => {
+    if (!navigator.onLine) return false;
+
+    let sent = false;
+    for (const workout of queued(owner)) {
+      if (workoutId && workout.id !== workoutId) continue;
+      try {
+        if (!await sendWorkout(owner, workout)) continue;
+        acknowledge(owner, workout);
+        sent = true;
+      } catch {
+        break;
+      }
+    }
+    return sent;
+  };
+
+  if (!navigator.locks) return sync();
+  return navigator.locks.request(`svoja360:sync:${owner}`, sync);
+}

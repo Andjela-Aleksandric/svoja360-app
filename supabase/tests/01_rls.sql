@@ -25,6 +25,11 @@ do $$ begin
   assert (select user_id from public.clients where email = 'b@test.rs') = 'b1b1b1b1-0000-0000-0000-0000000000b1', 'client B linked case-insensitive';
 end $$;
 
+-- Both clients have accepted the terms; 03_coach_permissions.sql covers the step before that.
+insert into public.client_terms_acceptances (client_id, version) values
+  ('aaaaaaaa-0000-0000-0000-00000000000a', 'v1'),
+  ('bbbbbbbb-0000-0000-0000-00000000000b', 'v1');
+
 -- Program fixtures for client A (draft + active) and client B (active)
 insert into public.training_programs (id, client_id, name, status) values
   ('d0000000-0000-0000-0000-00000000000d', 'aaaaaaaa-0000-0000-0000-00000000000a', 'Nacrt A', 'draft'),
@@ -134,17 +139,11 @@ begin
     if sqlerrm <> 'submission_reviewed_locked' then raise; end if;
   end;
 
-  -- Sensitive answer needs health consent
+  -- Health answers need no separate consent once the terms are accepted
   select id into v_tpl from public.questionnaire_templates where kind = 'initial';
   insert into public.questionnaire_submissions (template_id, client_id, kind)
   values (v_tpl, public.current_client_id(), 'initial') returning id into v_sub;
   select id into v_q from public.questionnaire_questions where template_id = v_tpl and code = 'health_conditions';
-  begin
-    insert into public.questionnaire_answers (submission_id, question_id, value) values (v_sub, v_q, '"Hašimoto"');
-    raise exception 'sensitive answer without consent must fail';
-  exception when insufficient_privilege then null;
-  end;
-  insert into public.client_consents (client_id, consent_type, granted) values (public.current_client_id(), 'health_data', true);
   insert into public.questionnaire_answers (submission_id, question_id, value) values (v_sub, v_q, '"Hašimoto"');
 
   -- Second initial draft is blocked
@@ -168,21 +167,14 @@ begin
   exception when insufficient_privilege then null;
   end;
 
-  -- Files: progress photo needs photo consent
-  begin
-    insert into public.client_files (client_id, kind, storage_path, file_name, mime_type, size_bytes)
-    values (public.current_client_id(), 'progress_photo', 'aaaaaaaa-0000-0000-0000-00000000000a/progress_photo/1.jpg', '1.jpg', 'image/jpeg', 1000);
-    raise exception 'photo without consent must fail';
-  exception when insufficient_privilege then null;
-  end;
-  insert into public.client_consents (client_id, consent_type, granted) values (public.current_client_id(), 'photos_videos', true);
+  -- Files: progress photos are stored in the client's own folder
   insert into public.client_files (client_id, kind, storage_path, file_name, mime_type, size_bytes)
   values (public.current_client_id(), 'progress_photo', 'aaaaaaaa-0000-0000-0000-00000000000a/progress_photo/1.jpg', '1.jpg', 'image/jpeg', 1000);
   begin
     insert into public.client_files (client_id, kind, storage_path, file_name, mime_type, size_bytes)
     values (public.current_client_id(), 'meal_photo', 'bbbbbbbb-0000-0000-0000-00000000000b/meal_photo/1.jpg', '1.jpg', 'image/jpeg', 1000);
     raise exception 'path into other client folder must fail';
-  exception when check_violation then null;
+  exception when check_violation or insufficient_privilege then null;
   end;
 
   -- Storage objects
@@ -219,7 +211,11 @@ begin
   select count(*) into n from public.workout_sessions;          assert n = 0, 'B sees no workouts of A';
   select count(*) into n from public.body_measurements;         assert n = 0, 'B sees no measurements of A';
   select count(*) into n from public.client_files;              assert n = 0, 'B sees no files of A';
-  select count(*) into n from public.client_consents;           assert n = 0, 'B sees no consents of A';
+  begin
+    perform 1 from public.client_consents;
+    raise exception 'client_consents must be closed';
+  exception when insufficient_privilege then null;
+  end;
   select count(*) into n from storage.objects;                  assert n = 1, 'B sees only own storage object';
   select count(*) into n from public.training_programs;         assert n = 1, 'B sees only own program';
 end $$;
@@ -229,7 +225,7 @@ reset role;
 -- Coach
 -- ---------------------------------------------------------------------------
 set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', false);
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated","aal":"aal2"}', false);
 do $$
 declare n int; v_sub uuid;
 begin

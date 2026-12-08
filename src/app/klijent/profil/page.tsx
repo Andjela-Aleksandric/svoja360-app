@@ -2,7 +2,7 @@ import Link from "next/link";
 import { KeyRound, Smartphone } from "lucide-react";
 import { requireClient } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getConsents, listFiles, signFiles } from "@/lib/data/questionnaire";
+import { listFiles, signFiles } from "@/lib/data/questionnaire";
 import { t } from "@/lib/i18n/sr";
 import { formatDate } from "@/lib/utils/format";
 import { PageHeader } from "@/components/ui/page-header";
@@ -10,15 +10,13 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
 import { WhatsAppButton } from "@/components/clients/wa-button";
 import { FilesGrid } from "@/components/files/files-grid";
-import { ConsentSettings } from "./consent-settings";
 
 export const metadata = { title: t.clientProfile.title };
 
 export default async function ClientProfilePage() {
   const viewer = await requireClient();
   const supabase = await createClient();
-  const [consents, contacts, files] = await Promise.all([
-    getConsents(viewer.client.id),
+  const [contacts, files] = await Promise.all([
     supabase.rpc("coach_contacts"),
     listFiles({ clientId: viewer.client.id }),
   ]);
@@ -50,11 +48,6 @@ export default async function ClientProfilePage() {
             </div>
           )) : <p className="text-sm text-muted">{t.common.notSet}</p>}
         </CardBody>
-      </Card>
-
-      <Card>
-        <CardHeader title={t.clientProfile.consents} description={t.consent.intro} />
-        <CardBody><ConsentSettings initial={consents} /></CardBody>
       </Card>
 
       <Card>

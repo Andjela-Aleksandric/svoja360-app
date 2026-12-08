@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { TERMS_VERSION } from "@/lib/authentication/terms";
 import { createClient } from "@/lib/supabase/server";
 
 export interface Viewer {
@@ -13,7 +14,7 @@ export interface Viewer {
 }
 
 /** The signed-in user with role and (for clients) their client record. Cached per request. */
-export const getViewer = cache(async (): Promise<Viewer | null> => {
+export const getAuthenticatedViewer = cache(async (): Promise<Viewer | null> => {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
@@ -34,18 +35,44 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   };
 });
 
+export const hasCoachAssurance = cache(async (): Promise<boolean> => {
+  const viewer = await getAuthenticatedViewer();
+  if (viewer?.role !== "coach") return false;
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  return !error && data.currentLevel === "aal2";
+});
+
+export const hasAcceptedTerms = cache(async (): Promise<boolean> => {
+  const viewer = await getAuthenticatedViewer();
+  if (viewer?.role !== "client" || !viewer.client) return false;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("client_terms_acceptances")
+    .select("version").eq("client_id", viewer.client.id).eq("version", TERMS_VERSION).maybeSingle();
+  return !error && !!data;
+});
+
+export const getViewer = cache(async (): Promise<Viewer | null> => {
+  const viewer = await getAuthenticatedViewer();
+  if (viewer?.role === "coach" && !await hasCoachAssurance()) return null;
+  if (viewer?.client && !await hasAcceptedTerms()) return null;
+  return viewer;
+});
+
 export async function requireCoach(): Promise<Viewer> {
-  const v = await getViewer();
+  const v = await getAuthenticatedViewer();
   if (!v) redirect("/prijava");
   if (v.role !== "coach") redirect("/klijent");
+  if (!await hasCoachAssurance()) redirect("/mfa");
   return v;
 }
 
 export async function requireClient(): Promise<Viewer & { client: NonNullable<Viewer["client"]> }> {
-  const v = await getViewer();
+  const v = await getAuthenticatedViewer();
   if (!v) redirect("/prijava");
   if (v.role === "coach") redirect("/trener");
   if (!v.client) redirect("/bez-pristupa");
+  if (!await hasAcceptedTerms()) redirect("/uslovi");
   return v as Viewer & { client: NonNullable<Viewer["client"]> };
 }
 

@@ -1,6 +1,6 @@
 import { ClipboardList } from "lucide-react";
 import { requireClient } from "@/lib/auth";
-import { getConsents, getSubmission, getTemplate, listFiles, listSubmissions, signFiles } from "@/lib/data/questionnaire";
+import { getSubmission, getTemplate, listFiles, listSubmissions, signFiles } from "@/lib/data/questionnaire";
 import { t } from "@/lib/i18n/sr";
 import { formatDate } from "@/lib/utils/format";
 import { PageHeader } from "@/components/ui/page-header";
@@ -20,7 +20,7 @@ export default async function InitialQuestionnairePage() {
   const draft = subs.find((s) => s.status === "draft");
 
   if (draft) {
-    const [submission, consents, files] = await Promise.all([getSubmission(draft.id), getConsents(viewer.client.id), listFiles({ submissionId: draft.id })]);
+    const [submission, files] = await Promise.all([getSubmission(draft.id), listFiles({ submissionId: draft.id })]);
     const signed = await signFiles(files);
     // Prefill name and email on a brand-new questionnaire.
     const prefilled: Record<string, unknown> = {};
@@ -34,12 +34,10 @@ export default async function InitialQuestionnairePage() {
         template={template}
         submission={{ id: draft.id, status: draft.status, current_step: draft.current_step, answers: submission!.answers }}
         prefilled={prefilled}
-        consents={consents}
         files={signed.map((f) => ({ id: f.id, question_id: f.question_id, file_name: f.file_name, mime_type: f.mime_type, photo_angle: f.photo_angle, url: f.url }))}
         title={t.questionnaire.initialTitle}
         intro={t.questionnaire.initialIntro}
         doneHref="/klijent"
-        withConsentStep
       />
     );
   }

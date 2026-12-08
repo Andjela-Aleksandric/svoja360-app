@@ -7,13 +7,15 @@ Migracije: `supabase/migrations/`. Testovi bezbednosti: `supabase/tests/`.
 
 | Uloga | Kako nastaje | Šta vidi |
 |---|---|---|
-| Trener | mejl je u `coach_allowlist` u trenutku pravljenja naloga | sve klijente i sve podatke (oba trenera isto) |
-| Klijent | svaki drugi nalog; povezuje se sa redom u `clients` po mejlu | samo svoje podatke i samo **aktivne/završene** planove |
+| Trener | mejl je u `coach_allowlist` u trenutku pravljenja naloga | sve klijente i sve podatke (oba trenera isto), samo u sesiji sa MFA (`aal2`) |
+| Klijent | svaki drugi nalog; povezuje se sa redom u `clients` po mejlu | samo svoje podatke i samo **aktivne/završene** planove, tek kad prihvati uslove |
 | Anonimno | – | ništa (sva prava oduzeta) |
 
-Pomoćne funkcije (SECURITY DEFINER, koriste ih pravila): `is_coach()`, `current_client_id()` (vraća null za arhiviranog klijenta),
-`has_consent(client, type)`, `client_sees_training_program/running_program/nutrition_plan(id)`,
-`client_can_write_answer(submission, question)`, `file_kind_consent(client, kind)`, `client_file_registered(path)`.
+Pomoćne funkcije (SECURITY DEFINER, koriste ih pravila): `is_coach()` (trenerski nalog sa `aal2`), `is_coach_account()`,
+`current_client_id()` (null za arhiviranog klijenta i pre prihvatanja uslova),
+`client_sees_training_program/running_program/nutrition_plan(id)`, `client_can_write_answer(submission, question)`,
+`client_file_registered(path)`. Restriktivna politika `coach_requires_mfa` na svakoj tabeli i na Storage-u zatvara
+sve trenerske puteve bez MFA.
 
 ## Tabele
 
@@ -23,9 +25,10 @@ Pomoćne funkcije (SECURITY DEFINER, koriste ih pravila): `is_coach()`, `current
 | `profiles` | jedan red po korisniku (pravi ga okidač na `auth.users`) | `role` coach/client (klijent ne može da je menja), `full_name`, `phone` |
 | `coach_allowlist` | mejlovi trenera | `email` |
 | `clients` | kartoteka klijenata | `user_id` (nalog), `full_name`, `email` (jedinstven), `phone_e164`, `birth_date`, `height_cm`, `start_date`, `status` active/inactive/archived, `goal` |
-| `client_consents` | saglasnosti | `consent_type` health_data/photos_videos/documents, `granted`, `decided_at` |
+| `client_terms_acceptances` | prihvaćeni uslovi i politika privatnosti | `client_id`, `version`, `accepted_at` |
+| `client_consents` | stari model saglasnosti, zatvoren za aplikaciju od migracije 9 | – |
 | `coach_notes` | interna zapažanja trenera (klijent ih nikad ne vidi) | `body`, `is_pinned`, `submission_id` |
-| `app_settings` | podešavanja | `checkin_deadline` {weekday, hour} |
+| `app_settings` | podešavanja | `checkin_deadline` {weekday, hour}, `health_signals` {high_stress 1-10, podrazumevano 8} |
 | `notifications` | rezervisano za obaveštenja u aplikaciji | – |
 | `audit_log` | trag izmena osetljivih podataka i izvoza | `table_name`, `record_id`, `action`, `actor_id`, `data` |
 
@@ -74,4 +77,4 @@ Sve funkcije osim pomoćnih rade kao pozivalac (SECURITY INVOKER), pa RLS važi 
 
 Jedan privatni bucket `client-files` (50 MB po fajlu, dozvoljeni tipovi slika, PDF, video, GPX/FIT).
 Klijent može da otpremi fajl samo na putanju koja je prethodno upisana u `client_files`, a taj upis proverava
-saglasnost. Fajlovi se otvaraju potpisanim linkom koji važi 10 minuta.
+da je putanja u njenom folderu i odgovara vrsti fajla. Fajlovi se otvaraju potpisanim linkom koji važi 10 minuta.

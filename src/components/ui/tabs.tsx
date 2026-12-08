@@ -28,23 +28,24 @@ export function TabsTrigger({ value, children, className }: { value: string; chi
 }
 
 /** URL-driven tabs (server-rendered pages). Active pill animates between items. */
-export function LinkTabs({ items, active, layoutId = "link-tabs" }: { items: { key: string; label: string; href: string }[]; active: string; layoutId?: string }) {
+export function LinkTabs({ items, active, layoutId = "link-tabs", fullNavigation = false }: { items: { key: string; label: string; href: string }[]; active: string; layoutId?: string; fullNavigation?: boolean }) {
+  const TabLink = fullNavigation ? "a" : Link;
   return (
     <nav className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0" aria-label="Sekcije">
       {items.map((i) => {
         const on = i.key === active;
         return (
-          <Link
+          <TabLink
             key={i.key}
             href={i.href}
-            scroll={false}
+            {...(fullNavigation ? {} : { scroll: false })}
             aria-current={on ? "page" : undefined}
             className={cn("group/lt relative shrink-0 px-3 pb-3 pt-1 text-sm font-semibold transition-colors", on ? "text-ink" : "text-muted hover:text-ink")}
           >
             {i.label}
             {!on && <span className="absolute inset-x-3 -bottom-px h-[2px] origin-left scale-x-0 rounded-full bg-accent/60 transition-transform duration-300 group-hover/lt:scale-x-100" />}
             {on && <motion.span layoutId={layoutId} className="absolute inset-x-2 -bottom-px h-[2.5px] rounded-full bg-accent" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
-          </Link>
+          </TabLink>
         );
       })}
     </nav>

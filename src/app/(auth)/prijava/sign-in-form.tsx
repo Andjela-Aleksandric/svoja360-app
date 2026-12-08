@@ -1,56 +1,97 @@
 "use client";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { safeAuthRedirect } from "@/lib/authentication/redirect";
 import { t } from "@/lib/i18n/sr";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
+const copy = t.auth;
+
 export function SignInForm() {
-  const router = useRouter();
   const params = useSearchParams();
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(params.get("greska") === "link" ? t.auth.linkExpired : null);
+  const [code, setCode] = useState("");
+  const [showCode, setShowCode] = useState(params.has("kod") || params.has("greska"));
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState(params.get("greska") === "link" ? copy.linkExpired : "");
   const [loading, setLoading] = useState(false);
+  const destination = safeAuthRedirect(params.get("next"));
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
+  async function requestLink() {
     setLoading(true);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
-    if (error) {
+    setStatus("");
+    setError("");
+    try {
+      const callback = new URL("/auth/callback", window.location.origin);
+      callback.searchParams.set("next", destination);
+      const result = await createClient().auth.signInWithOtp({
+        email: email.trim().toLowerCase(),
+        options: { shouldCreateUser: false, emailRedirectTo: callback.href },
+      });
+      if (result.error && (result.error.status === 0 || (result.error.status ?? 0) >= 500)) {
+        setError(copy.emailUnavailable);
+        return;
+      }
+      setStatus(copy.emailRequested);
+    } catch {
+      setError(copy.emailUnavailable);
+    } finally {
       setLoading(false);
-      setError(error.message.toLowerCase().includes("invalid") ? t.auth.invalidCredentials : t.errors.generic);
-      return;
     }
-    const next = params.get("next");
-    router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
-    router.refresh();
+  }
+
+  async function verifyCode() {
+    setLoading(true);
+    setError("");
+    try {
+      const { error } = await createClient().auth.verifyOtp({
+        email: email.trim().toLowerCase(),
+        token: code.trim(),
+        type: "email",
+      });
+      if (error) {
+        setError(copy.invalidCode);
+        return;
+      }
+      window.location.replace(destination);
+    } catch {
+      setError(copy.invalidCode);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-5" noValidate>
+    <form className="grid gap-5" onSubmit={(event) => {
+      event.preventDefault();
+      void (showCode ? verifyCode() : requestLink());
+    }}>
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight">{t.auth.signInTitle}</h1>
-        <p className="mt-1 text-sm text-muted">{t.auth.signInSubtitle}</p>
+        <h1 className="text-xl font-extrabold tracking-tight">{copy.signInTitle}</h1>
+        <p className="mt-1 text-sm text-muted">{copy.passwordlessSubtitle}</p>
       </div>
-      <Field label={t.auth.email} htmlFor="email">
-        <Input id="email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+      <Field label={copy.email} htmlFor="email">
+        <Input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
       </Field>
-      <Field label={t.auth.password} htmlFor="password">
-        <Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-      </Field>
-      {error && <p role="alert" className="rounded-[12px] bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger">{error}</p>}
-      <Button type="submit" size="lg" loading={loading} disabled={!email || !password}>
-        {loading ? t.auth.signingIn : t.auth.signIn}
+      {showCode && (
+        <Field label={copy.emailCode} htmlFor="email-code">
+          <Input id="email-code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" maxLength={10}
+            value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))} required />
+        </Field>
+      )}
+      {error && <p role="alert" className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">{error}</p>}
+      {status && <p role="status" className="text-sm text-ink-2">{status}</p>}
+      <Button type="submit" size="lg" loading={loading} disabled={!email || (showCode && code.length < 6)}>
+        {showCode ? copy.verifyCode : copy.sendLoginLink}
       </Button>
-      <Link href="/zaboravljena-lozinka" className="text-center text-sm font-semibold text-muted hover:text-ink">
-        {t.auth.forgotPassword}
-      </Link>
+      <button type="button" disabled={loading} className="min-h-11 rounded-lg text-sm font-semibold text-accent"
+        onClick={() => { setShowCode(!showCode); setError(""); }}>
+        {showCode ? copy.sendLoginLink : copy.haveEmailCode}
+      </button>
     </form>
   );
 }

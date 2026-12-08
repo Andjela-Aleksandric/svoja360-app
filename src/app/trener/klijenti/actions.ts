@@ -4,6 +4,8 @@ import { z } from "zod";
 import { assertCoach } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient as makeStatelessClient } from "@supabase/supabase-js";
+import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 import { type ActionResult, dbError, fail } from "@/lib/actions";
 import { t } from "@/lib/i18n/sr";
 import { normalizePhone } from "@/lib/utils/phone";
@@ -62,7 +64,7 @@ async function sendInvite(email: string, fullName: string): Promise<string | nul
   if (!admin) return t.errors.missingServiceKey;
   const { error } = await admin.auth.admin.inviteUserByEmail(email, {
     data: { full_name: fullName },
-    redirectTo: `${siteUrl()}/nova-lozinka`,
+    redirectTo: `${siteUrl()}/prijava`,
   });
   if (!error) return null;
   console.error("[invite]", error.status, error.code, error.message);
@@ -122,8 +124,13 @@ export async function resendInviteAction(clientId: string): Promise<ActionResult
   const admin = createAdminClient();
   if (!admin) return fail(t.errors.missingServiceKey);
   if (data.user_id) {
-    // Already has an account: send a password link instead of a new invite.
-    const { error } = await admin.auth.resetPasswordForEmail(data.email, { redirectTo: `${siteUrl()}/nova-lozinka` });
+    const authClient = makeStatelessClient(supabaseUrl(), supabaseAnonKey(), {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { error } = await authClient.auth.signInWithOtp({
+      email: data.email,
+      options: { shouldCreateUser: false, emailRedirectTo: `${siteUrl()}/prijava` },
+    });
     if (error) { console.error("[reset]", error.status, error.message); return fail(inviteErrorText(error)); }
   } else {
     const err = await sendInvite(data.email, data.full_name);

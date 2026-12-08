@@ -10,6 +10,8 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CheckinBadge } from "@/components/clients/status";
+import { HealthAnswers } from "@/components/questionnaire/health-answers";
+import { isPrivateAnswer, sharedCoachTemplate } from "@/lib/questionnaire/health-privacy";
 import { AnswersView } from "@/components/questionnaire/answers-view";
 import { CheckinTrends } from "@/components/checkins/checkin-trends";
 import { FilesGrid } from "@/components/files/files-grid";
@@ -57,9 +59,14 @@ export async function InitialTab({ clientId, version }: { clientId: string; vers
 }
 
 async function InitialAnswers({ submissionId, templateId }: { submissionId: string; templateId: string }) {
-  const [template, sub, files] = await Promise.all([getTemplateById(templateId), getSubmission(submissionId), listFiles({ submissionId })]);
+  const [template, sub, files] = await Promise.all([getTemplateById(templateId), getSubmission(submissionId, true), listFiles({ submissionId })]);
   if (!template || !sub) return null;
-  return <AnswersView template={template} answers={sub.answers} files={await signFiles(files)} />;
+  return (
+    <>
+      <AnswersView template={sharedCoachTemplate(template)} answers={sub.answers} files={await signFiles(files)} />
+      <HealthAnswers key={submissionId} submissionId={submissionId} questions={template.sections.flatMap((section) => section.questions.filter((q) => q.type !== "file" && isPrivateAnswer(q)))} />
+    </>
+  );
 }
 
 async function DiaryCard({ clientId }: { clientId: string }) {
@@ -104,7 +111,7 @@ async function DiaryCard({ clientId }: { clientId: string }) {
 }
 
 export async function CheckinsTab({ clientId }: { clientId: string }) {
-  const [subs, series] = await Promise.all([listSubmissions(clientId, "checkin"), getCheckinSeries(clientId, 26)]);
+  const [subs, series] = await Promise.all([listSubmissions(clientId, "checkin"), getCheckinSeries(clientId, 26, true)]);
   const list = subs.filter((s) => s.status !== "draft");
   return (
     <div className="grid gap-4 xl:grid-cols-[360px_1fr]">

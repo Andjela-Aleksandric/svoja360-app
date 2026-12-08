@@ -15,12 +15,11 @@ import { Badge } from "@/components/ui/badge";
 import { ProgressBar } from "@/components/ui/progress";
 import { useToast } from "@/components/ui/toast";
 import { FileUpload, type UploadedFile } from "@/components/questionnaire/file-upload";
-import { ConsentGate, useConsents } from "@/components/questionnaire/consent";
 
 export interface DiaryItem { id: string; eaten_at: string | null; food_name: string; quantity: string | null; is_drink: boolean; notes: string | null }
 export interface DiaryDay { index: number; id: string | null; date: string; type: "weekday" | "weekend" | null; notes: string; done: boolean; items: DiaryItem[]; photos: UploadedFile[] }
 
-export function DiaryEditor({ days, photoConsent }: { days: DiaryDay[]; photoConsent: boolean }) {
+export function DiaryEditor({ days }: { days: DiaryDay[] }) {
   const [active, setActive] = useState(() => (days.find((d) => !d.done) ?? days[0]).index);
   const done = days.filter((d) => d.done).length;
   const weekdays = days.filter((d) => d.type === "weekday").length;
@@ -49,12 +48,12 @@ export function DiaryEditor({ days, photoConsent }: { days: DiaryDay[]; photoCon
           </button>
         ))}
       </div>
-      <DayEditor key={day.index + (day.id ?? "")} day={day} photoConsent={photoConsent} />
+      <DayEditor key={day.index + (day.id ?? "")} day={day} />
     </div>
   );
 }
 
-function DayEditor({ day, photoConsent }: { day: DiaryDay; photoConsent: boolean }) {
+function DayEditor({ day }: { day: DiaryDay }) {
   const router = useRouter();
   const { toast } = useToast();
   const [date, setDate] = useState(day.date);
@@ -64,7 +63,6 @@ function DayEditor({ day, photoConsent }: { day: DiaryDay; photoConsent: boolean
   const [form, setForm] = useState({ eaten_at: "", food_name: "", quantity: "", is_drink: false, notes: "" });
   const [err, setErr] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const { consents, set: setConsent, pending: consentPending } = useConsents({ health_data: false, photos_videos: photoConsent, documents: false });
 
   async function ensureDay(): Promise<string | null> {
     const res = await saveDiaryDayAction(day.index, date, notes);
@@ -148,10 +146,9 @@ function DayEditor({ day, photoConsent }: { day: DiaryDay; photoConsent: boolean
           </Field>
           <div className="grid gap-2">
             <div className="text-[13px] font-semibold">{t.diary.photos} <span className="font-normal text-faint">({t.common.optional})</span></div>
-            {consents.photos_videos ? (
-              dayId ? <FileUpload kind="meal_photo" accept="image/*" files={photos} onChange={setPhotos} context={{ diaryDayId: dayId }} disabled={day.done} />
+            {dayId ? <FileUpload kind="meal_photo" accept="image/*" files={photos} onChange={setPhotos} context={{ diaryDayId: dayId }} disabled={day.done} />
                 : <Button type="button" variant="secondary" onClick={() => start(async () => { await ensureDay(); })} loading={pending}>{t.diary.saveDay}</Button>
-            ) : <ConsentGate type="photos_videos" pending={consentPending} onGrant={() => setConsent("photos_videos", true)} />}
+            }
           </div>
         </CardBody>
       </Card>

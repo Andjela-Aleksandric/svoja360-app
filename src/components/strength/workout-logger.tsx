@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRightLeft, Check, Clock, Dumbbell, ExternalLink, History, MoreHorizontal, Play, Plus, RotateCcw, SkipForward, Trash2, Trophy } from "lucide-react";
 import type { ExerciseItem, PDay } from "@/lib/strength/types";
@@ -12,8 +11,8 @@ import { t } from "@/lib/i18n/sr";
 import { cn } from "@/lib/utils/cn";
 import { formatDate, formatDateShort, formatNumber, todayISO } from "@/lib/utils/format";
 import { formatDuration } from "@/lib/utils/running";
-import { logWorkoutAction, type WorkoutPayload } from "@/app/actions/workouts";
-import { clearDraft, enqueue, loadDraft, saveDraft } from "@/lib/strength/offline-queue";
+import type { WorkoutPayload } from "@/app/actions/workouts";
+import { clearDraft, enqueue, loadDraft, notifyWorkoutQueue, queued, saveDraft, syncWorkouts } from "@/lib/strength/offline-queue";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { ConfirmDialog, Modal } from "@/components/ui/modal";
@@ -54,8 +53,8 @@ const blankSet = (exercise_id: string, exercise_position: number, position: numb
   reps: null, weight_kg: null, rir: null, is_completed: false, completed_at: null, phReps: from?.reps ?? from?.phReps ?? null, phWeight: from?.weight_kg ?? from?.phWeight ?? null,
 });
 
-export function WorkoutLogger({ programId, day, weekNumber, exercises, library, previous, history, existing }: {
-  programId: string; day: PDay; weekNumber: number; exercises: { id: string; name: string; instructions: string | null; media_url: string | null; equipment: string }[];
+export function WorkoutLogger({ owner, programId, day, weekNumber, exercises, library, previous, history, existing }: {
+  owner: string; programId: string; day: PDay; weekNumber: number; exercises: { id: string; name: string; instructions: string | null; media_url: string | null; equipment: string }[];
   library: ExerciseItem[]; previous: Prev; history: Record<string, ExerciseHistory>;
   existing: { id: string; started_at: string | null; finished_at: string | null; status: string; notes: string | null; performed_on: string; sets: LoggedSet[] } | null;
 }) {
@@ -65,6 +64,7 @@ export function WorkoutLogger({ programId, day, weekNumber, exercises, library, 
   const [rest, setRest] = useState<RestState | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [saving, start] = useTransition();
+  const [storageError, setStorageError] = useState(false);
   const [queuedDone, setQueuedDone] = useState(false);
   const [summary, setSummary] = useState<null | { duration: number; volume: number; sets: number; prs: string[]; prevVolume: number }>(null);
   const [picker, setPicker] = useState<null | { mode: "add" } | { mode: "swap"; ei: number }>(null);
@@ -86,17 +86,32 @@ export function WorkoutLogger({ programId, day, weekNumber, exercises, library, 
           reps: s.reps, weight_kg: s.weight_kg, rir: s.rir, is_completed: s.is_completed, completed_at: null })),
       };
     }
-    return { id: crypto.randomUUID(), started_at: null, performed_on: todayISO(), notes: "", sets: fromPlan(day, previous), skipped: [], updated: Date.now(), extras: [], swaps: {} };
+    return { id: day.id, started_at: null, performed_on: todayISO(), notes: "", sets: fromPlan(day, previous), skipped: [], updated: Date.now(), extras: [], swaps: {} };
   });
 
-  // Restore an unfinished workout from this device.
+  const [restored, setRestored] = useState(false);
   useEffect(() => {
-    if (finished) return;
-    const saved = loadDraft<Draft>(day.id);
-    if (saved && saved.sets?.length) setDraft({ extras: [], swaps: {}, ...saved });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => { if (!finished && draft.started_at) saveDraft(day.id, draft); }, [draft, day.id, finished]);
+    try {
+      if (queued(owner).some((workout) => workout.training_day_id === day.id)) {
+        setQueuedDone(true);
+        return;
+      }
+      const saved = loadDraft<Draft>(owner, day.id);
+      if (saved) setDraft({ extras: [], swaps: {}, ...saved });
+    } catch {
+      setStorageError(true);
+    } finally {
+      setRestored(true);
+    }
+  }, [day.id, owner]);
+  useEffect(() => {
+    if (!restored || !draft.started_at || queuedDone || summary) return;
+    try {
+      saveDraft(owner, day.id, draft);
+    } catch {
+      setStorageError(true);
+    }
+  }, [draft, day.id, owner, queuedDone, restored, summary]);
   useEffect(() => {
     if (!draft.started_at || finished) return;
     const iv = setInterval(() => setNow(Date.now()), 1000);
@@ -153,19 +168,27 @@ export function WorkoutLogger({ programId, day, weekNumber, exercises, library, 
     const prevVolume = groups.reduce((a, g) => a + (previous[g.exercise_id]?.sets ?? []).reduce((b, x) => b + (x.weight_kg ?? 0) * (x.reps ?? 0), 0), 0);
     const result = { duration: elapsed, volume, sets: completed.filter((s) => s.set_type !== "warmup").length, prs: prExercises.map((id) => exMap.get(id)?.name ?? ""), prevVolume };
     start(async () => {
-      let ok = false;
       try {
-        if (!navigator.onLine) throw new Error("offline");
-        const r = await logWorkoutAction(payload);
-        if (!r.ok) { toast(r.error, "error"); return; }
-        ok = true;
+        enqueue(owner, payload);
       } catch {
-        enqueue(payload);
-        toast(W.offline);
+        setStorageError(true);
+        return;
       }
-      clearDraft(day.id);
+
+      setStorageError(false);
+      let sent = false;
+      try {
+        await syncWorkouts(owner, payload.id);
+        sent = !queued(owner).some((workout) => workout.id === payload.id);
+      } catch {
+        // Keep the queued entry if the sync cannot acquire local storage.
+      } finally {
+        notifyWorkoutQueue();
+      }
+
+      try { clearDraft(owner, day.id); } catch { /* The queued or confirmed workout is already durable. */ }
       setRest(null);
-      if (ok) { if (finished) { toast(t.common.saved); router.push("/klijent/treninzi"); router.refresh(); } else setSummary(result); }
+      if (sent) { if (finished) { toast(t.common.saved); router.push("/klijent/treninzi"); router.refresh(); } else setSummary(result); }
       else setQueuedDone(true);
     });
   }
@@ -183,19 +206,20 @@ export function WorkoutLogger({ programId, day, weekNumber, exercises, library, 
         <span className="grid size-16 place-items-center rounded-full bg-mint-soft text-mint-ink"><Check className="size-8" /></span>
         <h1 className="text-xl font-extrabold">{W.finished}</h1>
         <p className="text-sm text-muted">{W.savedOffline}</p>
-        <Link href="/klijent/treninzi" className="font-semibold text-accent">{t.nav.client.workouts}</Link>
+        <a href="/klijent/treninzi" className="font-semibold text-accent">{t.nav.client.workouts}</a>
       </div>
     );
   }
 
   return (
     <div className="mx-auto max-w-2xl pb-32">
-      <Link href="/klijent/treninzi" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" />{t.nav.client.workouts}</Link>
+      <a href="/klijent/treninzi" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" />{t.nav.client.workouts}</a>
       <div className="mb-4">
         <div className="eyebrow eyebrow-line mb-2">{t.strength.week(weekNumber)}</div>
         <h1 className="font-display text-[38px] leading-[1.05] sm:text-[46px]">{day.name}</h1>
         {day.notes && <p className="mt-1.5 text-[15px] text-muted">{day.notes}</p>}
       </div>
+      {storageError && <p role="alert" className="mb-4 rounded-xl bg-danger-soft p-3 text-sm text-danger">{W.storageError}</p>}
       {finished && <div className="mb-4 flex items-center gap-2 rounded-[14px] bg-mint-soft px-4 py-3 text-sm font-semibold text-mint-ink"><Check className="size-4" />{W.finished} {formatDate(existing!.performed_on)}</div>}
 
       {/* Live stats */}
@@ -307,7 +331,7 @@ export function WorkoutLogger({ programId, day, weekNumber, exercises, library, 
 
       <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur md:bottom-0 md:left-[var(--sidebar-w,256px)]">
         <div className="mx-auto max-w-2xl">
-          <Button size="lg" variant="accent" className="w-full" loading={saving} onClick={() => (completed.length < activeSets.length && !finished ? setConfirm(true) : finish())}>
+          <Button size="lg" variant="accent" className="w-full" loading={saving} disabled={!restored} onClick={() => (completed.length < activeSets.length && !finished ? setConfirm(true) : finish())}>
             <Check className="size-5" />{finished ? t.common.saveChanges : W.finish}
           </Button>
         </div>

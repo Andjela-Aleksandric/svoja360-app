@@ -2,12 +2,7 @@
 import { useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-/**
- * Invitation and password links sent from the Supabase dashboard land on the Site URL with
- * the session in the URL fragment (#access_token=...&type=invite). The app redirects that
- * visit to the sign-in page and the fragment comes along. Here we pick it up, start the
- * session and send the person on to choose a password.
- */
+// Legacy dashboard invitations may carry the signed-in session in the URL fragment.
 export function HashSessionHandler() {
   useEffect(() => {
     if (window.location.pathname.startsWith("/nova-lozinka")) return; // handled on that page
@@ -23,7 +18,7 @@ export function HashSessionHandler() {
     history.replaceState(null, "", window.location.pathname + window.location.search);
     createClient().auth.setSession({ access_token, refresh_token }).then((res: { error: unknown }) => {
       if (res.error) { window.location.replace("/prijava?greska=link"); return; }
-      window.location.replace(type === "invite" || type === "recovery" || type === "signup" ? "/nova-lozinka" : "/");
+      window.location.replace(type === "recovery" ? "/nova-lozinka" : "/");
     });
   }, []);
   return null;

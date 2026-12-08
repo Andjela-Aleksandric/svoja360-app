@@ -1,15 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-function safeNext(next: string | null): string {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
-}
+import { safeAuthRedirect } from "@/lib/authentication/redirect";
 
 /** PKCE code exchange (password reset and OAuth-style links). */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = safeNext(searchParams.get("next"));
+  const requested = searchParams.get("next");
+  const next = requested === "/nova-lozinka" ? requested : safeAuthRedirect(requested);
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);

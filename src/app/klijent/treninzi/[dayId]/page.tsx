@@ -29,6 +29,8 @@ export default async function WorkoutDayPage({ params }: { params: Promise<{ day
   ]);
   return (
     <WorkoutLogger
+      key={dayId}
+      owner={viewer.userId}
       programId={tree.id}
       day={pDay}
       weekNumber={week.week_number}

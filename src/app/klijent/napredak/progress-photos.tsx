@@ -7,15 +7,13 @@ import { formatDate } from "@/lib/utils/format";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/input";
 import { FileUpload } from "@/components/questionnaire/file-upload";
-import { ConsentGate, useConsents } from "@/components/questionnaire/consent";
 import { FilesGrid } from "@/components/files/files-grid";
 
 type Signed = FileRow & { url: string | null };
 
 /** Side-by-side comparison of two dates plus the full photo history. */
-export function ProgressPhotos({ files, consent }: { files: Signed[]; consent: boolean }) {
+export function ProgressPhotos({ files }: { files: Signed[] }) {
   const router = useRouter();
-  const { consents, set, pending } = useConsents({ health_data: false, photos_videos: consent, documents: false });
   const dates = useMemo(() => [...new Set(files.map((f) => f.taken_on ?? f.created_at.slice(0, 10)))].sort(), [files]);
   const [a, setA] = useState(dates[0] ?? "");
   const [b, setB] = useState(dates.at(-1) ?? "");
@@ -25,8 +23,7 @@ export function ProgressPhotos({ files, consent }: { files: Signed[]; consent: b
       <Card>
         <CardHeader title={t.progress.addPhotos} />
         <CardBody>
-          {consents.photos_videos ? <FileUpload kind="progress_photo" accept="image/*" angles={["front", "side", "back"]} files={[]} onChange={() => router.refresh()} context={{}} />
-            : <ConsentGate type="photos_videos" pending={pending} onGrant={() => set("photos_videos", true)} />}
+          <FileUpload kind="progress_photo" accept="image/*" angles={["front", "side", "back"]} files={[]} onChange={() => router.refresh()} context={{}} />
         </CardBody>
       </Card>
       {dates.length > 1 && (

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { requireClient } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getConsents, getSubmission, getTemplateById, listFiles, signFiles } from "@/lib/data/questionnaire";
+import { getSubmission, getTemplateById, listFiles, signFiles } from "@/lib/data/questionnaire";
 import { t } from "@/lib/i18n/sr";
 import { formatDate } from "@/lib/utils/format";
 import { previousWeek } from "@/lib/utils/periods";
@@ -29,9 +29,8 @@ export default async function ClientCheckinPage({ params }: { params: Promise<{ 
   const isCurrent = sub.period_start === previousWeek().start;
 
   if (sub.status !== "reviewed" && isCurrent) {
-    const consents = await getConsents(viewer.client.id);
     return (
-      <QuestionnaireForm template={template} submission={{ id, status: sub.status, current_step: sub.current_step, answers: sub.answers }} consents={consents}
+      <QuestionnaireForm template={template} submission={{ id, status: sub.status, current_step: sub.current_step, answers: sub.answers }}
         files={files.map((f) => ({ id: f.id, question_id: f.question_id, file_name: f.file_name, mime_type: f.mime_type, photo_angle: f.photo_angle, url: f.url }))}
         title={title} intro={t.checkins.clientSubtitle} doneHref="/klijent/izvestaji" />
     );

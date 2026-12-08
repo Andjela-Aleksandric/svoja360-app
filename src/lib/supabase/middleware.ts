@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/prijava", "/zaboravljena-lozinka", "/nova-lozinka", "/auth", "/offline", "/manifest.webmanifest", "/sw.js"];
+const PUBLIC_PATHS = ["/prijava", "/potvrdi-prijavu", "/zaboravljena-lozinka", "/nova-lozinka", "/auth", "/offline", "/manifest.webmanifest", "/sw.js"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -34,6 +34,10 @@ export async function updateSession(request: NextRequest) {
     redirect.pathname = "/prijava";
     redirect.search = path !== "/" ? `?next=${encodeURIComponent(path)}` : "";
     return NextResponse.redirect(redirect);
+  }
+  if (user && request.headers.get("X-Prepare-Workout") === "1"
+    && /^\/klijent\/treninzi(?:\/[0-9a-f-]{36})?$/i.test(path)) {
+    response.headers.set("X-Workout-Owner", user.id);
   }
   return response;
 }

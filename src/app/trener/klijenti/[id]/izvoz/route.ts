@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getViewer } from "@/lib/auth";
+import { isPrivateAnswer } from "@/lib/questionnaire/health-privacy";
 import { createClient } from "@/lib/supabase/server";
 
-/** GDPR data export: everything stored about one client, as JSON. Coaches only. Files are listed, not embedded. */
+/** Coach export of shared client data. Health details require the audited read flow. */
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const viewer = await getViewer();
@@ -18,11 +19,16 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
     ids.length ? (await supabase.from(table).select("*").in(col, ids)).data ?? [] : [];
   const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
 
-  const [consents, submissions, notes, diaryDays, files, measurements, programs, sessions, runPrograms, activities, plans] = await Promise.all(
-    ["client_consents", "questionnaire_submissions", "coach_notes", "nutrition_diary_days", "client_files", "body_measurements", "training_programs", "workout_sessions", "running_programs", "running_activities", "nutrition_plans"].map(byClient),
+  const [submissions, notes, diaryDays, files, measurements, programs, sessions, runPrograms, activities, plans] = await Promise.all(
+    ["questionnaire_submissions", "coach_notes", "nutrition_diary_days", "client_files", "body_measurements", "training_programs", "workout_sessions", "running_programs", "running_activities", "nutrition_plans"].map(byClient),
   );
   const [answers, diaryItems, tWeeks, tDays, prescriptions, pSets, wSets, rWeeks, rWorkouts, rSegments, nDays, meals, mealItems] = await Promise.all([
-    byIds("questionnaire_answers", "submission_id", ids(submissions)),
+    ids(submissions).length
+      ? supabase.from("questionnaire_answers").select("*, question:questionnaire_questions!inner(code, sensitive)")
+        .in("submission_id", ids(submissions)).then(({ data }) => (data ?? [])
+          .filter((row) => row.question && !isPrivateAnswer(row.question))
+          .map(({ question: _question, ...answer }) => answer))
+      : [],
     byIds("nutrition_diary_items", "day_id", ids(diaryDays)),
     byIds("training_weeks", "program_id", ids(programs)),
     byIds("training_days", "program_id", ids(programs)),
@@ -42,8 +48,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const body = {
     exported_at: new Date().toISOString(),
     exported_by: viewer.email,
+    scope: "shared_coach_data",
     client,
-    consents,
     questionnaires: { submissions, answers },
     coach_notes: notes,
     nutrition_diary: { days: diaryDays, items: diaryItems },

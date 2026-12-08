@@ -73,7 +73,8 @@ Korak po korak uputstvo je u **DEPLOYMENT.md** (Supabase projekat, migracije, me
 
 - Svaka tabela ima Row Level Security. Klijent vidi samo svoje podatke, i to samo aktivne planove.
 - Promena URL-a ili API poziva ne otkriva tuđe podatke: provera je u bazi, ne u aplikaciji.
-- Osetljivi odgovori (zdravlje, terapija, nalazi) i fotografije traže saglasnost klijenta, takođe proverenu u bazi.
+- Klijentkinja pri prvom ulasku prihvata uslove i politiku privatnosti. Pre toga baza ne vraća nijedan njen podatak.
+- Trenerski nalozi vide podatke samo u sesiji sa MFA. Svako otvaranje zdravstvenih odgovora upisuje se u audit log.
 - Fajlovi su u privatnom bucket-u i otvaraju se samo linkom koji važi 10 minuta.
 - Service role ključ se koristi samo na serveru, samo za pozivnice i trajno brisanje klijenta.
 - Izvoz podataka (JSON) i trajno brisanje klijenta za zahteve po GDPR-u. Izvoz se upisuje u audit log.

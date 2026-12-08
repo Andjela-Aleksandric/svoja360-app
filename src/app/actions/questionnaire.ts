@@ -11,21 +11,6 @@ import { previousWeek } from "@/lib/utils/periods";
 import { todayISO } from "@/lib/utils/format";
 
 const uuid = z.string().uuid();
-const CONSENTS = ["health_data", "photos_videos", "documents"] as const;
-
-export async function setConsentAction(type: (typeof CONSENTS)[number], granted: boolean): Promise<ActionResult> {
-  const v = await assertClient().catch(() => null);
-  if (!v || !CONSENTS.includes(type)) return fail(t.errors.forbidden);
-  const supabase = await createClient();
-  const { error } = await supabase.from("client_consents").upsert(
-    { client_id: v.client.id, consent_type: type, granted: !!granted, decided_at: new Date().toISOString() },
-    { onConflict: "client_id,consent_type" },
-  );
-  if (error) return dbError(error, "consent");
-  revalidatePath("/klijent", "layout");
-  return { ok: true };
-}
-
 /** Opens the client's initial questionnaire draft. A submitted one is copied into a new version. */
 export async function startInitialAction(): Promise<ActionResult<{ id: string }>> {
   const v = await assertClient().catch(() => null);
@@ -43,7 +28,6 @@ export async function startInitialAction(): Promise<ActionResult<{ id: string }>
   if (last) {
     const { data: prev } = await supabase.from("questionnaire_answers").select("question_id, value").eq("submission_id", last.id);
     if (prev?.length) await supabase.from("questionnaire_answers").insert(prev.map((a) => ({ ...a, submission_id: created.id })));
-    // Answers the client may no longer write (e.g. consent withdrawn) are skipped by RLS and simply stay empty.
   }
   return { ok: true, data: { id: created.id as string } };
 }
@@ -111,7 +95,7 @@ export async function saveAnswersAction(submissionId: string, answers: Answers, 
   const supabase = await createClient();
   if (upserts.length) {
     const { error } = await supabase.from("questionnaire_answers").upsert(upserts, { onConflict: "submission_id,question_id" });
-    if (error) return error.code === "42501" ? fail(t.errors.consentRequired) : dbError(error, "save answers");
+    if (error) return dbError(error, "save answers");
   }
   if (deletes.length) await supabase.from("questionnaire_answers").delete().eq("submission_id", submissionId).in("question_id", deletes);
   if (Number.isInteger(step) && step >= 0 && step <= 20 && ctx.sub.status === "draft") {
@@ -198,7 +182,7 @@ function guessMime(name: string, mime: string): string {
   return "application/octet-stream";
 }
 
-/** Registers a file (consent is checked here by RLS) and returns the storage path to upload to. */
+/** Registers a file and returns the storage path to upload to. */
 export async function registerFileAction(input: RegisterFileInput): Promise<ActionResult<{ id: string; path: string }>> {
   const v = await assertClient().catch(() => null);
   if (!v) return fail(t.errors.forbidden);
@@ -215,7 +199,7 @@ export async function registerFileAction(input: RegisterFileInput): Promise<Acti
     submission_id: f.submissionId ?? null, question_id: f.questionId ?? null, diary_day_id: f.diaryDayId ?? null,
     taken_on: f.takenOn ?? todayISO(), photo_angle: f.angle ?? null,
   }).select("id").single();
-  if (error) return error.code === "42501" ? fail(t.errors.consentRequired) : dbError(error, "register file");
+  if (error) return dbError(error, "register file");
   return { ok: true, data: { id: data.id as string, path } };
 }
 

@@ -2,8 +2,7 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Lock, ShieldCheck } from "lucide-react";
-import type { Consents } from "@/lib/data/questionnaire";
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Lock } from "lucide-react";
 import { byCode, completion, isEmpty, isVisible, validateSections, type Answers, type Question, type Template, type ValidationError } from "@/lib/questionnaire/logic";
 import { t } from "@/lib/i18n/sr";
 import { cn } from "@/lib/utils/cn";
@@ -13,7 +12,6 @@ import { ProgressBar } from "@/components/ui/progress";
 import { useToast } from "@/components/ui/toast";
 import { BasicField } from "./fields";
 import { FileUpload, type UploadedFile } from "./file-upload";
-import { ConsentGate, ConsentList, consentFor, useConsents } from "./consent";
 
 function errorText(e: ValidationError) {
   if (e.code === "required") return t.validation.required;
@@ -25,16 +23,14 @@ function errorText(e: ValidationError) {
 }
 
 export function QuestionnaireForm({
-  template, submission, consents: initialConsents, files: initialFiles, title, intro, doneHref, withConsentStep, prefilled,
+  template, submission, files: initialFiles, title, intro, doneHref, prefilled,
 }: {
   template: Template;
   submission: { id: string; status: "draft" | "submitted" | "reviewed"; current_step: number; answers: Answers };
-  consents: Consents;
   files: (UploadedFile & { question_id: string | null })[];
   title: string;
   intro?: string;
   doneHref: string;
-  withConsentStep?: boolean;
   /** Answers suggested by the app (e.g. name, email); saved with the first step. */
   prefilled?: Answers;
 }) {
@@ -51,12 +47,10 @@ export function QuestionnaireForm({
     for (const f of initialFiles) if (f.question_id) (m[f.question_id] ??= []).push(f);
     return m;
   });
-  const { consents, set: setConsent, pending: consentPending } = useConsents(initialConsents);
   const locked = submission.status === "reviewed";
 
   const sectionSteps = template.sections.length;
-  const offset = withConsentStep ? 1 : 0;
-  const totalSteps = offset + sectionSteps + 1; // + review
+  const totalSteps = sectionSteps + 1; // + review
   const [step, setStep] = useState(() => Math.min(Math.max(submission.current_step, 0), totalSteps - 1));
   const [dir, setDir] = useState(1);
   const [saving, startSave] = useTransition();
@@ -68,8 +62,8 @@ export function QuestionnaireForm({
     if (errors[q.id]) setErrors((e) => { const n = { ...e }; delete n[q.id]; return n; });
   };
 
-  const isSectionStep = step >= offset && step < offset + sectionSteps;
-  const section = isSectionStep ? template.sections[step - offset] : null;
+  const isSectionStep = step < sectionSteps;
+  const section = isSectionStep ? template.sections[step] : null;
   const pct = completion(template, answers);
 
   async function persist(nextStep: number): Promise<boolean> {
@@ -154,17 +148,6 @@ export function QuestionnaireForm({
           transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
           className="rounded-[24px] border border-line bg-surface p-5 sm:p-7"
         >
-          {withConsentStep && step === 0 && (
-            <div className="grid gap-4">
-              <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-accent"><ShieldCheck className="size-5" /></span>
-                <h2 className="text-lg font-bold tracking-tight">{t.consent.title}</h2>
-              </div>
-              <p className="text-[14.5px] leading-relaxed text-muted">{t.consent.intro}</p>
-              <ConsentList consents={consents} onChange={setConsent} />
-            </div>
-          )}
-
           {section && (
             <div className="grid gap-7">
               <div>
@@ -172,8 +155,6 @@ export function QuestionnaireForm({
                 {section.description && <p className="mt-1 text-sm text-muted">{section.description}</p>}
               </div>
               {section.questions.filter((q) => isVisible(q, answers, codes)).map((q) => {
-                const need = consentFor(q);
-                const blocked = need && !consents[need];
                 return (
                   <motion.div key={q.id} id={`field-${q.id}`} layout={!reduce} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="grid scroll-mt-24 gap-2.5">
                     <label htmlFor={`q-${q.id}`} id={`q-${q.id}-label`} className="text-[15px] font-semibold leading-snug text-ink">
@@ -182,9 +163,7 @@ export function QuestionnaireForm({
                       {q.sensitive && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 align-middle text-[11px] font-semibold text-muted"><Lock className="size-3" />{t.questionnaire.sensitive}</span>}
                     </label>
                     {q.help_text && <p className="-mt-1 text-[13px] leading-snug text-muted">{q.help_text}</p>}
-                    {blocked ? (
-                      <ConsentGate type={need} pending={consentPending} onGrant={() => setConsent(need, true)} />
-                    ) : q.type === "file" ? (
+                    {q.type === "file" ? (
                       <FileUpload
                         kind={(q.options?.kind ?? "document") as never}
                         accept={q.options?.accept}
@@ -213,7 +192,7 @@ export function QuestionnaireForm({
               <ul className="grid gap-2">
                 {template.sections.map((s, i) => (
                   <li key={s.id}>
-                    <button type="button" onClick={() => go(offset + i, false)} className="flex w-full items-center gap-3 rounded-[14px] border border-line px-4 py-3 text-left hover:border-line-strong">
+                    <button type="button" onClick={() => go(i, false)} className="flex w-full items-center gap-3 rounded-[14px] border border-line px-4 py-3 text-left hover:border-line-strong">
                       <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold", missingBySection[i] ? "bg-warning-soft text-warning" : "bg-success-soft text-success")}>
                         {missingBySection[i] ? missingBySection[i] : <Check className="size-4" />}
                       </span>

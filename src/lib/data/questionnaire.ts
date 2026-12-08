@@ -2,10 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { Answers, Question, Template } from "@/lib/questionnaire/logic";
+import { isPrivateAnswer } from "@/lib/questionnaire/health-privacy";
 import type { SubmissionRow } from "./types";
-
-export type ConsentType = "health_data" | "photos_videos" | "documents";
-export type Consents = Record<ConsentType, boolean>;
 
 export const getTemplate = cache(async (kind: "initial" | "checkin"): Promise<Template | null> => {
   const supabase = await createClient();
@@ -37,15 +35,19 @@ export const getTemplateById = cache(async (id: string): Promise<Template | null
 
 export interface SubmissionWithAnswers extends SubmissionRow { template_id: string; answers: Answers }
 
-export async function getSubmission(id: string): Promise<SubmissionWithAnswers | null> {
+export async function getSubmission(id: string, sharedCoachView = false): Promise<SubmissionWithAnswers | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
   const [{ data: sub }, { data: answers }] = await Promise.all([
     supabase.from("questionnaire_submissions").select("*").eq("id", id).maybeSingle(),
-    supabase.from("questionnaire_answers").select("question_id, value").eq("submission_id", id),
+    supabase.from("questionnaire_answers")
+      .select("question_id, value, question:questionnaire_questions!inner(code, sensitive)")
+      .eq("submission_id", id),
   ]);
   if (!sub) return null;
-  return { ...(sub as SubmissionWithAnswers), answers: Object.fromEntries((answers ?? []).map((a) => [a.question_id, a.value])) };
+  const rows = (answers ?? []) as unknown as { question_id: string; value: unknown; question: Pick<Question, "code" | "sensitive"> }[];
+  const visible = sharedCoachView ? rows.filter((row) => row.question && !isPrivateAnswer(row.question)) : rows;
+  return { ...(sub as SubmissionWithAnswers), answers: Object.fromEntries(visible.map((row) => [row.question_id, row.value])) };
 }
 
 export async function listSubmissions(clientId: string, kind: "initial" | "checkin"): Promise<(SubmissionRow & { template_id: string })[]> {
@@ -53,14 +55,6 @@ export async function listSubmissions(clientId: string, kind: "initial" | "check
   const { data } = await supabase.from("questionnaire_submissions").select("*").eq("client_id", clientId).eq("kind", kind)
     .order(kind === "checkin" ? "period_start" : "created_at", { ascending: false });
   return (data ?? []) as (SubmissionRow & { template_id: string })[];
-}
-
-export async function getConsents(clientId: string): Promise<Consents> {
-  const supabase = await createClient();
-  const { data } = await supabase.from("client_consents").select("consent_type, granted").eq("client_id", clientId);
-  const out: Consents = { health_data: false, photos_videos: false, documents: false };
-  for (const r of data ?? []) out[r.consent_type as ConsentType] = !!r.granted;
-  return out;
 }
 
 export interface FileRow {

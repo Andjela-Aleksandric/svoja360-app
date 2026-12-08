@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
-import { saveDeadlineAction, saveProfileAction } from "./actions";
+import { saveDeadlineAction, saveHighStressThresholdAction, saveProfileAction } from "./actions";
 
 function useResult(state: ActionResult | null) {
   const router = useRouter();
@@ -50,6 +50,20 @@ export function ProfileForm({ fullName, phone }: { fullName: string; phone: stri
         <Field label={t.settings.phone} htmlFor="phone" error={errors.phone}><Input id="phone" name="phone" type="tel" defaultValue={phone} placeholder="+381 64 123 4567" /></Field>
       </div>
       <div className="flex justify-end"><Button type="submit" loading={pending}>{t.common.save}</Button></div>
+    </form>
+  );
+}
+
+export function StressThresholdForm({ threshold }: { threshold: number }) {
+  const [state, action, pending] = useActionState<ActionResult | null, FormData>(saveHighStressThresholdAction, null);
+  useResult(state);
+  const error = state && !state.ok ? state.fieldErrors?.high_stress : undefined;
+  return (
+    <form action={action} className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+      <Field label="Prag visokog stresa" htmlFor="high-stress" error={error}>
+        <Input id="high-stress" name="high_stress" type="number" required min={1} max={10} step={1} defaultValue={threshold} />
+      </Field>
+      <Button type="submit" loading={pending}>{t.common.save}</Button>
     </form>
   );
 }

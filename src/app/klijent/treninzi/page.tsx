@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Check, ChevronRight, Dumbbell, Moon } from "lucide-react";
 import { requireClient } from "@/lib/auth";
 import { getActiveProgramId, getProgramTree, getSessionSets, listExercises, listSessions } from "@/lib/data/strength";
@@ -35,7 +34,7 @@ export default async function ClientWorkoutsPage({ searchParams }: { searchParam
     <>
       <PageHeader eyebrow={t.workout.programWeek(current)} title={tree.name} description={tree.description ?? undefined} />
       {tree.weeks.length > 1 && (
-        <div className="mb-4"><LinkTabs layoutId="client-weeks" active={String(shown)} items={tree.weeks.map((w) => ({ key: String(w.week_number), label: `${t.strength.week(w.week_number)}${w.week_number === current ? " •" : ""}`, href: `/klijent/treninzi?nedelja=${w.week_number}` }))} /></div>
+        <div className="mb-4"><LinkTabs fullNavigation layoutId="client-weeks" active={String(shown)} items={tree.weeks.map((w) => ({ key: String(w.week_number), label: `${t.strength.week(w.week_number)}${w.week_number === current ? " •" : ""}`, href: `/klijent/treninzi?nedelja=${w.week_number}` }))} /></div>
       )}
       {week.is_deload && <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-info"><Moon className="size-4" />{t.strength.deload}</p>}
 
@@ -44,7 +43,7 @@ export default async function ClientWorkoutsPage({ searchParams }: { searchParam
         {week.days.map((d) => {
           const done = doneDays.has(d.id);
           return (
-            <Link key={d.id} href={`/klijent/treninzi/${d.id}`} className={cn("group lift rounded-[22px] border p-5", done ? "border-success/30 bg-success-soft/40" : "border-line bg-surface hover:border-line-strong")}>
+            <a key={d.id} href={`/klijent/treninzi/${d.id}`} className={cn("group lift rounded-[22px] border p-5", done ? "border-success/30 bg-success-soft/40" : "border-line bg-surface hover:border-line-strong")}>
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
                   <div className="text-[17px] font-bold">{d.name}</div>
@@ -63,7 +62,7 @@ export default async function ClientWorkoutsPage({ searchParams }: { searchParam
                   );
                 })}
               </ul>
-            </Link>
+            </a>
           );
         })}
       </div>

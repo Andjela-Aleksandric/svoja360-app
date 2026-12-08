@@ -32,7 +32,7 @@ export async function ProgressTab({ clientId }: { clientId: string }) {
   const { data: client } = await supabase.from("clients").select("start_date").eq("id", clientId).maybeSingle();
   const [week, measurements, { analytics }, activities, series, food] = await Promise.all([
     getClientWeek(clientId, { snapshot: false, historyWeeks: 12, startDate: (client?.start_date as string) ?? undefined }),
-    getMeasurements(clientId), getStrengthAnalytics(clientId), listActivities(clientId), getCheckinSeries(clientId, 12),
+    getMeasurements(clientId), getStrengthAnalytics(clientId), listActivities(clientId), getCheckinSeries(clientId, 12, true),
     getFoodTotals(clientId, addDays(today, -27), today),
   ]);
   const run = computeRunningAnalytics(activities);

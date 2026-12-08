@@ -71,7 +71,7 @@ end $$;
 
 -- Coach saves and copies a program tree atomically.
 set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', false);
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","aal":"aal2"}', false);
 do $$
 declare ex uuid := (select id from public.exercises where name = 'Čučanj sa šipkom'); new_id uuid; n int;
 begin

@@ -1,6 +1,6 @@
 import { requireClient } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getConsents, listFiles, signFiles } from "@/lib/data/questionnaire";
+import { listFiles, signFiles } from "@/lib/data/questionnaire";
 import { t } from "@/lib/i18n/sr";
 import { DiaryEditor, type DiaryDay } from "./diary-editor";
 
@@ -11,10 +11,9 @@ export default async function DiaryPage() {
   const supabase = await createClient();
   const { data: days } = await supabase.from("nutrition_diary_days").select("id, day_index, diary_date, day_type, notes, submitted_at").eq("client_id", viewer.client.id).order("day_index");
   const ids = (days ?? []).map((d) => d.id as string);
-  const [{ data: items }, files, consents] = await Promise.all([
+  const [{ data: items }, files] = await Promise.all([
     ids.length ? supabase.from("nutrition_diary_items").select("id, day_id, eaten_at, food_name, quantity, is_drink, notes, created_at").in("day_id", ids).order("eaten_at", { ascending: true, nullsFirst: false }).order("created_at") : Promise.resolve({ data: [] }),
     listFiles({ clientId: viewer.client.id, kinds: ["meal_photo"] }),
-    getConsents(viewer.client.id),
   ]);
   const signed = await signFiles(files.filter((f) => f.diary_day_id));
   const byIndex: DiaryDay[] = [1, 2, 3].map((i) => {
@@ -30,5 +29,5 @@ export default async function DiaryPage() {
       photos: signed.filter((f) => f.diary_day_id === d?.id).map((f) => ({ id: f.id, file_name: f.file_name, mime_type: f.mime_type, url: f.url })),
     };
   });
-  return <DiaryEditor days={byIndex} photoConsent={consents.photos_videos} />;
+  return <DiaryEditor days={byIndex} />;
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { listClientsWithSummary } from "./clients";
+import { isPrivateAnswer } from "@/lib/questionnaire/health-privacy";
 import { previousWeek } from "@/lib/utils/periods";
 
 export const TREND_CODES = ["avg_weight", "nutrition_adherence", "sleep_quality", "sleep_hours", "recovery_energy", "stress", "mood_motivation", "hunger"] as const;
@@ -9,16 +10,17 @@ export type TrendCode = (typeof TREND_CODES)[number];
 export interface CheckinPoint { submissionId: string; periodStart: string; periodEnd: string; status: string; values: Partial<Record<TrendCode | "strength_done" | "strength_planned" | "cardio_done" | "cardio_planned", number>> }
 
 /** Numeric answers of the last `limit` submitted check-ins, oldest first. */
-export async function getCheckinSeries(clientId: string, limit = 12): Promise<CheckinPoint[]> {
+export async function getCheckinSeries(clientId: string, limit = 12, sharedCoachView = false): Promise<CheckinPoint[]> {
   const supabase = await createClient();
   const { data: subs } = await supabase.from("questionnaire_submissions").select("id, period_start, period_end, status")
     .eq("client_id", clientId).eq("kind", "checkin").neq("status", "draft").order("period_start", { ascending: false }).limit(limit);
   if (!subs?.length) return [];
   const { data: answers } = await supabase.from("questionnaire_answers")
-    .select("submission_id, value, question:questionnaire_questions!inner(code)")
+    .select("submission_id, value, question:questionnaire_questions!inner(code, sensitive)")
     .in("submission_id", subs.map((s) => s.id));
   const by = new Map<string, CheckinPoint>(subs.map((s) => [s.id as string, { submissionId: s.id as string, periodStart: s.period_start as string, periodEnd: s.period_end as string, status: s.status as string, values: {} }]));
-  for (const a of (answers ?? []) as unknown as { submission_id: string; value: unknown; question: { code: string } }[]) {
+  for (const a of (answers ?? []) as unknown as { submission_id: string; value: unknown; question: { code: string; sensitive: boolean } }[]) {
+    if (sharedCoachView && isPrivateAnswer(a.question)) continue;
     const p = by.get(a.submission_id)!;
     const code = a.question.code;
     if ((TREND_CODES as readonly string[]).includes(code) && typeof a.value === "number") p.values[code as TrendCode] = a.value;

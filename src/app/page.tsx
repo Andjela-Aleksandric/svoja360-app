@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
-import { getViewer } from "@/lib/auth";
+import { getAuthenticatedViewer } from "@/lib/auth";
 
 export default async function Home() {
-  const v = await getViewer();
+  const v = await getAuthenticatedViewer();
   if (!v) redirect("/prijava");
   redirect(v.role === "coach" ? "/trener" : "/klijent");
 }

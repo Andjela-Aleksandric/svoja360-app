@@ -2,7 +2,7 @@ import { requireClient } from "@/lib/auth";
 import { getMeasurements } from "@/lib/data/clients";
 import { getCheckinSeries } from "@/lib/data/checkins";
 import { getStrengthAnalytics, listExercises } from "@/lib/data/strength";
-import { getConsents, listFiles, signFiles } from "@/lib/data/questionnaire";
+import { listFiles, signFiles } from "@/lib/data/questionnaire";
 import { t } from "@/lib/i18n/sr";
 import { PageHeader } from "@/components/ui/page-header";
 import { LinkTabs } from "@/components/ui/tabs";
@@ -51,8 +51,8 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         return <StrengthAnalyticsView data={analytics} names={Object.fromEntries(ex.map((e) => [e.id, e.name]))} />;
       })()}
       {tab === "photos" && await (async () => {
-        const [files, consents] = await Promise.all([listFiles({ clientId: viewer.client.id, kinds: ["progress_photo", "assessment_photo"] }), getConsents(viewer.client.id)]);
-        return <ProgressPhotos files={await signFiles(files)} consent={consents.photos_videos} />;
+        const files = await listFiles({ clientId: viewer.client.id, kinds: ["progress_photo", "assessment_photo"] });
+        return <ProgressPhotos files={await signFiles(files)} />;
       })()}
       {tab === "checkins" && <CheckinTrends series={await getCheckinSeries(viewer.client.id, 26)} />}
     </>

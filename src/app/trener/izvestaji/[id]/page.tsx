@@ -12,6 +12,8 @@ import { formatDate, formatDateTime } from "@/lib/utils/format";
 import { PageHeader } from "@/components/ui/page-header";
 import { CheckinBadge } from "@/components/clients/status";
 import { WhatsAppButton } from "@/components/clients/wa-button";
+import { HealthAnswers } from "@/components/questionnaire/health-answers";
+import { isPrivateAnswer, sharedCoachTemplate } from "@/lib/questionnaire/health-privacy";
 import { AnswersView } from "@/components/questionnaire/answers-view";
 import { CheckinTrends } from "@/components/checkins/checkin-trends";
 import { NotesPanel } from "../../klijenti/[id]/notes-panel";
@@ -20,13 +22,13 @@ import { ReviewButton } from "../review-button";
 export default async function CoachCheckinPage({ params }: { params: Promise<{ id: string }> }) {
   await requireCoach();
   const { id } = await params;
-  const sub = await getSubmission(id);
+  const sub = await getSubmission(id, true);
   if (!sub || sub.kind !== "checkin" || sub.status === "draft") notFound();
-  const [template, client, files, series] = await Promise.all([getTemplateById(sub.template_id), getClient(sub.client_id), listFiles({ submissionId: id }), getCheckinSeries(sub.client_id, 12)]);
+  const [template, client, files, series] = await Promise.all([getTemplateById(sub.template_id), getClient(sub.client_id), listFiles({ submissionId: id }), getCheckinSeries(sub.client_id, 12, true)]);
   if (!template || !client) notFound();
   const supabase = await createClient();
   const { data: prevRow } = await supabase.from("questionnaire_submissions").select("id").eq("client_id", sub.client_id).eq("kind", "checkin").neq("status", "draft").lt("period_start", sub.period_start!).order("period_start", { ascending: false }).limit(1).maybeSingle();
-  const prev = prevRow ? await getSubmission(prevRow.id as string) : null;
+  const prev = prevRow ? await getSubmission(prevRow.id as string, true) : null;
   const [{ data: notes }, { data: coaches }] = await Promise.all([
     supabase.from("coach_notes").select("*").eq("submission_id", id).order("created_at", { ascending: false }),
     supabase.from("profiles").select("id, full_name, email").eq("role", "coach"),
@@ -45,7 +47,8 @@ export default async function CoachCheckinPage({ params }: { params: Promise<{ i
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <div className="grid content-start gap-4">
           {prev && <p className="text-[13px] text-muted">{t.checkins.comparedTo(formatDate(prev.period_start), formatDate(prev.period_end))}</p>}
-          <AnswersView template={template} answers={sub.answers} files={await signFiles(files)} compareTo={prev?.answers} highlight />
+          <AnswersView template={sharedCoachTemplate(template)} answers={sub.answers} files={await signFiles(files)} compareTo={prev?.answers} highlight />
+          <HealthAnswers key={id} submissionId={id} questions={template.sections.flatMap((section) => section.questions.filter((q) => q.type !== "file" && isPrivateAnswer(q)))} />
         </div>
         <div className="grid content-start gap-4">
           <NotesPanel clientId={client.id} notes={(notes ?? []) as NoteRow[]} authors={authors} submissionId={id} compact />
