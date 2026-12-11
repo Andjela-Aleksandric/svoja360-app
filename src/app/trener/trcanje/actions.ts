@@ -12,12 +12,12 @@ const segment = z.object({
   id: uuid, position: z.number().int().min(0), segment_type: z.enum(["warmup", "main", "interval", "recovery", "cooldown"]), repeat_count: z.number().int().min(1).max(50),
   duration_s: ni(1, 36000), distance_m: ni(1, 100000), pace_min_s_km: ni(120, 1200), pace_max_s_km: ni(120, 1200), hr_min: ni(40, 230), hr_max: ni(40, 230),
   power_min: ni(0, 1000), power_max: ni(0, 1000), recovery_s: ni(0, 3600), instructions: z.string().max(500).nullable(),
-});
+}).refine((s) => s.distance_m !== null || s.duration_s !== null, t.running.segmentTargetRequired);
 const workout = z.object({
   id: uuid, day_of_week: ni(1, 7), scheduled_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
   workout_type: z.enum(["easy", "recovery", "long", "progression", "tempo", "threshold_intervals", "vo2max_intervals", "hill_repeats", "race_pace", "fartlek"]),
-  title: z.string().trim().min(1).max(120), notes: z.string().max(2000).nullable(), position: z.number().int().min(0), segments: z.array(segment).max(30),
-});
+  title: z.string().trim().min(1).max(120), notes: z.string().max(2000).nullable(), position: z.number().int().min(0), segments: z.array(segment).min(1, t.running.segmentTargetRequired).max(30),
+}).transform((w) => ({ ...w, title: t.running.types[w.workout_type] }));
 const week = z.object({ id: uuid, week_number: z.number().int().min(1).max(52), target_km: z.number().min(0).max(300).nullable(), target_minutes: z.number().int().min(0).max(3000).nullable().optional().default(null), notes: z.string().max(1000).nullable(), workouts: z.array(workout).max(14) });
 const zone = z.object({ name: z.string().trim().min(1).max(30), pace_min: ni(120, 1200), pace_max: ni(120, 1200), hr_min: ni(40, 230), hr_max: ni(40, 230) });
 const tree = z.object({ id: uuid, name: z.string().trim().min(1).max(120), description: z.string().max(2000).nullable(), start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(), zones: z.array(zone).max(8), weeks: z.array(week).min(1).max(52) });
@@ -25,7 +25,12 @@ const tree = z.object({ id: uuid, name: z.string().trim().min(1).max(120), descr
 export async function saveRunningProgramAction(input: unknown): Promise<ActionResult> {
   await assertCoach();
   const p = tree.safeParse(input);
-  if (!p.success) { console.error("[running validate]", p.error.issues.slice(0, 3)); return fail(t.errors.saveFailed); }
+  if (!p.success) {
+    const missingTarget = p.error.issues.some((issue) => issue.message === t.running.segmentTargetRequired);
+    if (missingTarget) return fail(t.running.segmentTargetRequired);
+    console.error("[running validate]", p.error.issues.slice(0, 3));
+    return fail(t.errors.saveFailed);
+  }
   const supabase = await createClient();
   const { error } = await supabase.rpc("save_running_program", { p: p.data });
   if (error) return dbError(error, "save running");

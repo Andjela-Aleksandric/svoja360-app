@@ -26,7 +26,7 @@ export function WorkoutCard({ w, done, onLog }: { w: RWorkout; done: boolean; on
       <div className="mb-2 flex items-start justify-between gap-2">
         <div>
           <div className="font-bold">{w.title}</div>
-          <div className="text-xs text-muted">{t.running.types[w.workout_type]}{w.day_of_week ? ` · ${t.weekdays[w.day_of_week - 1]}` : ""}</div>
+          {w.day_of_week && <div className="text-xs text-muted">{t.weekdays[w.day_of_week - 1]}</div>}
         </div>
         {done ? <Badge tone="success"><Check className="size-3.5" />{t.running.done}</Badge> : <span className="text-xs font-semibold tabular text-muted">{[dist > 0 ? `~${formatNumber(dist / 1000, 1)} km` : null, dur > 0 ? formatDuration(dur) : null].filter(Boolean).join(" · ")}</span>}
       </div>

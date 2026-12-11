@@ -28,7 +28,7 @@ const TYPES = Object.keys(t.running.types) as WorkoutType[];
 const SEG_TYPES = Object.keys(t.running.segmentTypes) as SegmentType[];
 
 const newSegment = (type: SegmentType, position: number): RSegment => ({
-  id: uid(), position, segment_type: type, repeat_count: 1, duration_s: type === "warmup" || type === "cooldown" ? 600 : null, distance_m: null,
+  id: uid(), position, segment_type: type, repeat_count: 1, duration_s: null, distance_m: null,
   pace_min_s_km: null, pace_max_s_km: null, hr_min: null, hr_max: null, power_min: null, power_max: null, recovery_s: null, instructions: null,
 });
 
@@ -159,9 +159,11 @@ export function RunningBuilder({ initial, clients, clientName }: { initial: Runn
             const dist = estimateWorkoutDistanceM(w.segments), dur = estimateWorkoutDurationS(w.segments);
             return (
               <motion.section key={w.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-[22px] border border-line bg-surface">
-                <div className="grid gap-2 border-b border-line px-4 py-3 sm:grid-cols-[1fr_200px_160px_auto] sm:items-center sm:px-5">
-                  <input aria-label={t.running.workoutTitle} value={w.title} maxLength={120} onChange={(e) => updWo(w.id, (x) => ({ ...x, title: e.target.value }))} className="min-w-0 rounded-[8px] bg-transparent px-1 py-1 text-md font-bold outline-none focus:bg-subtle" />
-                  <NativeSelect aria-label={t.running.workoutType} value={w.workout_type} onChange={(e) => updWo(w.id, (x) => ({ ...x, workout_type: e.target.value as WorkoutType }))} className="h-9 text-sm">
+                <div className="grid gap-2 border-b border-line px-4 py-3 sm:grid-cols-[1fr_160px_auto] sm:items-center sm:px-5">
+                  <NativeSelect aria-label={t.running.workoutType} value={w.workout_type} onChange={(e) => {
+                    const workoutType = e.target.value as WorkoutType;
+                    updWo(w.id, (x) => ({ ...x, workout_type: workoutType, title: t.running.types[workoutType] }));
+                  }} className="h-9 font-bold">
                     {TYPES.map((k) => <option key={k} value={k}>{t.running.types[k]}</option>)}
                   </NativeSelect>
                   <NativeSelect aria-label={t.strength.dayOfWeek} value={w.day_of_week ?? ""} onChange={(e) => updWo(w.id, (x) => ({ ...x, day_of_week: e.target.value ? Number(e.target.value) : null }))} className="h-9 text-sm">
@@ -174,6 +176,7 @@ export function RunningBuilder({ initial, clients, clientName }: { initial: Runn
                   </div>
                 </div>
                 <div className="grid gap-3 p-3 sm:p-4">
+                  <p className="text-xs text-muted">{t.running.segmentTargetRequired}</p>
                   {isSimple(w) ? (
                     <SimpleRun w={w} zones={tree.zones} onChange={(seg) => updWo(w.id, (x) => ({ ...x, segments: seg ? [seg] : [] }))}
                       onSplit={() => updWo(w.id, (x) => ({ ...x, segments: x.segments.length ? x.segments : [newSegment("main", 0)] }))} forceStructured={(id) => setStructured((m) => ({ ...m, [id]: true }))} />
@@ -276,10 +279,10 @@ function mergeSegments(segs: RSegment[]): RSegment {
     distance_m: segs.some((x) => x.distance_m) ? dist || null : null, duration_s: segs.some((x) => x.distance_m) ? null : dur || null };
 }
 
-/** One-part run: choose time, distance or no target. Pace and heart rate are optional. */
+/** One-part run: choose time or distance. Pace and heart rate are optional. */
 function SimpleRun({ w, zones, onChange, onSplit, forceStructured }: { w: RWorkout; zones: Zone[]; onChange: (s: RSegment | null) => void; onSplit: () => void; forceStructured: (id: string) => void }) {
   const seg = w.segments[0] ?? null;
-  const [pref, setPref] = useState<"time" | "distance" | "feel">(seg?.distance_m ? "distance" : seg?.duration_s ? "time" : "time");
+  const [pref, setPref] = useState<"time" | "distance">(seg?.distance_m ? "distance" : "time");
   const mode = seg?.distance_m ? "distance" : seg?.duration_s ? "time" : pref;
   const patch = (p: Partial<RSegment>) => onChange({ ...(seg ?? newSegment("main", 0)), segment_type: "main", repeat_count: 1, ...p });
   const lbl = "grid gap-1 text-2xs font-semibold text-muted";
@@ -287,12 +290,11 @@ function SimpleRun({ w, zones, onChange, onSplit, forceStructured }: { w: RWorko
     <div className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-[auto_150px_1fr_1fr] sm:items-end">
         <div className={lbl}>{t.running.measureBy}
-          <Segmented size="sm" value={mode} onChange={(m) => { setPref(m); patch(m === "time" ? { distance_m: null } : m === "distance" ? { duration_s: null } : { distance_m: null, duration_s: null }); }}
-            options={[{ value: "time", label: t.running.byTime }, { value: "distance", label: t.running.byDistance }, { value: "feel", label: t.running.byFeel }]} />
+          <Segmented size="sm" value={mode} onChange={(m) => { setPref(m); patch(m === "time" ? { distance_m: null } : { duration_s: null }); }}
+            options={[{ value: "time", label: t.running.byTime }, { value: "distance", label: t.running.byDistance }]} />
         </div>
         {mode === "time" && <label className={lbl}>{t.running.duration}<TimeCell kind="duration" label={t.running.duration} value={seg?.duration_s ?? null} min={60} max={36000} placeholder="45:00" onChange={(v) => patch({ duration_s: v, distance_m: null })} className="h-10" /></label>}
         {mode === "distance" && <label className={lbl}>{t.running.distanceKm}<NumCell label={t.running.distanceKm} value={seg?.distance_m ? Math.round(seg.distance_m / 10) / 100 : null} min={0.1} max={100} step={0.1} onChange={(v) => patch({ distance_m: v ? Math.round(v * 1000) : null, duration_s: null })} className="h-10" /></label>}
-        {mode === "feel" && <span className="hidden sm:block" />}
         <label className={lbl}><span>{t.running.pace} <span className="font-normal text-faint">({t.running.optional})</span></span>
           <div className="flex items-center gap-1"><TimeCell kind="pace" label={t.running.paceFrom} value={seg?.pace_min_s_km ?? null} min={120} max={1200} onChange={(v) => patch({ pace_min_s_km: v })} className="h-10" /><span className="text-faint">–</span><TimeCell kind="pace" label={t.running.paceTo} value={seg?.pace_max_s_km ?? null} min={120} max={1200} onChange={(v) => patch({ pace_max_s_km: v })} className="h-10" /></div>
         </label>
