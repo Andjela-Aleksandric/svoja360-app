@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { StrengthAnalyticsView } from "@/components/strength/strength-analytics";
 import { WorkoutComparison } from "@/components/strength/workout-comparison";
+import { WorkoutProgress } from "@/components/strength/workout-progress";
 
 const tone = { draft: "neutral", scheduled: "info", active: "success", completed: "outline", archived: "outline" } as const;
 
@@ -84,7 +85,7 @@ export async function StrengthTab({ clientId }: { clientId: string }) {
           </CardBody>
         </Card>
       </div>
-      <div className="grid min-w-0 content-start gap-4"><WorkoutComparison sessions={sessions} sets={sets} names={names} /><StrengthAnalyticsView data={analytics} names={names} /></div>
+      <div className="grid min-w-0 content-start gap-4"><WorkoutProgress sessions={sessions} sets={sets} names={names} /><WorkoutComparison sessions={sessions} sets={sets} names={names} /><StrengthAnalyticsView data={analytics} names={names} /></div>
     </div>
   );
 }
