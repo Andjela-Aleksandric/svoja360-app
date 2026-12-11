@@ -1,10 +1,10 @@
-const VERSION = "v4-workouts";
+const VERSION = "v5-workouts";
 const STATIC_CACHE = `na-static-${VERSION}`;
 const WORKOUT_CACHE = `na-workouts-${VERSION}`;
 const OFFLINE_URL = "/offline";
 const WORKOUTS = "/klijent/treninzi";
 const OWNER_KEY = new URL("/.offline-workout-owner", self.location.origin).href;
-const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/manifest.webmanifest"];
+const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/brand/logo-180.png", "/manifest.webmanifest"];
 
 let generation = 0;
 let preparing;

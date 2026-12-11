@@ -8,8 +8,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <HashSessionHandler />
       <div className="w-full max-w-[400px]">
         <div className="mb-9 flex animate-rise flex-col items-center gap-4 text-center">
-          <LogoMark size={110} />
-          <div className="text-accent font-display text-4xl font-light leading-none tracking-[0.24em] pl-[0.24em]">Program 180</div>
+          <LogoMark size={96} />
           <div className="text-accent font-display text-2xs tracking-[0.42em] pl-[0.42em] uppercase opacity-90">Natalija i Anđela</div>
           <div className="h-px w-28 bg-[linear-gradient(90deg,transparent,var(--color-accent),transparent)]" />
           <p className="text-2xs tracking-[0.3em] uppercase text-muted">Snaga. Zdravlje. Progres.</p>
