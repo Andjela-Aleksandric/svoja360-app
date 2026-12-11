@@ -12,14 +12,27 @@ export function NutritionPlanView({ plan, foods }: { plan: NutritionTree; foods:
   const map = useMemo(() => new Map(foods.map((f) => [f.id, f])), [foods]);
   const [dayId, setDayId] = useState(plan.days[0]?.id ?? "");
   const day = plan.days.find((d) => d.id === dayId) ?? plan.days[0];
-  if (!day) return <p className="text-sm text-muted">{t.nutrition.noMeals}</p>;
+  const targets = [
+    [t.nutrition.kcal, plan.kcal_target, "kcal"],
+    [t.nutrition.protein, plan.protein_g, "g"],
+    [t.nutrition.carbs, plan.carbs_g, "g"],
+    [t.nutrition.fat, plan.fat_g, "g"],
+  ] as const;
   return (
     <div className="grid gap-4">
       {plan.notes && <p className="whitespace-pre-wrap rounded-[16px] bg-accent-soft/50 px-4 py-3 text-sm leading-relaxed">{plan.notes}</p>}
-      {plan.days.length > 1 && <div className="no-scrollbar overflow-x-auto"><Segmented value={day.id} onChange={setDayId} options={plan.days.map((d) => ({ value: d.id, label: d.name }))} /></div>}
-      <TargetBars m={dayMacros(day, map)} targets={{ kcal: plan.kcal_target, protein: plan.protein_g, carbs: plan.carbs_g, fat: plan.fat_g }} />
+      {!day?.meals.length && <dl aria-label={t.nutrition.targets} className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        {targets.map(([label, value, unit]) => (
+          <div key={label} className="rounded-[14px] border border-line bg-surface p-3">
+            <dt className="text-xs font-semibold text-muted">{label}</dt>
+            <dd className="mt-1 text-lg font-bold tabular">{value === null ? "–" : `${formatNumber(value, 0)} ${unit}`}</dd>
+          </div>
+        ))}
+      </dl>}
+      {day && plan.days.length > 1 && <div className="no-scrollbar overflow-x-auto"><Segmented value={day.id} onChange={setDayId} options={plan.days.map((d) => ({ value: d.id, label: d.name }))} /></div>}
+      {day?.meals.length ? <TargetBars m={dayMacros(day, map)} targets={{ kcal: plan.kcal_target, protein: plan.protein_g, carbs: plan.carbs_g, fat: plan.fat_g }} /> : null}
       <div className="stagger grid gap-3 md:grid-cols-2">
-        {day.meals.map((m) => (
+        {day?.meals.map((m) => (
           <section key={m.id} className="lift rounded-[22px] border border-line bg-surface p-4 hover:border-line-strong">
             <div className="mb-2 flex items-baseline justify-between gap-2">
               <h3 className="text-md font-bold">{m.name}</h3>

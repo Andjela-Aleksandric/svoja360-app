@@ -34,9 +34,13 @@ export function sumMacros(list: Macros[]): Macros {
   );
 }
 
-/** Energy from macros (4/4/9). Useful for checking targets against the calorie goal. */
 export function kcalFromMacros(protein: number, carbs: number, fat: number): number {
   return Math.round(protein * 4 + carbs * 4 + fat * 9);
+}
+
+export function kcalFromTargets({ protein_g, carbs_g, fat_g }: { protein_g: number | null; carbs_g: number | null; fat_g: number | null }): number | null {
+  if (protein_g === null || carbs_g === null || fat_g === null) return null;
+  return kcalFromMacros(protein_g, carbs_g, fat_g);
 }
 
 export function roundMacros(m: Macros): Macros {

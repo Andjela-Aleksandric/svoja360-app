@@ -5,13 +5,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { Archive, ArrowDown, ArrowUp, BookmarkPlus, CheckCircle2, Copy, CopyPlus, CornerDownRight, LayoutTemplate, MoreHorizontal, Play, Plus, Save, Trash2, X } from "lucide-react";
 import type { Food, MealTemplate, NDay, NItem, NMeal, NutritionTree } from "@/lib/nutrition/types";
 import { dayMacros, mealMacros } from "@/lib/nutrition/types";
-import { macrosFor, kcalFromMacros } from "@/lib/utils/nutrition";
+import { macrosFor, kcalFromTargets } from "@/lib/utils/nutrition";
 import { t } from "@/lib/i18n/sr";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/button";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { PublishDialog } from "@/components/programs/publish-dialog";
-import { formatDate, todayISO } from "@/lib/utils/format";
+import { formatDate, formatNumber, todayISO } from "@/lib/utils/format";
 import { Badge } from "@/components/ui/badge";
 import { Field } from "@/components/ui/field";
 import { ConfirmDialog, Modal } from "@/components/ui/modal";
@@ -46,6 +46,7 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
   const [copyOpen, setCopyOpen] = useState(false);
   const [copyClient, setCopyClient] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [removeMenuOpen, setRemoveMenuOpen] = useState(false);
   const [saving, startSave] = useTransition();
   const [busy, startBusy] = useTransition();
   const day = plan.days[Math.min(di, plan.days.length - 1)];
@@ -76,8 +77,17 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
     router.refresh();
   });
 
-  const targets = { kcal: plan.kcal_target, protein: plan.protein_g, carbs: plan.carbs_g, fat: plan.fat_g };
-  const macroKcal = plan.protein_g != null && plan.carbs_g != null && plan.fat_g != null ? kcalFromMacros(plan.protein_g, plan.carbs_g, plan.fat_g) : null;
+  const macroKcal = kcalFromTargets(plan);
+  const targets = { kcal: macroKcal, protein: plan.protein_g, carbs: plan.carbs_g, fat: plan.fat_g };
+  const addDay = () => {
+    update((x) => ({ ...x, days: [...x.days, { id: uid(), position: x.days.length, name: `${t.common.day} ${x.days.length + 1}`, notes: null, meals: [] }] }));
+    setDi(plan.days.length);
+  };
+  const removeMenu = () => {
+    update((x) => ({ ...x, days: [] }));
+    setDi(0);
+    setRemoveMenuOpen(false);
+  };
 
   return (
     <div className="pb-24">
@@ -104,20 +114,36 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
       <section className="mb-5 grid gap-4 rounded-[20px] border border-line bg-surface p-4 sm:p-5">
         <div className="text-sm font-bold">{t.nutrition.targets}</div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          <label className="grid gap-1 text-2xs font-semibold text-muted">{t.nutrition.kcal}<NumCell label={t.nutrition.kcal} value={plan.kcal_target} min={800} max={6000} integer onChange={(v) => update((x) => ({ ...x, kcal_target: v }))} className="h-11" /></label>
+          <div className="grid gap-1 text-2xs font-semibold text-muted">
+            <span id="n_kcal_label">{t.nutrition.kcal}</span>
+            <output aria-labelledby="n_kcal_label" className="flex h-11 items-center rounded-[10px] bg-subtle px-3 text-sm font-bold tabular text-ink">
+              {macroKcal === null ? "–" : `${formatNumber(macroKcal, 0)} kcal`}
+            </output>
+          </div>
           <label className="grid gap-1 text-2xs font-semibold text-muted">{t.nutrition.protein} (g)<NumCell label={t.nutrition.protein} value={plan.protein_g} min={0} max={500} integer onChange={(v) => update((x) => ({ ...x, protein_g: v }))} className="h-11" /></label>
           <label className="grid gap-1 text-2xs font-semibold text-muted">{t.nutrition.carbs} (g)<NumCell label={t.nutrition.carbs} value={plan.carbs_g} min={0} max={1000} integer onChange={(v) => update((x) => ({ ...x, carbs_g: v }))} className="h-11" /></label>
           <label className="grid gap-1 text-2xs font-semibold text-muted">{t.nutrition.fat} (g)<NumCell label={t.nutrition.fat} value={plan.fat_g} min={0} max={400} integer onChange={(v) => update((x) => ({ ...x, fat_g: v }))} className="h-11" /></label>
           <label className="col-span-2 grid gap-1 text-2xs font-semibold text-muted sm:col-span-1">{t.strength.startDate}<Input type="date" value={plan.start_date ?? ""} onChange={(e) => update((x) => ({ ...x, start_date: e.target.value || null }))} /></label>
         </div>
-        {macroKcal != null && <p className={cn("text-xs", plan.kcal_target && Math.abs(macroKcal - plan.kcal_target) > 50 ? "text-warning" : "text-muted")}>{t.nutrition.macrosFromTargets(macroKcal)}</p>}
+        <Field label={t.nutrition.planFormat} htmlFor="n_format">
+          <NativeSelect id="n_format" value={day ? "menu" : "targets"} onChange={(e) => {
+            if (e.target.value === "menu") addDay();
+            else if (plan.days.some((d) => d.meals.length || d.notes)) setRemoveMenuOpen(true);
+            else removeMenu();
+          }}>
+            <option value="targets">{t.nutrition.macrosOnly}</option>
+            <option value="menu">{t.nutrition.macrosAndMenu}</option>
+          </NativeSelect>
+        </Field>
         <Field label={t.nutrition.notesForClient} htmlFor="n_notes" optional><Textarea id="n_notes" rows={2} value={plan.notes ?? ""} maxLength={3000} onChange={(e) => update((x) => ({ ...x, notes: e.target.value || null }))} /></Field>
       </section>
 
-      <div className="no-scrollbar -mx-4 mb-4 flex items-center gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist">
+      {day && <div className="no-scrollbar -mx-4 mb-4 flex items-center gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist">
         {plan.days.map((d, i) => <button key={d.id} role="tab" aria-selected={i === di} onClick={() => setDi(i)} className={cn("h-10 shrink-0 rounded-full px-4 text-sm font-semibold", i === di ? "bg-ink text-on-ink" : "bg-surface text-muted ring-1 ring-line hover:text-ink")}>{d.name}</button>)}
-        <button disabled={plan.days.length >= 7} onClick={() => { update((x) => ({ ...x, days: [...x.days, { id: uid(), position: x.days.length, name: `${t.common.day} ${x.days.length + 1}`, notes: null, meals: [] }] })); setDi(plan.days.length); }} aria-label={t.nutrition.addDay} className="grid size-10 shrink-0 place-items-center rounded-full text-muted ring-1 ring-line-strong hover:text-ink"><Plus className="size-4" /></button>
-      </div>
+        <button type="button" disabled={plan.days.length >= 7} onClick={addDay} className="inline-flex h-10 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-semibold text-accent ring-1 ring-line">
+          <Plus className="size-4" />{t.nutrition.addDay}
+        </button>
+      </div>}
 
       {day && (
         <>
@@ -151,7 +177,7 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
                           <div key={it.id} className="grid gap-1">
                             <ItemRow item={it} food={foodMap.get(it.food_id)} onQty={(v) => updItem(m.id, it.id, { quantity_g: v })}
                               onRemove={() => updMeal(m.id, (x) => ({ ...x, items: x.items.filter((y) => y.id !== it.id && y.alternative_to !== it.id) }))}
-                              onAlt={() => setPicker({ mealId: m.id, altOf: it.id })} />
+                              onAlt={m.items.length < 40 ? () => setPicker({ mealId: m.id, altOf: it.id }) : undefined} />
                             {alts.map((a) => (
                               <div key={a.id} className="flex items-center gap-1 pl-4">
                                 <CornerDownRight className="size-4 shrink-0 text-faint" /><span className="text-3xs font-semibold uppercase text-faint">{t.nutrition.orAlternative}</span>
@@ -191,7 +217,7 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
       </AnimatePresence>
 
       <FoodPicker open={!!picker} onOpenChange={(o) => !o && setPicker(null)} foods={foods}
-        onPick={(f) => picker && updMeal(picker.mealId, (m) => ({ ...m, items: [...m.items, { id: uid(), food_id: f.id, quantity_g: f.serving_size_g ?? 100, alternative_to: picker.altOf ?? null, position: m.items.length, notes: null }] }))} />
+        onPick={(f) => picker && updMeal(picker.mealId, (m) => ({ ...m, items: [...m.items, { id: uid(), food_id: f.id, quantity_g: m.items.find((i) => i.id === picker.altOf)?.quantity_g ?? f.serving_size_g ?? 100, alternative_to: picker.altOf ?? null, position: m.items.length, notes: null }] }))} />
       <Modal open={tplOpen} onOpenChange={setTplOpen} title={t.nutrition.mealTemplates}>
         {templates.length === 0 ? <p className="text-sm text-muted">{t.nutrition.noTemplates}</p> : (
           <ul className="-mx-2 grid">
@@ -209,6 +235,8 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
       </Modal>
       <ConfirmDialog open={deleteOpen} onOpenChange={setDeleteOpen} title={t.common.delete} description={t.strength.deleteConfirm} confirmLabel={t.common.delete} loading={busy}
         onConfirm={() => startBusy(async () => { const r = await deleteProgramAction(plan.id, "nutrition_plans"); if (r.ok) { setDirty(false); router.replace("/trener/ishrana"); } else toast(r.error, "error"); })} />
+      <ConfirmDialog open={removeMenuOpen} onOpenChange={setRemoveMenuOpen} title={t.nutrition.removeMenu} description={t.nutrition.removeMenuConfirm}
+        confirmLabel={t.nutrition.removeMenu} onConfirm={removeMenu} />
       <PublishDialog open={publishOpen} onOpenChange={setPublishOpen} defaultDate={plan.start_date} loading={busy} onPublish={publish} />
     </div>
   );
@@ -217,14 +245,14 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
 function ItemRow({ item, food, onQty, onRemove, onAlt }: { item: NItem; food: Food | undefined; onQty: (v: number) => void; onRemove: () => void; onAlt?: () => void }) {
   const m = food ? macrosFor(food, item.quantity_g) : null;
   return (
-    <div className="flex items-center gap-2 rounded-[12px] bg-subtle/60 px-2.5 py-1.5">
+    <div className="flex flex-wrap items-center gap-2 rounded-[12px] bg-subtle/60 px-2.5 py-1.5">
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold">{food?.name ?? "–"}</div>
         {m && <MacroLine m={m} className="text-3xs" />}
       </div>
       <div className="w-20"><NumCell label={t.nutrition.quantity} value={item.quantity_g} min={1} max={3000} step={1} onChange={(v) => v && onQty(v)} /></div>
       <span className="text-xs text-muted">g</span>
-      {onAlt && <Button variant="ghost" size="icon-sm" aria-label={t.nutrition.addAlternative} title={t.nutrition.addAlternative} onClick={onAlt}><CornerDownRight /></Button>}
+      {onAlt && <Button variant="ghost" size="sm" onClick={onAlt} className="shrink-0 px-2"><CornerDownRight />{t.nutrition.addAlternative}</Button>}
       <Button variant="ghost" size="icon-sm" aria-label={t.common.remove} onClick={onRemove}><X /></Button>
     </div>
   );

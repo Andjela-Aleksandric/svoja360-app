@@ -4,6 +4,7 @@ import { z } from "zod";
 import { assertCoach } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { type ActionResult, dbError, fail } from "@/lib/actions";
+import { kcalFromTargets } from "@/lib/utils/nutrition";
 import { t } from "@/lib/i18n/sr";
 
 const uuid = z.string().uuid();
@@ -12,7 +13,7 @@ const meal = z.object({ id: uuid, position: z.number().int().min(0), name: z.str
 const day = z.object({ id: uuid, position: z.number().int().min(0), name: z.string().trim().min(1).max(80), notes: z.string().max(1000).nullable(), meals: z.array(meal).max(10) });
 const ni = (min: number, max: number) => z.number().int().min(min).max(max).nullable();
 const tree = z.object({
-  id: uuid, name: z.string().trim().min(1).max(120), kcal_target: ni(800, 6000), protein_g: ni(0, 500), carbs_g: ni(0, 1000), fat_g: ni(0, 400),
+  id: uuid, name: z.string().trim().min(1).max(120), protein_g: ni(0, 500), carbs_g: ni(0, 1000), fat_g: ni(0, 400),
   notes: z.string().max(3000).nullable(), start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(), days: z.array(day).max(7),
 });
 
@@ -20,8 +21,10 @@ export async function saveNutritionPlanAction(input: unknown): Promise<ActionRes
   await assertCoach();
   const p = tree.safeParse(input);
   if (!p.success) { console.error("[nutrition validate]", p.error.issues.slice(0, 3)); return fail(t.errors.saveFailed); }
+  const kcalTarget = kcalFromTargets(p.data);
+  if (kcalTarget !== null && (kcalTarget < 800 || kcalTarget > 6000)) return fail(t.nutrition.kcalRange);
   const supabase = await createClient();
-  const { error } = await supabase.rpc("save_nutrition_plan", { p: p.data });
+  const { error } = await supabase.rpc("save_nutrition_plan", { p: { ...p.data, kcal_target: kcalTarget } });
   if (error) return dbError(error, "save nutrition");
   revalidatePath("/", "layout");
   return { ok: true };
@@ -45,7 +48,6 @@ export async function createNutritionPlanAction(_: unknown, fd: FormData): Promi
   }
   const { data: plan, error } = await supabase.from("nutrition_plans").insert({ name: v.name, client_id: v.client_id || null, start_date: v.start_date || null, status: "draft" }).select("id").single();
   if (error) return dbError(error, "create nutrition");
-  await supabase.from("nutrition_plan_days").insert([{ plan_id: plan.id, position: 0, name: t.nutrition.trainingDay }, { plan_id: plan.id, position: 1, name: t.nutrition.restDay }]);
   revalidatePath("/trener/ishrana");
   return { ok: true, data: { id: plan.id as string } };
 }

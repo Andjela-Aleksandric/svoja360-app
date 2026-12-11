@@ -1,6 +1,7 @@
 import "server-only";
 import { pickCurrent, type PlanRow } from "@/lib/plans/current";
 import { todayISO } from "@/lib/utils/format";
+import { kcalFromTargets } from "@/lib/utils/nutrition";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { num } from "./clients";
@@ -24,8 +25,10 @@ export async function getNutritionTree(id: string): Promise<NutritionTree | null
     supabase.from("meal_items").select("id, meal_id, food_id, quantity_g, alternative_to, position, notes").eq("plan_id", id).order("position"),
   ]);
   if (!p) return null;
+  const plan = p as Omit<NutritionTree, "days">;
   return {
-    ...(p as Omit<NutritionTree, "days">),
+    ...plan,
+    kcal_target: kcalFromTargets(plan) ?? plan.kcal_target,
     days: (days ?? []).map((d) => ({
       ...(d as { id: string; position: number; name: string; notes: string | null }),
       meals: (meals ?? []).filter((m) => m.plan_day_id === d.id).map((m) => ({
