@@ -56,7 +56,7 @@ export function AppShell({ role, userName, badges, collapsed: initialCollapsed =
         <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         </span>
         <div className={cn("relative mb-6 flex items-center", collapsed ? "flex-col gap-3" : "justify-between pl-3")}>
-          <Link href={role === "coach" ? "/trener" : "/klijent"} title="NA FITNESS"><Logo size={26} inverted withText={!collapsed} /></Link>
+          <Link href={role === "coach" ? "/trener" : "/klijent"} title="Program 180"><Logo size={26} inverted withText={!collapsed} /></Link>
           <button type="button" onClick={toggle} aria-label={collapsed ? t.nav.expand : t.nav.collapse} aria-expanded={!collapsed} title={`${collapsed ? t.nav.expand : t.nav.collapse} (Ctrl+B)`}
             className="grid size-9 place-items-center rounded-full text-band-muted transition-colors hover:bg-band-2 hover:text-copper">
             <ToggleIcon className="size-[18px]" />

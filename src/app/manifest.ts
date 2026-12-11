@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "NA FITNESS",
-    short_name: "NA FITNESS",
+    name: "Program 180",
+    short_name: "Program 180",
     description: "Natalija i Anđela - snaga, trčanje i ishrana u jednom planu",
     lang: "sr-Latn",
     start_url: "/",

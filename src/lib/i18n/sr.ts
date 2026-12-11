@@ -5,7 +5,7 @@
  */
 export const t = {
   app: {
-    name: "NA FITNESS",
+    name: "Program 180",
     tagline: "Snaga, kondicija i ishrana u jednom planu",
   },
 

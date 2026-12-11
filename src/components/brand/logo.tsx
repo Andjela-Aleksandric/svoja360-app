@@ -26,7 +26,7 @@ export function Logo({ size = 28, className, withText = true }: { size?: number;
       <LogoMark size={size} />
       {withText && (
         <span className="font-display font-light leading-none tracking-[0.22em] text-accent" style={{ fontSize: Math.round(size * 0.62) }}>
-          NA FITNESS
+          Program 180
         </span>
       )}
     </span>

@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { LinkTabs } from "@/components/ui/tabs";
 import { MeasurementsPanel } from "@/components/measurements/measurements-panel";
 import { StrengthAnalyticsView } from "@/components/strength/strength-analytics";
+import { WorkoutComparison } from "@/components/strength/workout-comparison";
 import { CheckinTrends } from "@/components/checkins/checkin-trends";
 import { ProgressPhotos } from "./progress-photos";
 import { getClientWeek } from "@/lib/data/client-home";
@@ -47,8 +48,9 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
       })()}
       {tab === "body" && <MeasurementsPanel clientId={viewer.client.id} rows={await getMeasurements(viewer.client.id)} />}
       {tab === "strength" && await (async () => {
-        const [{ analytics }, ex] = await Promise.all([getStrengthAnalytics(viewer.client.id), listExercises(true)]);
-        return <StrengthAnalyticsView data={analytics} names={Object.fromEntries(ex.map((e) => [e.id, e.name]))} />;
+        const [{ analytics, sessions, sets }, ex] = await Promise.all([getStrengthAnalytics(viewer.client.id), listExercises(true)]);
+        const names = Object.fromEntries(ex.map((e) => [e.id, e.name]));
+        return <div className="grid gap-4"><WorkoutComparison sessions={sessions} sets={sets} names={names} /><StrengthAnalyticsView data={analytics} names={names} /></div>;
       })()}
       {tab === "photos" && await (async () => {
         const files = await listFiles({ clientId: viewer.client.id, kinds: ["progress_photo", "assessment_photo"] });

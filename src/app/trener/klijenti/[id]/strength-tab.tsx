@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { getSessionSets, getStrengthAnalytics, listExercises } from "@/lib/data/strength";
+import { getStrengthAnalytics, listExercises } from "@/lib/data/strength";
 import { t } from "@/lib/i18n/sr";
 import { formatDate, formatNumber, todayISO } from "@/lib/utils/format";
 import { planPhase, type PlanRow } from "@/lib/plans/current";
@@ -10,6 +10,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { StrengthAnalyticsView } from "@/components/strength/strength-analytics";
+import { WorkoutComparison } from "@/components/strength/workout-comparison";
 
 const tone = { draft: "neutral", scheduled: "info", active: "success", completed: "outline", archived: "outline" } as const;
 
@@ -45,10 +46,9 @@ function PhaseBadge({ row, rows, today }: { row: PlanRow; rows: PlanRow[]; today
 }
 
 export async function StrengthTab({ clientId }: { clientId: string }) {
-  const [{ analytics, sessions }, exercises] = await Promise.all([getStrengthAnalytics(clientId), listExercises(true)]);
+  const [{ analytics, sessions, sets }, exercises] = await Promise.all([getStrengthAnalytics(clientId), listExercises(true)]);
   const names = Object.fromEntries(exercises.map((e) => [e.id, e.name]));
   const recent = sessions.slice(0, 8);
-  const sets = await getSessionSets(recent.map((s) => s.id));
   return (
     <div className="grid gap-4 xl:grid-cols-[380px_1fr]">
       <div className="grid content-start gap-4">
@@ -84,7 +84,7 @@ export async function StrengthTab({ clientId }: { clientId: string }) {
           </CardBody>
         </Card>
       </div>
-      <StrengthAnalyticsView data={analytics} names={names} />
+      <div className="grid min-w-0 content-start gap-4"><WorkoutComparison sessions={sessions} sets={sets} names={names} /><StrengthAnalyticsView data={analytics} names={names} /></div>
     </div>
   );
 }

@@ -99,8 +99,16 @@ export async function getSessionSets(sessionIds: string[]): Promise<LoggedSet[]>
   const supabase = await createClient();
   const out: LoggedSet[] = [];
   for (let i = 0; i < sessionIds.length; i += 200) {
-    const { data } = await supabase.from("workout_sets").select("session_id, exercise_id, exercise_position, position, set_type, reps, weight_kg, rir, is_completed, is_skipped").in("session_id", sessionIds.slice(i, i + 200)).order("exercise_position").order("position");
-    out.push(...((data ?? []) as LoggedSet[]).map((s) => ({ ...s, weight_kg: num(s.weight_kg), rir: num(s.rir) })));
+    const ids = sessionIds.slice(i, i + 200);
+    const pageSize = 500;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data } = await supabase.from("workout_sets")
+        .select("session_id, exercise_id, exercise_position, position, set_type, reps, weight_kg, rir, is_completed, is_skipped")
+        .in("session_id", ids).order("exercise_position").order("position").order("id").range(offset, offset + pageSize - 1);
+      const page = (data ?? []) as LoggedSet[];
+      out.push(...page.map((set) => ({ ...set, weight_kg: num(set.weight_kg), rir: num(set.rir) })));
+      if (page.length < pageSize) break;
+    }
   }
   return out;
 }
@@ -164,5 +172,6 @@ export async function getStrengthAnalytics(clientId: string, weeks = 12) {
   return {
     analytics: computeStrengthAnalytics(sets.map((s) => ({ ...s, performed_on: date.get(s.session_id)! })), sessions.length, weeks),
     sessions,
+    sets,
   };
 }
