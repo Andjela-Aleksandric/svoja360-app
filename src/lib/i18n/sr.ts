@@ -102,8 +102,9 @@ export const t = {
     collapse: "Skupi meni",
     expand: "Proširi meni",
     coach: {
-      dashboard: "Kontrolna tabla",
-      clients: "Klijenti",
+      dashboard: "Pregled",
+      clients: "Klijentkinje",
+      programs: "Programi",
       strength: "Trening snage",
       running: "Trčanje",
       nutrition: "Ishrana",
@@ -325,6 +326,7 @@ export const t = {
   },
 
   profile: {
+    trainingSection: "Trening",
     tabs: {
       overview: "Pregled",
       initial: "Početni upitnik",

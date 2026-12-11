@@ -11,17 +11,22 @@ export interface NavItem {
   /** Shown in the mobile bottom bar (max 4 + "Još"). */
   primary?: boolean;
   exact?: boolean;
+  sections?: readonly NavItem[];
 }
+
+export const coachProgramSections = [
+  { href: "/trener/trening", label: t.nav.coach.strength, icon: "dumbbell" },
+  { href: "/trener/trcanje", label: t.nav.coach.running, icon: "running" },
+  { href: "/trener/ishrana", label: t.nav.coach.nutrition, icon: "apple" },
+  { href: "/trener/vezbe", label: t.nav.coach.exercises, icon: "library" },
+  { href: "/trener/namirnice", label: t.nav.coach.foods, icon: "carrot" },
+] satisfies NavItem[];
 
 export const coachNav: NavItem[] = [
   { href: "/trener", label: t.nav.coach.dashboard, icon: "dashboard", primary: true, exact: true },
   { href: "/trener/klijenti", label: t.nav.coach.clients, icon: "users", primary: true },
-  { href: "/trener/trening", label: t.nav.coach.strength, icon: "dumbbell", primary: true },
-  { href: "/trener/trcanje", label: t.nav.coach.running, icon: "running" },
-  { href: "/trener/ishrana", label: t.nav.coach.nutrition, icon: "apple" },
+  { href: "/trener/programi", label: t.nav.coach.programs, icon: "dumbbell", primary: true, sections: coachProgramSections },
   { href: "/trener/izvestaji", label: t.nav.coach.checkins, icon: "clipboard", primary: true },
-  { href: "/trener/vezbe", label: t.nav.coach.exercises, icon: "library" },
-  { href: "/trener/namirnice", label: t.nav.coach.foods, icon: "carrot" },
   { href: "/trener/podesavanja", label: t.nav.coach.settings, icon: "settings" },
 ];
 

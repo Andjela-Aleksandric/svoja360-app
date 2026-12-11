@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import { requireCoach } from "@/lib/auth";
 import { getClient, getMeasurements } from "@/lib/data/clients";
 import { createClient } from "@/lib/supabase/server";
@@ -10,6 +10,8 @@ import { t } from "@/lib/i18n/sr";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { LinkTabs } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Dropdown, DropdownTrigger, DropdownContent, DropdownItem } from "@/components/ui/dropdown";
 import { ClientStatusBadge } from "@/components/clients/status";
 import { WhatsAppButton } from "@/components/clients/wa-button";
 import { MeasurementsPanel } from "@/components/measurements/measurements-panel";
@@ -19,7 +21,7 @@ import { pickCurrent, type PlanRow } from "@/lib/plans/current";
 import { todayISO } from "@/lib/utils/format";
 import { NotesPanel } from "./notes-panel";
 import { OverviewTab } from "./overview-tab";
-import { profileTabs, type ProfileTab } from "./tabs";
+import { profileGroups, profileGroupFor, type ProfileTab } from "./tabs";
 import { CheckinsTab, FilesTab, InitialTab } from "./questionnaire-tabs";
 import { StrengthTab } from "./strength-tab";
 import { RunningTab } from "./running-tab";
@@ -32,7 +34,10 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const { tab: rawTab, v, dodela } = await searchParams;
   const client = await getClient(id);
   if (!client) notFound();
-  const tab: ProfileTab = profileTabs.some((x) => x.key === rawTab) ? (rawTab as ProfileTab) : "overview";
+  const requestedGroup = profileGroupFor(rawTab);
+  const tab = requestedGroup ? rawTab as ProfileTab : "overview";
+  const group = requestedGroup ?? profileGroups[0];
+  const tabHref = (key: ProfileTab) => `/trener/klijenti/${id}?tab=${key}`;
 
   const admin = createAdminClient();
   let account: "linked" | "invited" | "none" = "none";
@@ -74,7 +79,25 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         </div>
       </header>
 
-      <div className="mb-6"><LinkTabs layoutId="profile-tabs" active={tab} items={profileTabs.map((x) => ({ key: x.key, label: x.label, href: `/trener/klijenti/${id}?tab=${x.key}` }))} /></div>
+      <div className="mb-6 grid gap-3 sm:flex sm:items-start sm:justify-between">
+        <LinkTabs layoutId="profile-tabs" active={group.tabs[0]} items={profileGroups.map(({ tabs, label }) => ({ key: tabs[0], label, href: tabHref(tabs[0]) }))} />
+        {group.tabs.length > 1 && (
+          <Dropdown>
+            <DropdownTrigger asChild>
+              <Button variant="secondary" size="sm" className="w-fit max-w-full">
+                {t.profile.tabs[tab]}<ChevronDown className="size-4" />
+              </Button>
+            </DropdownTrigger>
+            <DropdownContent>
+              {group.tabs.map((key) => (
+                <DropdownItem key={key} asChild>
+                  <Link href={tabHref(key)} aria-current={key === tab ? "page" : undefined}>{t.profile.tabs[key]}</Link>
+                </DropdownItem>
+              ))}
+            </DropdownContent>
+          </Dropdown>
+        )}
+      </div>
 
       {tab === "overview" && <OverviewTab client={client} pinned={notes.filter((n) => n.is_pinned)} />}
       {tab === "initial" && <InitialTab clientId={id} version={v} />}

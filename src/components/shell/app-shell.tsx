@@ -20,8 +20,10 @@ const icons: Record<IconName, React.ComponentType<{ className?: string }>> = {
   chart: LineChart, user: UserRound, more: MoreHorizontal,
 };
 
-function isActive(pathname: string, item: NavItem) {
-  return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
+function isActive(pathname: string, item: NavItem): boolean {
+  if (pathname === item.href) return true;
+  if (item.exact) return false;
+  return pathname.startsWith(item.href + "/") || item.sections?.some((section) => isActive(pathname, section)) === true;
 }
 
 export function AppShell({ role, userName, badges, collapsed: initialCollapsed = false, children }: { role: "coach" | "client"; userName: string | null; badges?: Record<string, number>; collapsed?: boolean; children: React.ReactNode }) {
