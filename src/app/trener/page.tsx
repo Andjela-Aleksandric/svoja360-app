@@ -35,6 +35,7 @@ export default async function CoachDashboard() {
         eyebrow={D.heroEyebrow(formatDate(week.start))}
         title={`${greeting()}, ${firstName(viewer.fullName ?? "")}`.replace(/, $/, "")}
         line={D.heroLine(stats.pending, urgent)}
+        className="mb-4 px-4 py-5 sm:px-6 sm:py-6"
         action={stats.pending > 0 ? (
           <Link href="/trener/izvestaji" className="group/b ripple-host inline-flex h-12 items-center gap-2 rounded-full bg-accent px-5 text-sm font-bold text-on-ink transition-all hover:bg-accent-hover hover:text-on-ink hover:shadow-[var(--shadow-glow)]">
             {D.openReports}<ArrowUpRight className="size-4 transition-transform group-hover/b:-translate-y-0.5 group-hover/b:translate-x-0.5" />
@@ -50,6 +51,34 @@ export default async function CoachDashboard() {
           <HeroStat label={D.heroKm} value={formatNumber(week.km, 1)} hint={D.heroRuns(week.runs)} />
         </div>
       </HeroBand>
+
+      <Card className="mb-4">
+        <CardHeader title={D.needsAttention} description={`${formatDate(period.start)} – ${formatDate(period.end)}`} />
+        <CardBody>
+          {attention.length === 0 ? (
+            <EmptyState icon={<Sparkles />} title={D.needsAttentionEmpty} className="border-0 py-8" />
+          ) : (
+            <ul className="stagger -mx-2 grid">
+              {attention.slice(0, 10).map((a) => (
+                <li key={a.client.id} className="row-hover group flex items-center gap-3 rounded-[16px] px-3 py-2.5">
+                  <Link href={`/trener/klijenti/${a.client.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                    <Avatar name={a.client.full_name} size={40} />
+                    <div className="min-w-0">
+                      <div className="truncate font-semibold transition-colors group-hover:text-accent">{a.client.full_name}</div>
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {a.reasons.map((r) => (
+                          <Badge key={r} tone={reasonTone[r]}>{(r === "pain" || r === "missingCheckin") && <AlertTriangle className="size-3" />}{D.reasons[r]}</Badge>
+                        ))}
+                      </div>
+                    </div>
+                  </Link>
+                  <WhatsAppButton phone={a.client.phone_e164} compact />
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardBody>
+      </Card>
 
       {todayPlan.length > 0 && (
         <Card className="mb-4">
@@ -94,70 +123,40 @@ export default async function CoachDashboard() {
         </CardBody>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid content-start gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title={D.needsAttention} description={`${formatDate(period.start)} – ${formatDate(period.end)}`} />
-          <CardBody>
-            {attention.length === 0 ? (
-              <EmptyState icon={<Sparkles />} title={D.needsAttentionEmpty} className="border-0 py-8" />
-            ) : (
-              <ul className="stagger -mx-2 grid">
-                {attention.slice(0, 10).map((a) => (
-                  <li key={a.client.id} className="row-hover group flex items-center gap-3 rounded-[16px] px-3 py-2.5">
-                    <Link href={`/trener/klijenti/${a.client.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                      <Avatar name={a.client.full_name} size={40} />
-                      <div className="min-w-0">
-                        <div className="truncate font-semibold transition-colors group-hover:text-accent">{a.client.full_name}</div>
-                        <div className="mt-1 flex flex-wrap gap-1">
-                          {a.reasons.map((r) => (
-                            <Badge key={r} tone={reasonTone[r]}>{(r === "pain" || r === "missingCheckin") && <AlertTriangle className="size-3" />}{D.reasons[r]}</Badge>
-                          ))}
-                        </div>
-                      </div>
-                    </Link>
-                    <WhatsAppButton phone={a.client.phone_e164} compact />
-                  </li>
-                ))}
-              </ul>
-            )}
+          <CardHeader title={D.quickActions} />
+          <CardBody className="stagger grid gap-1.5">
+            {quick.map((q) => (
+              <Link key={q.href} href={q.href} className="group ripple-host flex h-12 items-center gap-3 rounded-[14px] border-[1.5px] border-line px-3.5 text-sm font-semibold transition-all duration-200 hover:border-ink hover:bg-ink hover:pl-4 hover:text-on-ink">
+                <q.icon className="size-[18px] text-muted transition-colors group-hover:text-copper" />
+                <span className="flex-1">{q.label}</span>
+                <ArrowUpRight className="size-4 text-faint transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-copper" />
+              </Link>
+            ))}
           </CardBody>
         </Card>
 
-        <div className="grid content-start gap-4">
-          <Card>
-            <CardHeader title={D.quickActions} />
-            <CardBody className="stagger grid gap-1.5">
-              {quick.map((q) => (
-                <Link key={q.href} href={q.href} className="group ripple-host flex h-12 items-center gap-3 rounded-[14px] border-[1.5px] border-line px-3.5 text-sm font-semibold transition-all duration-200 hover:border-ink hover:bg-ink hover:pl-4 hover:text-on-ink">
-                  <q.icon className="size-[18px] text-muted transition-colors group-hover:text-copper" />
-                  <span className="flex-1">{q.label}</span>
-                  <ArrowUpRight className="size-4 text-faint transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-copper" />
-                </Link>
-              ))}
-            </CardBody>
-          </Card>
-
-          <Card>
-            <CardHeader title={D.recentActivity} />
-            <CardBody>
-              {activity.length === 0 ? (
-                <EmptyState icon={<Activity />} title={D.recentActivityEmpty} className="border-0 py-6" />
-              ) : (
-                <ol className="stagger relative grid gap-3.5 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-line">
-                  {activity.map((a) => (
-                    <li key={a.id} className="group relative pl-6">
-                      <span className={cn("absolute left-0 top-1.5 size-[11px] rounded-full border-2 border-surface transition-transform group-hover:scale-150", a.kind === "workout" || a.kind === "run" ? "bg-copper-ink" : "bg-accent")} aria-hidden />
-                      <Link href={a.href} className="block text-sm transition-colors hover:text-accent">
-                        <span className="font-semibold">{a.clientName}</span> <span className="text-muted">· {D.activity[a.kind]}{a.detail ? `: ${a.detail}` : ""}</span>
-                      </Link>
-                      <div className="font-medium text-3xs text-faint">{formatDateTime(a.at)}</div>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </CardBody>
-          </Card>
-        </div>
+        <Card>
+          <CardHeader title={D.recentActivity} />
+          <CardBody>
+            {activity.length === 0 ? (
+              <EmptyState icon={<Activity />} title={D.recentActivityEmpty} className="border-0 py-6" />
+            ) : (
+              <ol className="stagger relative grid gap-3.5 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-line">
+                {activity.map((a) => (
+                  <li key={a.id} className="group relative pl-6">
+                    <span className={cn("absolute left-0 top-1.5 size-[11px] rounded-full border-2 border-surface transition-transform group-hover:scale-150", a.kind === "workout" || a.kind === "run" ? "bg-copper-ink" : "bg-accent")} aria-hidden />
+                    <Link href={a.href} className="block text-sm transition-colors hover:text-accent">
+                      <span className="font-semibold">{a.clientName}</span> <span className="text-muted">· {D.activity[a.kind]}{a.detail ? `: ${a.detail}` : ""}</span>
+                    </Link>
+                    <div className="font-medium text-3xs text-faint">{formatDateTime(a.at)}</div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </CardBody>
+        </Card>
       </div>
     </>
   );

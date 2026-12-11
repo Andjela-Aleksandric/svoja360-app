@@ -50,7 +50,7 @@ export function AppShell({ role, userName, badges, collapsed: initialCollapsed =
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   return (
-    <div style={{ "--sidebar-w": collapsed ? "84px" : "256px" } as React.CSSProperties} className={cn("min-h-dvh md:grid md:transition-[grid-template-columns] md:duration-200 md:ease-[cubic-bezier(.2,.7,.2,1)]", collapsed ? "md:grid-cols-[84px_1fr]" : "md:grid-cols-[256px_1fr]")}>
+    <div style={{ "--sidebar-w": collapsed ? "84px" : "256px", "--page-width": collapsed ? "1320px" : "1200px" } as React.CSSProperties} className={cn("min-h-dvh [--page-gutter:1rem] sm:[--page-gutter:1.5rem] md:[--page-gutter:2rem] xl:[--page-gutter:3rem] md:grid md:transition-[grid-template-columns] md:duration-200 md:ease-[cubic-bezier(.2,.7,.2,1)]", collapsed ? "md:grid-cols-[84px_1fr]" : "md:grid-cols-[256px_1fr]")}>
       {/* Desktop sidebar */}
       <aside className={cn("band sticky top-0 z-30 hidden h-dvh flex-col bg-band py-5 text-band-fg md:flex", collapsed ? "px-3" : "px-3")}>
         <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -103,8 +103,8 @@ export function AppShell({ role, userName, badges, collapsed: initialCollapsed =
         <Avatar name={userName} size={30} />
       </header>
 
-      <main id="sadrzaj" className="min-w-0 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-5 sm:px-6 md:px-8 md:pb-16 md:pt-9 xl:px-12">
-        <div className={cn("mx-auto w-full transition-[max-width] duration-200", collapsed ? "max-w-[1320px]" : "max-w-[1200px]")}>{children}</div>
+      <main id="sadrzaj" className="min-w-0 px-[var(--page-gutter)] pb-[calc(96px+env(safe-area-inset-bottom))] pt-5 sm:pt-6 md:pb-16 md:pt-8">
+        <div className="mx-auto w-full max-w-[var(--page-width)]">{children}</div>
       </main>
 
       {/* Mobile bottom navigation */}

@@ -61,8 +61,8 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   return (
     <>
       <Link href="/trener/klijenti" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" />{t.clients.title}</Link>
-      <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-4">
+      <header className="mb-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+        <div className="flex min-w-0 flex-[1_1_16rem] items-center gap-3">
           <Avatar name={client.full_name} size={60} />
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl">{client.full_name}</h1>
@@ -72,14 +72,14 @@ export default async function ClientProfilePage({ params, searchParams }: { para
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           <WhatsAppButton phone={client.phone_e164} />
           {client.status !== "archived" && <AssignTemplates clientId={id} options={assignOptions} defaultOpen={dodela === "1"} />}
           <ClientActions client={client} canInvite={!!admin} />
         </div>
       </header>
 
-      <div className="mb-6 grid gap-3 sm:flex sm:items-start sm:justify-between">
+      <div className="mb-5 grid min-w-0 gap-3 xl:flex xl:flex-wrap xl:items-start xl:justify-between">
         <LinkTabs layoutId="profile-tabs" active={group.tabs[0]} items={profileGroups.map(({ tabs, label }) => ({ key: tabs[0], label, href: tabHref(tabs[0]) }))} />
         {group.tabs.length > 1 && (
           <Dropdown>

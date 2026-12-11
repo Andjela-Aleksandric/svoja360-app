@@ -23,7 +23,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(80px+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6 md:items-end md:pr-6">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-[calc(64px+env(safe-area-inset-top))] z-[60] flex flex-col items-center gap-2 px-4 md:top-5 md:items-end md:pr-6">
         <AnimatePresence initial={false}>
           {items.map((i) => (
             <motion.div
@@ -35,14 +35,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
               role={i.tone === "error" ? "alert" : "status"}
               className={cn(
-                "pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-full px-4 py-3 text-sm font-semibold shadow-[var(--shadow-pop)]",
+                "flex w-fit max-w-full items-center gap-2.5 rounded-[14px] px-4 py-3 sm:max-w-sm text-sm font-semibold shadow-[var(--shadow-pop)]",
                 i.tone === "error" ? "bg-danger text-on-ink" : "bg-ink text-on-ink",
               )}
             >
-              {i.tone === "success" && <CheckCircle2 className="size-4 text-copper" />}
-              {i.tone === "error" && <AlertCircle className="size-4" />}
-              {i.tone === "info" && <Info className="size-4" />}
-              {i.message}
+              {i.tone === "success" && <CheckCircle2 className="size-4 shrink-0 text-copper" />}
+              {i.tone === "error" && <AlertCircle className="size-4 shrink-0" />}
+              {i.tone === "info" && <Info className="size-4 shrink-0" />}
+              <span className="min-w-0 break-words">{i.message}</span>
             </motion.div>
           ))}
         </AnimatePresence>

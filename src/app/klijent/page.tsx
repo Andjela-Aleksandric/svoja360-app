@@ -37,24 +37,10 @@ export default async function ClientHome() {
         eyebrow={`${H.heroEyebrow} · ${formatWeekdayDate(new Date())}`}
         title={`${greeting()}, ${firstName(viewer.client.full_name)}`}
         line={hasPlan ? (s ? H.heroLine(left) : undefined) : H.noPlanYet}
-      >
-        {hasPlan && (
-          <div className="stagger grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-            {week.history[0] && (
-              <div className="col-span-2 rounded-[20px] border border-band-line bg-band-2 p-4 transition-colors duration-200 hover:border-accent sm:p-5">
-                <div className="mb-3 flex items-baseline justify-between gap-3"><span className="eyebrow text-3xs text-band-muted">{t.rings.title}</span>{s && <span className="font-medium text-3xs text-band-muted">{H.weekOf(s.weekNo, s.weeks)}</span>}</div>
-                <WeekRings week={week.history[0]} />
-              </div>
-            )}
-            <HeroStat label={H.checkinStatus} value={checkin.status === "submitted" || checkin.status === "reviewed" ? "✓" : checkin.status === "notDue" ? "–" : "!"} accent={checkin.status === "missing" || checkin.status === "draft" ? "rasp" : "copper"} hint={checkinText} href="/klijent/izvestaji" />
-            {week.nutrition && (
-              <HeroStat label={H.todayNutrition} value={week.nutrition.kcal ? formatNumber(week.nutrition.kcal, 0) : "–"} hint={week.nutrition.kcal ? `kcal · ${t.nutrition.protein} ${week.nutrition.protein ?? "–"} g` : week.nutrition.name} href="/klijent/ishrana" />
-            )}
-          </div>
-        )}
-      </HeroBand>
+        className="mb-4 px-4 py-5 sm:px-6 sm:py-6"
+      />
 
-      {(s || r || week.nutrition) && <TodayPanel week={week} />}
+      {hasPlan && <TodayPanel week={week} />}
 
       {steps.length > 0 && (
         <section aria-label={H.nextAction} className="stagger mb-6 grid gap-3 md:grid-cols-2">
@@ -71,6 +57,23 @@ export default async function ClientHome() {
               <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-on-ink transition-all duration-200 group-hover:translate-x-1 group-hover:bg-accent group-hover:shadow-[var(--shadow-glow)]"><ArrowRight className="size-5" /></span>
             </Link>
           ))}
+        </section>
+      )}
+
+      {hasPlan && (
+        <section className="band mb-5 rounded-[20px] p-3 sm:p-4">
+          <div className="stagger grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+            {week.history[0] && (
+              <div className="col-span-2 rounded-[20px] border border-band-line bg-band-2 p-4 transition-colors duration-200 hover:border-accent sm:p-5">
+                <div className="mb-3 flex items-baseline justify-between gap-3"><span className="eyebrow text-3xs text-band-muted">{t.rings.title}</span>{s && <span className="font-medium text-3xs text-band-muted">{H.weekOf(s.weekNo, s.weeks)}</span>}</div>
+                <WeekRings week={week.history[0]} />
+              </div>
+            )}
+            <HeroStat label={H.checkinStatus} value={checkin.status === "submitted" || checkin.status === "reviewed" ? "✓" : checkin.status === "notDue" ? "–" : "!"} accent={checkin.status === "missing" || checkin.status === "draft" ? "rasp" : "copper"} hint={checkinText} href="/klijent/izvestaji" />
+            {week.nutrition && (
+              <HeroStat label={H.todayNutrition} value={week.nutrition.kcal ? formatNumber(week.nutrition.kcal, 0) : "–"} hint={week.nutrition.kcal ? `kcal · ${t.nutrition.protein} ${week.nutrition.protein ?? "–"} g` : week.nutrition.name} href="/klijent/ishrana" />
+            )}
+          </div>
         </section>
       )}
 

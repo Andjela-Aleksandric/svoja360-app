@@ -2,13 +2,14 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Archive, ArrowDown, ArrowUp, CheckCircle2, Minimize2, Split, Copy, CopyPlus, LayoutTemplate, MoreHorizontal, Play, Plus, Save, Trash2, X } from "lucide-react";
+import { Archive, ArrowDown, ArrowUp, CheckCircle2, Minimize2, Split, Copy, CopyPlus, LayoutTemplate, MoreHorizontal, Play, Plus, Trash2, X } from "lucide-react";
 import type { RSegment, RunningTree, RWeek, RWorkout, SegmentType, WorkoutType, Zone } from "@/lib/running/types";
 import { t } from "@/lib/i18n/sr";
 import { cn } from "@/lib/utils/cn";
 import { estimateWorkoutDistanceM, estimateWorkoutDurationS, formatDuration, formatPace } from "@/lib/utils/running";
 import { formatDate, formatNumber, todayISO } from "@/lib/utils/format";
 import { Button } from "@/components/ui/button";
+import { SaveBar } from "@/components/ui/save-bar";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { PublishDialog } from "@/components/programs/publish-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -229,14 +230,7 @@ export function RunningBuilder({ initial, clients, clientName }: { initial: Runn
         {week && <Button variant="secondary" size="lg" disabled={week.workouts.length >= 14} onClick={() => updWeek((w) => ({ ...w, workouts: [...w.workouts, { id: uid(), day_of_week: null, scheduled_date: null, workout_type: "easy", title: t.running.types.easy, notes: null, position: w.workouts.length, segments: [newSegment("main", 0)] }] }))}><Plus className="size-4" />{t.running.addWorkout}</Button>}
       </div>
 
-      <AnimatePresence>
-        {dirty && (
-          <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} className="fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-on-ink shadow-[var(--shadow-pop)] md:bottom-6 md:left-[calc(var(--sidebar-w,256px)+1rem)]">
-            <span className="flex-1 text-sm font-semibold">{t.strength.unsaved}</span>
-            <Button variant="accent" onClick={save} loading={saving}><Save className="size-4" />{t.common.save}</Button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <SaveBar dirty={dirty} saving={saving} onSave={save} />
 
       <Modal open={zonesOpen} onOpenChange={setZonesOpen} title={t.running.zones} description={t.running.zonesHelp} size="lg">
         <ZonesEditor zones={tree.zones} onChange={(zones) => update((x) => ({ ...x, zones }))} />

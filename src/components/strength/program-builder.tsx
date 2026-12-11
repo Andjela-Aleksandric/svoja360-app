@@ -2,11 +2,12 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowDown, ArrowUp, Copy, MoreHorizontal, Plus, Save, Trash2, X, CopyPlus, Play, CheckCircle2, Archive, LayoutTemplate } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, MoreHorizontal, Plus, Trash2, X, CopyPlus, Play, CheckCircle2, Archive, LayoutTemplate } from "lucide-react";
 import type { ExerciseItem, PDay, PExercise, ProgramTree, PSet, PWeek, SetType } from "@/lib/strength/types";
 import { t } from "@/lib/i18n/sr";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/button";
+import { SaveBar } from "@/components/ui/save-bar";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { PublishDialog } from "@/components/programs/publish-dialog";
 import { formatDate, todayISO } from "@/lib/utils/format";
@@ -281,16 +282,7 @@ export function ProgramBuilder({ initial, exercises, clients, clientName }: { in
           <Plus className="size-4" />{t.strength.addDay}</Button>}
       </div>
 
-      {/* Sticky save bar */}
-      <AnimatePresence>
-        {dirty && (
-          <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}
-            className="fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-on-ink shadow-[var(--shadow-pop)] md:bottom-6 md:left-[calc(var(--sidebar-w,256px)+1rem)]">
-            <span className="flex-1 text-sm font-semibold">{t.strength.unsaved}</span>
-            <Button variant="accent" onClick={save} loading={saving}><Save className="size-4" />{t.common.save}</Button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <SaveBar dirty={dirty} saving={saving} onSave={save} />
 
       <ExercisePicker open={!!picker} onOpenChange={(o) => !o && setPicker(null)} exercises={exercises} onPick={(ex) => picker && addExercise(picker.dayId, ex)} />
       <ProgressionDialog open={progOpen} onOpenChange={setProgOpen} onApply={copyToNextWeek} />

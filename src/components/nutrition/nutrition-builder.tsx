@@ -2,13 +2,14 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Archive, ArrowDown, ArrowUp, BookmarkPlus, CheckCircle2, Copy, CopyPlus, CornerDownRight, LayoutTemplate, MoreHorizontal, Play, Plus, Save, Trash2, X } from "lucide-react";
+import { Archive, ArrowDown, ArrowUp, BookmarkPlus, CheckCircle2, Copy, CopyPlus, CornerDownRight, LayoutTemplate, MoreHorizontal, Play, Plus, Trash2, X } from "lucide-react";
 import type { Food, MealTemplate, NDay, NItem, NMeal, NutritionTree } from "@/lib/nutrition/types";
 import { dayMacros, mealMacros } from "@/lib/nutrition/types";
 import { macrosFor, kcalFromTargets } from "@/lib/utils/nutrition";
 import { t } from "@/lib/i18n/sr";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/button";
+import { SaveBar } from "@/components/ui/save-bar";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { PublishDialog } from "@/components/programs/publish-dialog";
 import { formatDate, formatNumber, todayISO } from "@/lib/utils/format";
@@ -207,14 +208,7 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
         </>
       )}
 
-      <AnimatePresence>
-        {dirty && (
-          <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} className="fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-on-ink shadow-[var(--shadow-pop)] md:bottom-6 md:left-[calc(var(--sidebar-w,256px)+1rem)]">
-            <span className="flex-1 text-sm font-semibold">{t.strength.unsaved}</span>
-            <Button variant="accent" onClick={save} loading={saving}><Save className="size-4" />{t.common.save}</Button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <SaveBar dirty={dirty} saving={saving} onSave={save} />
 
       <FoodPicker open={!!picker} onOpenChange={(o) => !o && setPicker(null)} foods={foods}
         onPick={(f) => picker && updMeal(picker.mealId, (m) => ({ ...m, items: [...m.items, { id: uid(), food_id: f.id, quantity_g: m.items.find((i) => i.id === picker.altOf)?.quantity_g ?? f.serving_size_g ?? 100, alternative_to: picker.altOf ?? null, position: m.items.length, notes: null }] }))} />

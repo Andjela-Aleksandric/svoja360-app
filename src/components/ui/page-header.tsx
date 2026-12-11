@@ -17,13 +17,13 @@ export function Words({ text }: { text: string }) {
 
 export function PageHeader({ title, description, action, eyebrow, className }: { title: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; eyebrow?: React.ReactNode; className?: string }) {
   return (
-    <header className={cn("mb-7 flex flex-col gap-4 sm:mb-9 sm:flex-row sm:items-end sm:justify-between", className)}>
-      <div className="min-w-0">
+    <header className={cn("mb-5 flex flex-wrap items-end justify-between gap-x-5 gap-y-3 sm:mb-7", className)}>
+      <div className="min-w-0 flex-[1_1_16rem]">
         {eyebrow && <div className="eyebrow eyebrow-line mb-3">{eyebrow}</div>}
         <h1 className="font-display text-4xl leading-[1.06] text-ink sm:text-5xl">{typeof title === "string" ? <Words text={title} /> : title}</h1>
         {description && <p className="mt-2.5 max-w-2xl animate-rise text-sm leading-relaxed text-muted [animation-delay:200ms]">{description}</p>}
       </div>
-      {action && <div className="flex shrink-0 animate-rise flex-wrap items-center gap-2 [animation-delay:150ms]">{action}</div>}
+      {action && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{action}</div>}
     </header>
   );
 }
