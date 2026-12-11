@@ -193,6 +193,11 @@ export const t = {
     uploadFailed: "Otpremanje nije uspelo.",
   },
 
+  dashboardLayout: {
+    edit: "Uredi pregled",
+    reset: "Vrati početni raspored",
+  },
+
   dashboard: {
     greetingMorning: "Dobro jutro",
     greetingDay: "Dobar dan",
@@ -924,6 +929,18 @@ export const t = {
     emptySlot: "Još ništa",
     water: "Voda",
     waterGoal: (l: string) => `cilj ${l} l`,
+    savedMeals: "Moji obroci",
+    noSavedMeals: "Još nema sačuvanih obroka.",
+    saveMeal: "Sačuvaj obrok",
+    savedMealSize: "Možeš da sačuvaš obrok sa 1 do 30 namirnica.",
+    copyTomorrow: "Kopiraj na sledeći dan",
+    destinationHasMeals: "Izabrani dan već ima unose.",
+    confirmEaten: "Potvrdi da je pojedeno",
+    planned: "Planirano",
+    fiberUnknown: "Vlakna nisu navedena",
+    fiberPartial: "Zbir obuhvata namirnice za koje je količina vlakana poznata.",
+    externalSearch: "Pretraži širi katalog",
+    externalUnavailable: "Spoljni katalog trenutno nije dostupan.",
     copyYesterday: "Kopiraj jučerašnji dan",
     copied: "Kopirano iz juče.",
     nothingToCopy: "Juče nema unosa za kopiranje.",

@@ -87,8 +87,8 @@ export async function getClientWeek(clientId: string, opts: { snapshot?: boolean
     snapshot ? getStrengthAnalytics(clientId, 12) : null,
     historyWeeks ? supabase.from("questionnaire_submissions").select("period_start").eq("client_id", clientId).eq("kind", "checkin").neq("status", "draft").gte("period_start", histStart) : null,
     historyWeeks ? supabase.from("body_measurements").select("measured_on, weight_kg").eq("client_id", clientId).not("weight_kg", "is", null).gte("measured_on", histStart) : null,
-    supabase.from("food_log_entries").select("kcal").eq("client_id", clientId).eq("logged_on", today),
-    historyWeeks ? supabase.from("food_log_entries").select("logged_on, kcal").eq("client_id", clientId).gte("logged_on", histStart) : null,
+    supabase.from("food_log_entries").select("kcal").eq("client_id", clientId).eq("planned", false).eq("logged_on", today),
+    historyWeeks ? supabase.from("food_log_entries").select("logged_on, kcal").eq("client_id", clientId).eq("planned", false).gte("logged_on", histStart) : null,
   ]);
   const kcalByDay = new Map<string, number>();
   for (const r of foodRows?.error ? [] : foodRows?.data ?? []) kcalByDay.set(r.logged_on as string, (kcalByDay.get(r.logged_on as string) ?? 0) + Number(r.kcal));

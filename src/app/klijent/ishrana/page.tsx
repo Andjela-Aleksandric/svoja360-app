@@ -4,7 +4,7 @@ import { requireClient } from "@/lib/auth";
 import { getActivePlanId, getNutritionTree, listFoods } from "@/lib/data/nutrition";
 import { getFoodDay } from "@/lib/data/food-log";
 import { t } from "@/lib/i18n/sr";
-import { todayISO } from "@/lib/utils/format";
+import { addDays, todayISO } from "@/lib/utils/format";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LinkTabs } from "@/components/ui/tabs";
@@ -17,7 +17,7 @@ export default async function ClientNutritionPage({ searchParams }: { searchPara
   const viewer = await requireClient();
   const sp = await searchParams;
   const today = todayISO();
-  const date = sp.datum && /^\d{4}-\d{2}-\d{2}$/.test(sp.datum) && sp.datum <= today ? sp.datum : today;
+  const date = sp.datum && /^\d{4}-\d{2}-\d{2}$/.test(sp.datum) && sp.datum <= addDays(today, 90) && sp.datum >= "2000-01-01" && Number.isFinite(Date.parse(sp.datum)) && sp.datum === addDays(sp.datum, 0) ? sp.datum : today;
   const tab = sp.tab === "plan" ? "plan" : "diary";
   const id = await getActivePlanId(viewer.client.id);
   const [plan, foods, day] = await Promise.all([id ? getNutritionTree(id) : null, listFoods(true), tab === "diary" ? getFoodDay(viewer.client.id, date) : null]);
@@ -39,7 +39,7 @@ export default async function ClientNutritionPage({ searchParams }: { searchPara
       ) : day && !day.ready ? (
         <EmptyState icon={<Apple />} title={t.foodLog.notReady} />
       ) : (
-        <FoodDiary date={date} today={today} entries={day!.entries} water={day!.water} recent={day!.recent} foods={foods} planMeals={planMeals}
+        <FoodDiary date={date} today={today} entries={day!.entries} water={day!.water} recent={day!.recent} savedMeals={day!.savedMeals} foods={foods} planMeals={planMeals}
           targets={{ kcal: plan?.kcal_target ?? null, protein: plan?.protein_g ?? null, carbs: plan?.carbs_g ?? null, fat: plan?.fat_g ?? null }} />
       )}
     </>

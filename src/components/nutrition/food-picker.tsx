@@ -5,6 +5,7 @@ import type { Food } from "@/lib/nutrition/types";
 import { t } from "@/lib/i18n/sr";
 import { formatNumber } from "@/lib/utils/format";
 import { Modal } from "@/components/ui/modal";
+import { CatalogResults } from "./catalog-results";
 import { Input } from "@/components/ui/input";
 
 const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "dj");
@@ -22,11 +23,16 @@ export function FoodPicker({ open, onOpenChange, foods, onPick }: { open: boolea
             <li key={f.id}>
               <button type="button" onClick={() => { onPick(f); onOpenChange(false); setQ(""); }} className="flex w-full items-center gap-3 rounded-[12px] px-2 py-2.5 text-left hover:bg-hover">
                 <div className="min-w-0 flex-1"><div className="font-semibold">{f.name}{f.brand && <span className="font-normal text-muted"> · {f.brand}</span>}</div>
-                  <div className="text-xs tabular text-muted">{Math.round(f.kcal_100g)} kcal · P {formatNumber(f.protein_100g)} · UH {formatNumber(f.carbs_100g)} · M {formatNumber(f.fat_100g)} / 100 g</div></div>
+                  <div className="text-xs tabular text-muted">{Math.round(f.kcal_100g)} kcal · P {formatNumber(f.protein_100g)} · UH {formatNumber(f.carbs_100g)} · M {formatNumber(f.fat_100g)} / 100 g · {f.fiber_100g == null ? t.foodLog.fiberUnknown : `${t.nutrition.fiber} ${formatNumber(f.fiber_100g, 1)} g`}</div></div>
               </button>
             </li>
           ))}
         </ul>
+        <CatalogResults key={q.trim()} query={q} onPick={(food) => {
+          onPick(food);
+          onOpenChange(false);
+          setQ("");
+        }} />
       </div>
     </Modal>
   );

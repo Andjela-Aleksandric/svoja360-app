@@ -37,6 +37,9 @@
    9. `20261207000009_coach_permissions.sql`
    10. `20261208000010_checkin_v2.sql`
    11. `20261208000011_remove_mfa_and_stress.sql`
+   12. `20261211000012_dashboard_preferences.sql`
+   13. `20261211000013_food_fiber_and_catalog.sql`
+   14. `20261211000014_meal_planning.sql`
 3. U istom SQL editoru upišite mejlove trenera (pre nego što se prvi put prijave):
 
    ```sql

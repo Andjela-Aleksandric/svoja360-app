@@ -21,6 +21,7 @@ export function FoodWeek({ days, targets }: { days: DayTotals[]; targets: { kcal
         <thead><tr className="border-b border-line text-left">
           <th className="eyebrow px-3 pb-2 text-3xs font-normal">{L.day}</th>
           {cols.map((c) => <th key={c.k} className="eyebrow px-3 pb-2 text-3xs font-normal">{c.label}{c.target ? ` · ${c.target}` : ""}</th>)}
+          <th className="eyebrow px-3 pb-2 text-3xs font-normal">{t.nutrition.fiber}</th>
           <th className="eyebrow px-3 pb-2 text-3xs font-normal">{L.water}</th>
         </tr></thead>
         <tbody>
@@ -32,12 +33,16 @@ export function FoodWeek({ days, targets }: { days: DayTotals[]; targets: { kcal
                   {d.entries ? <><b className={cn("tabular", tone(d[c.k], c.target))}>{d[c.k]}</b>{c.k === "kcal" && c.target ? <Meter value={d.kcal} max={c.target} tone="ink" className="mt-1" /> : null}</> : <span className="text-faint">–</span>}
                 </td>
               ))}
+              <td className="px-3 py-2.5 tabular" title={d.missingFiber ? L.fiberPartial : undefined}>
+                {d.entries > d.missingFiber ? `${formatNumber(d.fiber, 1)} g${d.missingFiber ? " *" : ""}` : "–"}
+              </td>
               <td className="px-3 py-2.5 tabular">{d.water ? `${formatNumber(d.water / 1000, 2)} l` : <span className="text-faint">–</span>}</td>
             </tr>
           ))}
           <tr className="border-t border-line">
             <td className="px-3 py-2.5 font-bold">{L.avg}</td>
             {cols.map((c) => <td key={c.k} className={cn("px-3 py-2.5 font-bold tabular", tone(avg(c.k), c.target))}>{avg(c.k)}</td>)}
+            <td />
             <td />
           </tr>
         </tbody>

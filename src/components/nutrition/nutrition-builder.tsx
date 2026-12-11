@@ -38,7 +38,8 @@ function cloneMeal(m: NMeal | MealTemplate): NMeal {
 export function NutritionBuilder({ initial, foods, templates, clients, clientName }: { initial: NutritionTree; foods: Food[]; templates: MealTemplate[]; clients: { id: string; full_name: string }[]; clientName: string | null }) {
   const router = useRouter();
   const { toast } = useToast();
-  const foodMap = useMemo(() => new Map(foods.map((f) => [f.id, f])), [foods]);
+  const [importedFoods, setImportedFoods] = useState<Food[]>([]);
+  const foodMap = useMemo(() => new Map([...foods, ...importedFoods].map((f) => [f.id, f])), [foods, importedFoods]);
   const [plan, setPlan] = useState(initial);
   const [dirty, setDirty] = useState(false);
   const [di, setDi] = useState(0);
@@ -210,8 +211,12 @@ export function NutritionBuilder({ initial, foods, templates, clients, clientNam
 
       <SaveBar dirty={dirty} saving={saving} onSave={save} />
 
-      <FoodPicker open={!!picker} onOpenChange={(o) => !o && setPicker(null)} foods={foods}
-        onPick={(f) => picker && updMeal(picker.mealId, (m) => ({ ...m, items: [...m.items, { id: uid(), food_id: f.id, quantity_g: m.items.find((i) => i.id === picker.altOf)?.quantity_g ?? f.serving_size_g ?? 100, alternative_to: picker.altOf ?? null, position: m.items.length, notes: null }] }))} />
+      <FoodPicker open={!!picker} onOpenChange={(o) => !o && setPicker(null)} foods={[...foodMap.values()]}
+        onPick={(f) => {
+          if (!picker) return;
+          if (!foodMap.has(f.id)) setImportedFoods((current) => [...current, f]);
+          updMeal(picker.mealId, (m) => ({ ...m, items: [...m.items, { id: uid(), food_id: f.id, quantity_g: m.items.find((i) => i.id === picker.altOf)?.quantity_g ?? f.serving_size_g ?? 100, alternative_to: picker.altOf ?? null, position: m.items.length, notes: null }] }));
+        }} />
       <Modal open={tplOpen} onOpenChange={setTplOpen} title={t.nutrition.mealTemplates}>
         {templates.length === 0 ? <p className="text-sm text-muted">{t.nutrition.noTemplates}</p> : (
           <ul className="-mx-2 grid">
