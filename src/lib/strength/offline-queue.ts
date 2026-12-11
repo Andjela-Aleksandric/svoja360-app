@@ -40,12 +40,20 @@ export function clearDraft(owner: string, dayId: string) {
 }
 
 export async function sendWorkout(owner: string, payload: WorkoutPayload): Promise<boolean> {
-  const response = await fetch("/klijent/treninzi/sinhronizacija", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ owner, workout: payload }),
-  });
-  return response.ok && response.headers.get("Content-Type")?.startsWith("application/json") === true;
+  // A request that never answers would hold the sync lock and leave the save button spinning, so it gets a deadline.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch("/klijent/treninzi/sinhronizacija", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ owner, workout: payload }),
+      signal: controller.signal,
+    });
+    return response.ok && response.headers.get("Content-Type")?.startsWith("application/json") === true;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function syncWorkouts(owner: string, workoutId?: string) {
@@ -67,5 +75,14 @@ export async function syncWorkouts(owner: string, workoutId?: string) {
   };
 
   if (!navigator.locks) return sync();
-  return navigator.locks.request(`svoja360:sync:${owner}`, sync);
+  const waiting = new AbortController();
+  const timer = setTimeout(() => waiting.abort(), 20000);
+  try {
+    return await navigator.locks.request(`svoja360:sync:${owner}`, { signal: waiting.signal }, sync);
+  } catch {
+    // Another tab still holds the lock. The workout stays queued and is retried later.
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
 }
